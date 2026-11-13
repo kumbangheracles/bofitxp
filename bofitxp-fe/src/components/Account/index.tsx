@@ -99,13 +99,19 @@ const AccountIndex = () => {
       id: "settings",
       label: t("account.settings"),
       icon: "cog-outline",
-      onPress: () => setModalLanguage(true),
+      //   onPress: () => router.push("/account/settings"),
     },
     {
       id: "faq",
       label: t("account.faq"),
       icon: "help-circle-outline",
       //   onPress: () => router.push("/account/faq"),
+    },
+    {
+      id: "language",
+      label: t("account.selectLanguage"),
+      icon: "translate-variant",
+      onPress: () => setModalLanguage(true),
     },
   ];
 
