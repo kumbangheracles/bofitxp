@@ -89,7 +89,9 @@ const AccountIndex = () => {
   const supportMenu: MenuItem[] = [
     {
       id: "theme",
-      label: isDarkMode ? t("account.switchToLight") : t("account.switchToDark"),
+      label: isDarkMode
+        ? t("account.switchToLight")
+        : t("account.switchToDark"),
       icon: isDarkMode ? "weather-sunny" : "weather-night",
       onPress: () => Appearance.setColorScheme(isDarkMode ? "light" : "dark"),
     },
