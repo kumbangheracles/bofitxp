@@ -36,13 +36,14 @@ interface MenuItem {
 
 const AccountIndex = () => {
   const theme = useAppTheme();
-  const { t } = useTranslation();
+  const { t, language, changeLanguage } = useTranslation();
   const scheme = useColorScheme();
   const router = useRouter();
   const { authUser, logout } = useAuth();
 
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
   const [isOpenBmiInfo, setIsOpenBmiInfo] = useState<boolean>(false);
+  const [modalLanguage, setModalLanguage] = useState<boolean>(false);
   const { setIsOpenModalBmi } = useGlobalState();
   const [modalLogout, setModalLogout] = useState<boolean>(false);
   const isDarkMode = scheme === "dark";
@@ -56,6 +57,11 @@ const AccountIndex = () => {
     } finally {
       setLoggingOut(false);
     }
+  };
+
+  const handleSelectLanguage = async (code: string) => {
+    await changeLanguage(code);
+    setModalLanguage(false);
   };
 
   const accountMenu: MenuItem[] = [
@@ -91,7 +97,7 @@ const AccountIndex = () => {
       id: "settings",
       label: t("account.settings"),
       icon: "cog-outline",
-      //   onPress: () => router.push("/account/settings"),
+      onPress: () => setModalLanguage(true),
     },
     {
       id: "faq",
@@ -432,6 +438,37 @@ const AccountIndex = () => {
       </AppModal>
 
       <AppModal
+        visible={modalLanguage}
+        title={t("account.selectLanguage")}
+        onClose={() => setModalLanguage(false)}
+        cancelText={t("common.close")}
+      >
+        <View style={styles.languageList}>
+          {[
+            { code: "en", label: t("account.languageEn") },
+            { code: "id", label: t("account.languageId") },
+          ].map((item) => (
+            <Pressable
+              key={item.code}
+              onPress={() => handleSelectLanguage(item.code)}
+              style={styles.languageRow}
+            >
+              <Text style={[styles.languageText, { color: theme.text }]}>
+                {item.label}
+              </Text>
+              {language === item.code && (
+                <MaterialCommunityIcons
+                  name="check"
+                  size={20}
+                  color={theme.primary}
+                />
+              )}
+            </Pressable>
+          ))}
+        </View>
+      </AppModal>
+
+      <AppModal
         visible={modalLogout}
         cancelText={t("common.cancel")}
         onClose={() => setModalLogout(false)}
@@ -550,6 +587,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: 1,
     marginRight: spacing.xs,
+  },
+  languageList: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 1,
+  },
+  languageRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  languageText: {
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.medium,
   },
 });
 

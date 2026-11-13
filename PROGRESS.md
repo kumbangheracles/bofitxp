@@ -23,6 +23,13 @@ Tanggal: 13 Nov 2026
   - `src/app/private/home.tsx` (judul halaman, alert aktivasi)
 - TypeScript `tsc --noEmit`: lolos (tercantum 1 error pre-existing di `Account/index.tsx` yang sudah ada di HEAD, bukan dari perubahan ini)
 
+## Baru diselesaikan (session ini)
+- Fitur ganti bahasa English / Bahasa Indonesia di layar Akun
+  - Kunci terjemahan baru: `account.selectLanguage`, `account.languageChanged` (kunci `account.language`, `account.languageEn`, `account.languageId` sudah ada)
+  - Menu `Settings` di `supportMenu` (Account) diimplementasikan: membuka modal pilihan bahasa dengan centang pada bahasa aktif
+  - Pemilihan bahasa memanggil `changeLanguage` dari `useTranslation` dan menyimpan ke SecureStore (`app_language`), aplikasi berubah bahasa secara langsung tanpa reload
+- TypeScript `tsc --noEmit`: lolos (tercantum 1 error pre-existing di `Account/index.tsx` `bmiCategory.label` yang sudah ada di HEAD, bukan dari perubahan ini)
+
 ## Belum / catatan
 - `exercise.tsx`: katalog latihan statis berjumlah besar masih hardcode Bahasa Indonesia — kandidat selanjutnya
 - `QuestCard`: judul quest bersumber dari backend (dinamis)

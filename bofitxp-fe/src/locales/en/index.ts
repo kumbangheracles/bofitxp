@@ -229,6 +229,8 @@ export default {
     logoutSuccess: "Logout successful",
     switchToLight: "Switch to light mode",
     switchToDark: "Switch to dark mode",
+    selectLanguage: "Select Language",
+    languageChanged: "Language changed",
     fallbackName: "Fitness Warrior",
     editInformation: "Edit Information",
     personalDetails: "Personal details",

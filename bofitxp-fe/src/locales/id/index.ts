@@ -229,6 +229,8 @@ export default {
     logoutSuccess: "Berhasil keluar",
     switchToLight: "Beralih ke mode terang",
     switchToDark: "Beralih ke mode gelap",
+    selectLanguage: "Pilih Bahasa",
+    languageChanged: "Bahasa telah diubah",
     fallbackName: "Fitness Warrior",
     editInformation: "Edit Informasi",
     personalDetails: "Data pribadi",
