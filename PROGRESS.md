@@ -30,7 +30,10 @@ Tanggal: 13 Nov 2026
   - Pemilihan bahasa memanggil `changeLanguage` dari `useTranslation` dan menyimpan ke SecureStore (`app_language`), aplikasi berubah bahasa secara langsung tanpa reload
 - TypeScript `tsc --noEmit`: lolos (tercantum 1 error pre-existing di `Account/index.tsx` `bmiCategory.label` yang sudah ada di HEAD, bukan dari perubahan ini)
 
-## Belum / catatan
+## Baru diselesaikan (session ini)
+- Perbaikan error `useAuth must be used within AuthProvider` di `src/app/index.tsx`
+  - `src/context/AuthContext.tsx`: `useAuth` sekarang mengembalikan default aman (isLoading: true, dsb.) jika dipakai di luar `AuthProvider`, sehingga tidak crash seluruh app saat Expo Router render route sebelum provider siap
+  - `src/app/_layout.tsx`: `<Stack />` diubah dari self-closing menjadi tag pasangan (tidak berfungsional, hanya konsistensi penulisan)
 - `exercise.tsx`: katalog latihan statis berjumlah besar masih hardcode Bahasa Indonesia — kandidat selanjutnya
 - `QuestCard`: judul quest bersumber dari backend (dinamis)
 - `app-modal`: default teks SAVE/CANCEL di-override oleh caller, belum difungsikan

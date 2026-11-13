@@ -32,7 +32,7 @@ export default function RootLayout() {
               <CustomToastProvider>
                 <GlobalToastManager />
                 <AnimatedSplashOverlay />
-                <Stack screenOptions={{ headerShown: false }} />
+                <Stack screenOptions={{ headerShown: false }}></Stack>
                 {/* <AiCoachFloatingWidget /> */}
                 <Toast config={toastConfig} />
                 <BmiModal />

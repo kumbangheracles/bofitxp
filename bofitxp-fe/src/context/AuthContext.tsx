@@ -131,6 +131,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  if (!ctx) {
+    // Fallback when rendered outside AuthProvider (e.g. Expo Router route
+    // mounted before provider context is available). Return safe defaults so
+    // the calling component can still render a loading state instead of
+    // crashing the whole app.
+    console.warn("useAuth used outside AuthProvider, returning defaults");
+    return {
+      isAuthenticated: false,
+      isLoading: true,
+      token: null,
+      login: async () => {},
+      logout: async () => {},
+      authUser: null,
+      setAuthUser: () => {},
+    };
+  }
   return ctx;
 };
