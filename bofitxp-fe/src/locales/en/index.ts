@@ -29,6 +29,9 @@ export default {
     required: "This field is required.",
     notSet: "Not set",
     all: "All",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    ageYears: "{{age}} years",
   },
 
   nav: {
@@ -77,6 +80,9 @@ export default {
     sendAgainIn: "Send again in {{time}}",
     sendAgain: "Send again",
     sending: "Sending . . .",
+    age: "Age",
+    currentPassword: "Current password",
+    newPassword: "New password",
   },
 
   home: {
@@ -244,9 +250,11 @@ export default {
       maintain_fitness: "Maintain Fitness",
       endurance: "Endurance",
     },
+    targetLabel: "Target",
   },
 
   bmi: {
+    title: "BMI Classification",
     inputTitle: "Input your BMI",
     calculateTitle: "Calculate your BMI",
     bodyWeight: "Body Weight",
@@ -311,6 +319,10 @@ export default {
     updateUserFail: "Failed to update user",
     updateUserSuccess: "Profile updated successfully",
     tryAgain: "Please try again later.",
+  },
+
+  explore: {
+    welcome: "Welcome To BoFitXp",
   },
 
   error: {

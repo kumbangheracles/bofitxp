@@ -6,6 +6,7 @@ import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { fontSize, fontWeight, radius, spacing } from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
+import { useTranslation } from "@/hooks/use-translation";
 import AppModal from "@/components/app-modal";
 import AppInput from "@/components/app-input";
 import useUpdateUser from "@/hooks/use-update-user";
@@ -31,6 +32,7 @@ interface InformationItem {
 
 const EditInformationIndex = () => {
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const { authUser } = useAuth();
   const userService = new UserService();
   const { handleUpdateUser, isPendingUpdateUser } = useUpdateUser();
@@ -54,83 +56,94 @@ const EditInformationIndex = () => {
     if (field === "password") return "••••••••";
     if (field === "gender") {
       return value
-        ? String(value).charAt(0).toUpperCase() + String(value).slice(1)
-        : "Not set";
+        ? value === "pria"
+          ? t("auth.men")
+          : value === "wanita"
+            ? t("auth.women")
+            : String(value).charAt(0).toUpperCase() + String(value).slice(1)
+        : t("common.notSet");
     }
     if (field === "age") {
-      return value ? `${value} years` : "Not set";
+      return value
+        ? t("common.ageYears", { age: value })
+        : t("common.notSet");
     }
     if (field === "target_final") {
       const targetValue =
         (authUser as any)?.target_final ?? (authUser as any)?.targetFinal;
-      if (!targetValue) return "Not set";
+      if (!targetValue) return t("common.notSet");
+      if (targetValue === "weight_loss") return t("account.target.weight_loss");
+      if (targetValue === "muscle_gain") return t("account.target.muscle_gain");
+      if (targetValue === "maintain_fitness")
+        return t("account.target.maintain_fitness");
+      if (targetValue === "endurance") return t("account.target.endurance");
       return String(targetValue)
         .replace(/_/g, " ")
         .replace(/\b\w/g, (char) => char.toUpperCase());
     }
 
-    if (!value || String(value).trim() === "") return "Not set";
+    if (!value || String(value).trim() === "") return t("common.notSet");
     return String(value);
   };
 
   const informationList: InformationItem[] = [
     {
       id: "fullName",
-      label: "Full Name",
+      label: t("auth.fullName"),
       value: getDisplayValue("fullName"),
       icon: "account-outline",
       type: "text",
     },
     {
       id: "username",
-      label: "Username",
+      label: t("auth.username"),
       value: getDisplayValue("username"),
       icon: "account-circle-outline",
       type: "text",
     },
     {
       id: "email",
-      label: "Email",
+      label: t("auth.email"),
       value: getDisplayValue("email"),
       icon: "email-outline",
       type: "text",
     },
     {
       id: "password",
-      label: "Password",
+      label: t("auth.password"),
       value: getDisplayValue("password"),
       icon: "lock-outline",
       type: "password",
     },
     {
       id: "gender",
-      label: "Gender",
+      label: t("auth.gender"),
       value: getDisplayValue("gender"),
       icon: "gender-male-female",
       type: "select",
       options: [
-        { label: "Pria", value: "pria" },
-        { label: "Wanita", value: "wanita" },
+        { label: t("auth.men"), value: "pria" },
+        { label: t("auth.women"), value: "wanita" },
       ],
     },
     {
       id: "age",
-      label: "Age",
+      label: t("auth.age"),
       value: getDisplayValue("age"),
       icon: "calendar-month-outline",
       type: "number",
     },
     {
       id: "target_final",
-      label: "Target Final",
+      label: t("account.targetLabel"),
       value: getDisplayValue("target_final"),
       icon: "target",
       type: "select",
       options: [
-        { label: "Weight Loss", value: "weight_loss" },
-        { label: "Muscle Gain", value: "muscle_gain" },
-        { label: "Maintain Fitness", value: "maintain_fitness" },
-        { label: "Endurance", value: "endurance" },
+        { label: t("account.target.weight_loss"), value: "weight_loss" },
+        { label: t("account.target.muscle_gain"), value: "muscle_gain" },
+        { label: t("account.target.maintain_fitness"), value: "maintain_fitness" },
+        { label: t("account.target.endurance"), value: "endurance" },
       ],
     },
   ];
@@ -162,27 +175,27 @@ const EditInformationIndex = () => {
 
     if (selectedField.id === "password") {
       if (!localCurrentPassword.trim()) {
-        setFieldError("Current password is required.");
+        setFieldError(t("validation.currentPasswordRequired"));
         return;
       }
 
       if (!draftValue.trim()) {
-        setFieldError("New password is required.");
+        setFieldError(t("validation.passwordRequired"));
         return;
       }
 
       if (draftValue.trim().length < 8) {
-        setFieldError("Password must be at least 8 characters long.");
+        setFieldError(t("validation.passwordMin"));
         return;
       }
 
       if (!confirmPassword.trim()) {
-        setFieldError("Please confirm your new password.");
+        setFieldError(t("validation.confirmPasswordRequired"));
         return;
       }
 
       if (confirmPassword.trim() !== draftValue.trim()) {
-        setFieldError("Password confirmation does not match.");
+        setFieldError(t("validation.passwordMismatch"));
         return;
       }
 
@@ -205,13 +218,13 @@ const EditInformationIndex = () => {
       const trimmedEmail = draftValue.trim();
 
       if (!trimmedEmail) {
-        setFieldError("Email cannot be empty.");
+        setFieldError(t("validation.emailEmpty"));
         return;
       }
 
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(trimmedEmail)) {
-        setFieldError("Please enter a valid email address.");
+        setFieldError(t("validation.emailInvalid"));
         return;
       }
 
@@ -219,7 +232,7 @@ const EditInformationIndex = () => {
         authUser?.email &&
         trimmedEmail.toLowerCase() === authUser.email.toLowerCase()
       ) {
-        setFieldError("This is already your current email address.");
+        setFieldError(t("validation.emailSame"));
         return;
       }
 
@@ -238,7 +251,7 @@ const EditInformationIndex = () => {
         const message =
           error?.response?.data?.message ||
           error?.message ||
-          "This email cannot be used.";
+          t("validation.emailUnavailable");
         setFieldError(message);
       }
       return;
@@ -276,7 +289,7 @@ const EditInformationIndex = () => {
       return (
         <View style={styles.passwordGroup}>
           <AppInput
-            label="Current password"
+            label={t("auth.currentPassword")}
             value={localCurrentPassword}
             onChangeText={(value) => {
               setLocalCurrentPassword(value);
@@ -284,11 +297,11 @@ const EditInformationIndex = () => {
             }}
             secureTextEntry
             isPassword
-            placeholder="Current password"
+            placeholder={t("auth.currentPassword")}
             error={fieldError}
           />
           <AppInput
-            label="New password"
+            label={t("auth.newPassword")}
             value={draftValue}
             onChangeText={(value) => {
               setDraftValue(value);
@@ -296,11 +309,11 @@ const EditInformationIndex = () => {
             }}
             secureTextEntry
             isPassword
-            placeholder="New password"
+            placeholder={t("auth.newPassword")}
             error={fieldError}
           />
           <AppInput
-            label="Confirm new password"
+            label={t("auth.confirmPassword")}
             value={confirmPassword}
             onChangeText={(value) => {
               setConfirmPassword(value);
@@ -308,7 +321,7 @@ const EditInformationIndex = () => {
             }}
             secureTextEntry
             isPassword
-            placeholder="Confirm new password"
+            placeholder={t("auth.confirmPassword")}
             error={fieldError}
           />
         </View>
@@ -352,9 +365,9 @@ const EditInformationIndex = () => {
 
     const friendlyLabel =
       selectedField.id === "email"
-        ? "New email address"
+        ? t("account.newEmail")
         : selectedField.type === "password"
-          ? "New password"
+          ? t("auth.newPassword")
           : selectedField.label;
 
     const friendlyPlaceholder =
@@ -408,9 +421,9 @@ const EditInformationIndex = () => {
             />
           </Pressable>
           <View>
-            <ThemedText style={styles.title}>Edit Information</ThemedText>
+            <ThemedText style={styles.title}>{t("account.editInformation")}</ThemedText>
             <Text style={[styles.subtitle, { color: theme.textHint }]}>
-              Personal details
+              {t("account.personalDetails")}
             </Text>
           </View>
         </View>
@@ -471,10 +484,10 @@ const EditInformationIndex = () => {
         visible={!!selectedField}
         title={
           selectedField?.id === "email"
-            ? "Update email address"
+            ? t("account.updateEmail")
             : selectedField?.id === "password"
-              ? "Update password"
-              : (selectedField?.label ?? "Edit Information")
+              ? t("account.updatePassword")
+              : selectedField?.label ?? t("account.editInformation")
         }
         onClose={() => {
           setSelectedField(null);
@@ -484,7 +497,7 @@ const EditInformationIndex = () => {
           setConfirmPassword("");
         }}
         onConfirm={handleSaveField}
-        confirmText="Save"
+        confirmText={t("common.save")}
         isConfirmLoading={isPendingUpdateUser}
       >
         {renderFieldInput()}

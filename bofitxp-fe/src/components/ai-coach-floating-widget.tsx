@@ -2,6 +2,7 @@ import AiCoachScreen from "@/app/private/ai-coach";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "@/hooks/use-translation";
 import {
   Animated,
   Dimensions,
@@ -18,6 +19,7 @@ const clamp = (value: number, min: number, max: number) =>
 
 export default function AiCoachFloatingWidget() {
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const [screenSize, setScreenSize] = useState(Dimensions.get("window"));
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -236,11 +238,11 @@ export default function AiCoachFloatingWidget() {
         {...panResponder.panHandlers}
       >
         <View style={styles.tooltip} pointerEvents="none">
-          <Text style={styles.tooltipText}>AI Coach</Text>
+          <Text style={styles.tooltipText}>{t("nav.aiCoach")}</Text>
         </View>
 
         <Pressable
-          accessibilityLabel="AI Coach"
+          accessibilityLabel={t("nav.aiCoach")}
           onPress={handleToggleOpen}
           style={({ pressed }) => [
             styles.bubble,

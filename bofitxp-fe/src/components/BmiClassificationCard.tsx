@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "@/hooks/use-translation";
 import {
   AppTheme,
   fontSize,
@@ -10,79 +11,66 @@ type BmiColorKey = "danger" | "combo" | "comboSecondary" | "xp";
 type BmiClassificationCardProps = {
   theme: AppTheme;
 };
+type BmiClassificationKey =
+  | "severeThinness"
+  | "moderateThinness"
+  | "mildThinness"
+  | "normal"
+  | "preObesity"
+  | "obesityClassI"
+  | "obesityClassII"
+  | "obesityClassIII";
 type BmiClassification = {
-  label: string;
+  key: BmiClassificationKey;
   range: string;
-  description: string;
   colorKey: BmiColorKey;
 };
+
 const classifications: BmiClassification[] = [
-  {
-    label: "Severe thinness",
-    range: "< 16.00",
-    description:
-      "BMI berada jauh di bawah rentang normal dan menunjukkan kondisi tubuh yang sangat kurus.",
-    colorKey: "danger",
-  },
-  {
-    label: "Moderate thinness",
-    range: "16.00 – 16.99",
-    description:
-      "BMI menunjukkan kondisi tubuh yang cukup kurus dan berada di bawah rentang normal.",
-    colorKey: "combo",
-  },
-  {
-    label: "Mild thinness",
-    range: "17.00 – 18.49",
-    description: "BMI sedikit berada di bawah rentang normal.",
-    colorKey: "comboSecondary",
-  },
-  {
-    label: "Normal",
-    range: "18.50 – 24.99",
-    description:
-      "BMI berada dalam rentang normal yang umumnya dikaitkan dengan berat badan yang sehat.",
-    colorKey: "xp",
-  },
-  {
-    label: "Pre-obesity",
-    range: "25.00 – 29.99",
-    description:
-      "BMI berada di atas rentang normal dan menunjukkan berat badan berlebih.",
-    colorKey: "comboSecondary",
-  },
-  {
-    label: "Obesity Class I",
-    range: "30.00 – 34.99",
-    description: "BMI termasuk kategori obesitas tingkat pertama.",
-    colorKey: "danger",
-  },
-  {
-    label: "Obesity Class II",
-    range: "35.00 – 39.99",
-    description:
-      "BMI termasuk kategori obesitas tingkat kedua dengan risiko kesehatan yang lebih tinggi.",
-    colorKey: "danger",
-  },
-  {
-    label: "Obesity Class III",
-    range: "≥ 40.00",
-    description:
-      "BMI termasuk kategori obesitas tingkat ketiga dan memiliki risiko kesehatan yang lebih tinggi.",
-    colorKey: "danger",
-  },
+  { key: "severeThinness", range: "< 16.00", colorKey: "danger" },
+  { key: "moderateThinness", range: "16.00 – 16.99", colorKey: "combo" },
+  { key: "mildThinness", range: "17.00 – 18.49", colorKey: "comboSecondary" },
+  { key: "normal", range: "18.50 – 24.99", colorKey: "xp" },
+  { key: "preObesity", range: "25.00 – 29.99", colorKey: "comboSecondary" },
+  { key: "obesityClassI", range: "30.00 – 34.99", colorKey: "danger" },
+  { key: "obesityClassII", range: "35.00 – 39.99", colorKey: "danger" },
+  { key: "obesityClassIII", range: "≥ 40.00", colorKey: "danger" },
 ];
 
 const BmiClassificationCard = ({ theme }: BmiClassificationCardProps) => {
+  const { t } = useTranslation();
+
+  const bmiLabels: Record<BmiClassificationKey, string> = {
+    severeThinness: t("bmi.severeThinness"),
+    moderateThinness: t("bmi.moderateThinness"),
+    mildThinness: t("bmi.mildThinness"),
+    normal: t("bmi.normal"),
+    preObesity: t("bmi.preObesity"),
+    obesityClassI: t("bmi.obesityClassI"),
+    obesityClassII: t("bmi.obesityClassII"),
+    obesityClassIII: t("bmi.obesityClassIII"),
+  };
+
+  const bmiDescriptions: Record<BmiClassificationKey, string> = {
+    severeThinness: t("bmi.descSevere"),
+    moderateThinness: t("bmi.descModerate"),
+    mildThinness: t("bmi.descMild"),
+    normal: t("bmi.descNormal"),
+    preObesity: t("bmi.descPreObesity"),
+    obesityClassI: t("bmi.descClassI"),
+    obesityClassII: t("bmi.descClassII"),
+    obesityClassIII: t("bmi.descClassIII"),
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.text }]}>
-          BMI Classification
+          {t("bmi.title")}
         </Text>
 
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Understand your BMI category
+          {t("bmi.subtitle")}
         </Text>
       </View>
 
@@ -92,7 +80,7 @@ const BmiClassificationCard = ({ theme }: BmiClassificationCardProps) => {
 
           return (
             <View
-              key={item.label}
+              key={item.range}
               style={[
                 styles.card,
                 {
@@ -120,7 +108,7 @@ const BmiClassificationCard = ({ theme }: BmiClassificationCardProps) => {
                       },
                     ]}
                   >
-                    {item.label}
+                    {bmiLabels[item.key]}
                   </Text>
 
                   <Text
@@ -144,7 +132,7 @@ const BmiClassificationCard = ({ theme }: BmiClassificationCardProps) => {
                   },
                 ]}
               >
-                {item.description}
+                {bmiDescriptions[item.key]}
               </Text>
             </View>
           );

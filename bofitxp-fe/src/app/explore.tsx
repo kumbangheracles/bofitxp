@@ -16,8 +16,10 @@ import { Collapsible } from "@/components/ui/collapsible";
 import { WebBadge } from "@/components/web-badge";
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function TabTwoScreen() {
+  const { t } = useTranslation();
   const safeAreaInsets = useSafeAreaInsets();
   const insets = {
     ...safeAreaInsets,
@@ -45,9 +47,9 @@ export default function TabTwoScreen() {
       contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}
     >
       <ThemedView style={styles.container}>
-        <ThemedText>Welcome To BoFitXp</ThemedText>
+        <ThemedText>{t("explore.welcome")}</ThemedText>
         <Pressable>
-          <Button title="Next" onPress={() => router.push("/public/login")} />
+          <Button title={t("common.next")} onPress={() => router.push("/public/login")} />
         </Pressable>
       </ThemedView>
     </ScrollView>

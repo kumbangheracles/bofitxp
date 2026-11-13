@@ -5,12 +5,14 @@ import AppModal from "./app-modal";
 import useUpdateUser from "@/hooks/use-update-user";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslation } from "@/hooks/use-translation";
 import { useGlobalState } from "@/context/GlobalStateContext";
 
 const BmiModal = () => {
   const { isOpenModalBmi, setIsOpenModalBmi } = useGlobalState();
   const { authUser } = useAuth();
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const {
     control: controlUpdateUser,
     errors: errorsUpdateUser,
@@ -24,12 +26,12 @@ const BmiModal = () => {
       onConfirm={handleSubmitUpdateUser((data) => {
         handleMutateUpdateUser(data);
       })}
-      confirmText="Save"
+      confirmText={t("common.save")}
       isConfirmLoading={isPendingUpdateUser}
       title={
         authUser?.body_mass_index === null
-          ? "Input your BMI"
-          : "Calculate your BMI"
+          ? t("bmi.inputTitle")
+          : t("bmi.calculateTitle")
       }
       onClose={() => setIsOpenModalBmi(false)}
     >
@@ -39,7 +41,7 @@ const BmiModal = () => {
           name="body_weight"
           render={({ field: { onChange, value } }) => (
             <AppInput
-              label="Body Weight"
+              label={t("bmi.bodyWeight")}
               disableFullscreenUI={isPendingUpdateUser}
               keyboardType="numeric"
               onChangeText={(text) => {
@@ -62,7 +64,7 @@ const BmiModal = () => {
           name="body_height"
           render={({ field: { onChange, value } }) => (
             <AppInput
-              label="Body Height"
+              label={t("bmi.bodyHeight")}
               disableFullscreenUI={isPendingUpdateUser}
               keyboardType="numeric"
               onChangeText={(text) => {

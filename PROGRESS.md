@@ -1,0 +1,30 @@
+# Progress — i18n Frontend (bofitxp-fe)
+
+Tanggal: 13 Nov 2026
+
+## Sudah selesai (sebelumnya)
+- Dependency `i18next` ^27.1.1 dan `react-i18next` ^18.0.1 terpasang
+- `src/i18n.ts`: inisialisasi i18next + initReactI18next, resources `en`/`id`, `fallbackLng: "id"`, penyimpanan bahasa via `expo-secure-store` (`app_language`)
+- `src/hooks/use-translation.ts`: wrapper `useTranslation` + `changeLanguage` dengan persistensi ke SecureStore
+- `src/locales/en/index.ts` & `src/locales/id/index.ts`: `common`, `nav`, `auth`, `home`, `quests`, `account`, `bmi`, `otp`, `validation`, `error`
+- Layar yang sudah difungsikan: home, quests, ai-coach, login, register, activation, account, daftar quest, tab bar, dll.
+
+## Baru diselesaikan (session ini)
+- Penambahan kunci terjemahan baru: `common.showPassword`, `common.hidePassword`, `common.ageYears`, `explore.welcome`, `bmi.title`
+  (`account` sudah lengkap: `editInformation`, `personalDetails`, `age`, `currentPassword`, `newPassword`, `confirmNewPassword`, `newEmail`, `enterNewEmail`, `createNewPassword`, `updateEmail`, `updatePassword`, `target.*`, `targetLabel`)
+- Konversi ke `useTranslation()`:
+  - `src/components/Account/EditInformations/index.tsx` (label daftar, opsi gender/target, notSet, usia, judul modal, tombol Simpan, pesan validasi)
+  - `src/components/Account/SendOtp/index.tsx` (toast sukses/error, tombol Kembali, judul & subtitel kartu OTP)
+  - `src/components/BmiModal.tsx` (judul, label input, tombol Simpan)
+  - `src/components/BmiClassificationCard.tsx` (judul, subtitel, label & deskripsi kategori BMI via kunci terjemahan)
+  - `src/components/app-input.tsx` (tombol tampilkan/sembunyikan kata sandi)
+  - `src/components/ai-coach-bubble.tsx` & `src/components/ai-coach-floating-widget.tsx` (label "AI Coach")
+  - `src/app/explore.tsx` (selamat datang, tombol Selanjutnya)
+  - `src/app/private/home.tsx` (judul halaman, alert aktivasi)
+- TypeScript `tsc --noEmit`: lolos (tercantum 1 error pre-existing di `Account/index.tsx` yang sudah ada di HEAD, bukan dari perubahan ini)
+
+## Belum / catatan
+- `exercise.tsx`: katalog latihan statis berjumlah besar masih hardcode Bahasa Indonesia — kandidat selanjutnya
+- `QuestCard`: judul quest bersumber dari backend (dinamis)
+- `app-modal`: default teks SAVE/CANCEL di-override oleh caller, belum difungsikan
+- Backend (`bofitxp-be/`) memiliki modifikasi belum ter-commit (`acl.middleware.ts`, `api.ts`) — tidak ikut serta dalam commit frontend ini.

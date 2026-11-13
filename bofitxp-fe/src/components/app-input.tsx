@@ -1,5 +1,6 @@
 import { AppTheme, Fonts, spacing } from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
+import { useTranslation } from "@/hooks/use-translation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ReactNode, useEffect, useState } from "react";
 import {
@@ -37,12 +38,15 @@ const AppInput = ({
   ...props
 }: PropTypes) => {
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const [openPass, setOpenPass] = useState<boolean>(false);
   const [isFocus, setIsFocus] = useState<boolean>(false);
 
   const progress = useSharedValue<number>(0);
   const styles = makeStyles(theme);
-  const passwordToggleLabel = openPass ? "Hide password" : "Show password";
+  const passwordToggleLabel = openPass
+    ? t("common.hidePassword")
+    : t("common.showPassword");
   useEffect(() => {
     progress.value = withTiming(isFocus ? 1 : 0, { duration: 300 });
   }, [isFocus]);

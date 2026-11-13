@@ -11,6 +11,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { radius, spacing } from "@/constants/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useGlobalState } from "@/context/GlobalStateContext";
+import { useTranslation } from "@/hooks/use-translation";
 import { UserService } from "@/services/user.service";
 
 type KeyParams = "password" | "email";
@@ -19,6 +20,7 @@ const SendOtpIndex = () => {
   const { key } = useLocalSearchParams<{ key: KeyParams }>();
   const { authUser, login, setAuthUser } = useAuth();
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const userService = new UserService();
   const authService = new AuthService();
   const {
@@ -72,7 +74,7 @@ const SendOtpIndex = () => {
             setEmailForOtp(null);
             Toast.show({
               type: "success",
-              text1: "Email updated successfully.",
+              text1: t("otp.emailUpdated"),
             });
             router.back();
           }
@@ -87,7 +89,7 @@ const SendOtpIndex = () => {
         if (res) {
           Toast.show({
             type: "success",
-            text1: "OTP sent to your new email.",
+            text1: t("otp.otpSent"),
           });
         }
         return;
@@ -110,7 +112,7 @@ const SendOtpIndex = () => {
             setCurrentPassword(null);
             Toast.show({
               type: "success",
-              text1: "Password updated successfully.",
+              text1: t("otp.passwordUpdated"),
             });
             router.back();
           }
@@ -126,16 +128,16 @@ const SendOtpIndex = () => {
         if (res) {
           Toast.show({
             type: "success",
-            text1: "Code resent successfully.",
+            text1: t("otp.codeResent"),
           });
         }
         return;
       }
     } catch (error) {
-      setError("Something went wrong.");
+      setError(t("error.somethingWentWrong"));
       Toast.show({
         type: "error",
-        text1: "Something went wrong.",
+        text1: t("error.somethingWentWrong"),
       });
       console.log(error);
     } finally {
@@ -159,7 +161,7 @@ const SendOtpIndex = () => {
       >
         <SafeAreaView>
           <AppGradButton
-            title={"Back"}
+            title={t("common.back")}
             onPress={() => {
               if (key === "email") {
                 setPendingNewEmail(null);
@@ -194,12 +196,14 @@ const SendOtpIndex = () => {
 
         <AppActivationCodeCard
           title={
-            key === "email" ? "Verify new email" : "Verify password update"
+            key === "email"
+              ? t("otp.verifyEmail")
+              : t("otp.verifyPassword")
           }
           subtitle={
             key === "email"
-              ? `We sent a 6-digit OTP to ${targetEmail || "your new email"}`
-              : "Enter the verification code to confirm your password change"
+              ? t("otp.emailSubtitle", { email: targetEmail || t("auth.email") })
+              : t("otp.passwordSubtitle")
           }
           value={code}
           onChangeCode={setCode}

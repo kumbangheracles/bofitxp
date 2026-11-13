@@ -12,8 +12,10 @@ import { radius, spacing } from "@/constants/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import { useTranslation } from "@/hooks/use-translation";
 const HomeScreen = () => {
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const authService = new AuthService();
   const [code, setCode] = useState<UserProps["activationCode"]>("");
   const [error, setError] = useState<string>();
@@ -24,9 +26,7 @@ const HomeScreen = () => {
     try {
       const savedEmail = await SecureStore.getItemAsync("email_activation");
       if (!savedEmail) {
-        alert(
-          "Email aktivasi tidak ditemukan. Silakan lakukan registrasi ulang.",
-        );
+        alert(t("auth.activationEmailMissing"));
         return;
       }
       if (type === "activation") {
@@ -34,18 +34,18 @@ const HomeScreen = () => {
           code as UserProps["activationCode"],
         );
         if (res) {
-          alert("Activation account success.");
+          alert(t("auth.accountActivated"));
 
           router.push("/public/login");
         }
       } else if (type === "resendActivationCode") {
         const res = await authService.resendActivationCode(savedEmail);
         if (res) {
-          alert("Resend Activation code success.");
+          alert(t("auth.resendSuccess"));
         }
       }
     } catch (error) {
-      setError("Something went wrong.");
+      setError(t("error.somethingWentWrong"));
       console.log(error);
     } finally {
       setLoading(false);
@@ -54,7 +54,7 @@ const HomeScreen = () => {
 
   return (
     <ThemedView>
-      <ThemedText>Home Page</ThemedText>
+      <ThemedText>{t("home.title")}</ThemedText>
     </ThemedView>
   );
 };

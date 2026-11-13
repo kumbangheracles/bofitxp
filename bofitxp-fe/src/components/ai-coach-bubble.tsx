@@ -1,6 +1,7 @@
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useTranslation } from "@/hooks/use-translation";
 import {
   Pressable,
   StyleProp,
@@ -20,7 +21,7 @@ type AiCoachBubbleProps = {
 };
 
 export default function AiCoachBubble({
-  label = "AI Coach",
+  label,
   style,
   compact = false,
   onPress,
@@ -28,6 +29,7 @@ export default function AiCoachBubble({
   onPressOut,
 }: AiCoachBubbleProps) {
   const theme = useAppTheme();
+  const { t } = useTranslation();
 
   return (
     <Pressable
@@ -49,7 +51,9 @@ export default function AiCoachBubble({
           size={compact ? 18 : 20}
           color={theme.text}
         />
-        {!compact && <Text style={styles.label}>{label}</Text>}
+        {!compact && (
+          <Text style={styles.label}>{label ?? t("nav.aiCoach")}</Text>
+        )}
       </View>
     </Pressable>
   );

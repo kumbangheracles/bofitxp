@@ -29,6 +29,9 @@ export default {
     required: "Kolom ini wajib diisi.",
     notSet: "Belum diisi",
     all: "Semua",
+    showPassword: "Tampilkan kata sandi",
+    hidePassword: "Sembunyikan kata sandi",
+    ageYears: "{{age}} tahun",
   },
 
   nav: {
@@ -77,6 +80,9 @@ export default {
     sendAgainIn: "Kirim ulang dalam {{time}}",
     sendAgain: "Kirim ulang",
     sending: "Mengirim . . .",
+    age: "Usia",
+    currentPassword: "Kata Sandi Saat Ini",
+    newPassword: "Kata Sandi Baru",
   },
 
   home: {
@@ -244,9 +250,11 @@ export default {
       maintain_fitness: "Jaga Kebugaran",
       endurance: "Daya Tahan",
     },
+    targetLabel: "Target",
   },
 
   bmi: {
+    title: "Klasifikasi BMI",
     inputTitle: "Masukkan BMI kamu",
     calculateTitle: "Hitung BMI kamu",
     bodyWeight: "Berat Badan",
@@ -313,6 +321,10 @@ export default {
     updateUserFail: "Gagal memperbarui profil",
     updateUserSuccess: "Profil berhasil diperbarui",
     tryAgain: "Coba lagi nanti.",
+  },
+
+  explore: {
+    welcome: "Selamat Datang di BoFitXp",
   },
 
   error: {
