@@ -189,6 +189,14 @@ export default {
       thighs: "Thighs",
       core: "Core",
     },
+    aiRewardActive: "AI reward active",
+    targetMuscle: "Target muscle",
+    exerciseList: "Exercise list",
+    withoutEquipment: "Without equipment",
+    sets: "sets",
+    customWorkoutName: "Custom workout name",
+    selectExercise: "Select exercises to build into a routine.",
+    workoutNumber: "Workout {{n}}",
   },
 
   aiCoach: {
@@ -334,4 +342,5 @@ export default {
     notFound: "Page not found.",
     somethingWentWrong: "Something went wrong. Please try again.",
   },
+
 } as const;

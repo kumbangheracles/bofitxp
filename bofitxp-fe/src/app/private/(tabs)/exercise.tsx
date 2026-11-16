@@ -1,5 +1,6 @@
 import { AppTheme } from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
+import { useTranslation } from "@/hooks/use-translation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useState } from "react";
@@ -178,24 +179,6 @@ const exerciseCatalog: ExerciseItem[] = [
   },
 ];
 
-const muscleGroups: Array<"all" | MuscleGroup> = [
-  "all",
-  "Otot kaki",
-  "Otot punggung",
-  "Otot dada",
-  "Otot perut",
-  "Otot tangan",
-  "Otot bahu",
-  "Glutes",
-  "Core",
-];
-
-const categoryMeta: Record<"all" | EquipmentType, string> = {
-  all: "Semua",
-  equipment: "Dengan alat",
-  bodyweight: "Tanpa alat",
-};
-
 const getDifficultyBoost = (difficulty: Difficulty) => {
   switch (difficulty) {
     case "beginner":
@@ -221,7 +204,44 @@ const getAiReward = (exercise: ExerciseItem) => {
 
 export default function ExerciseScreen() {
   const theme = useAppTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
+
+  const muscleGroups: Array<"all" | MuscleGroup> = [
+    "all",
+    "Otot kaki",
+    "Otot punggung",
+    "Otot dada",
+    "Otot perut",
+    "Otot tangan",
+    "Otot bahu",
+    "Glutes",
+    "Core",
+  ];
+
+  const muscleGroupLabels: Record<MuscleGroup, string> = {
+    "Otot kaki": t("exercise.muscle.legs"),
+    "Otot punggung": t("exercise.muscle.back"),
+    "Otot dada": t("exercise.muscle.chest"),
+    "Otot perut": t("exercise.muscle.abs"),
+    "Otot tangan": t("exercise.muscle.arms"),
+    "Otot bahu": t("exercise.muscle.shoulders"),
+    Glutes: t("exercise.muscle.glutes"),
+    "Otot paha": t("exercise.muscle.thighs"),
+    Core: t("exercise.muscle.core"),
+  };
+
+  const categoryLabels: Record<"all" | EquipmentType, string> = {
+    all: t("exercise.all"),
+    equipment: t("exercise.withEquipment"),
+    bodyweight: t("exercise.withoutEquipment"),
+  };
+
+  const difficultyLabels: Record<Difficulty, string> = {
+    beginner: t("exercise.difficulty.beginner"),
+    intermediate: t("exercise.difficulty.intermediate"),
+    advanced: t("exercise.difficulty.advanced"),
+  };
 
   const [selectedCategory, setSelectedCategory] = useState<
     "all" | EquipmentType
@@ -229,7 +249,7 @@ export default function ExerciseScreen() {
   const [selectedMuscle, setSelectedMuscle] = useState<"all" | MuscleGroup>(
     "all",
   );
-  const [customName, setCustomName] = useState("Latihan Saya");
+  const [customName, setCustomName] = useState(t("exercise.myWorkout"));
   const [selectedForCustom, setSelectedForCustom] = useState<string[]>([
     "barbell-squat",
     "plank",
@@ -311,7 +331,9 @@ export default function ExerciseScreen() {
 
     const nextRoutine: CustomRoutine = {
       id: `routine-${Date.now()}`,
-      name: customName.trim() || `Latihan ${customRoutines.length + 1}`,
+      name:
+        customName.trim() ||
+        t("exercise.workoutNumber", { n: customRoutines.length + 1 }),
       exercises: selectedForCustom,
       xpReward: routineReward,
       createdAt: new Date().toISOString(),
@@ -320,7 +342,7 @@ export default function ExerciseScreen() {
 
     setCustomRoutines((current) => [nextRoutine, ...current]);
     setSelectedForCustom([]);
-    setCustomName("Latihan Saya");
+    setCustomName(t("exercise.myWorkout"));
     setActiveRoutineId(nextRoutine.id);
   };
 
@@ -351,21 +373,21 @@ export default function ExerciseScreen() {
             </View>
 
             <View style={styles.heroTextWrap}>
-              <Text style={styles.heroTitle}>Exercise</Text>
+              <Text style={styles.heroTitle}>{t("exercise.title")}</Text>
               <Text style={styles.heroSubtitle}>
-                Semua latihan, dibagi berdasarkan alat dan target otot.
+                {t("exercise.subtitle")}
               </Text>
             </View>
           </View>
 
           <View style={styles.rewardSummary}>
-            <Text style={styles.rewardLabel}>AI reward aktif</Text>
+            <Text style={styles.rewardLabel}>{t("exercise.aiRewardActive")}</Text>
             <Text style={styles.rewardValue}>{totalReward} XP</Text>
           </View>
         </LinearGradient>
 
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Kategori</Text>
+          <Text style={styles.sectionTitle}>{t("exercise.category")}</Text>
           <View style={styles.filterRow}>
             {(["all", "equipment", "bodyweight"] as const).map((option) => (
               <Pressable
@@ -382,7 +404,7 @@ export default function ExerciseScreen() {
                     selectedCategory === option && styles.filterChipTextActive,
                   ]}
                 >
-                  {categoryMeta[option]}
+                  {categoryLabels[option]}
                 </Text>
               </Pressable>
             ))}
@@ -390,7 +412,7 @@ export default function ExerciseScreen() {
         </View>
 
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Target otot</Text>
+          <Text style={styles.sectionTitle}>{t("exercise.targetMuscle")}</Text>
           <View style={styles.filterRowWrap}>
             {muscleGroups.map((muscle) => {
               const active = selectedMuscle === muscle;
@@ -406,7 +428,9 @@ export default function ExerciseScreen() {
                       active && styles.filterPillTextActive,
                     ]}
                   >
-                    {muscle === "all" ? "Semua" : muscle}
+                    {muscle === "all"
+                      ? t("exercise.all")
+                      : muscleGroupLabels[muscle]}
                   </Text>
                 </Pressable>
               );
@@ -415,7 +439,7 @@ export default function ExerciseScreen() {
         </View>
 
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Daftar exercise</Text>
+          <Text style={styles.sectionTitle}>{t("exercise.exerciseList")}</Text>
 
           {filteredExercises.map((exercise) => {
             const reward = getAiReward(exercise);
@@ -427,9 +451,7 @@ export default function ExerciseScreen() {
                   <View style={styles.cardTitleWrap}>
                     <Text style={styles.exerciseName}>{exercise.name}</Text>
                     <Text style={styles.exerciseType}>
-                      {exercise.category === "equipment"
-                        ? "Dengan alat"
-                        : "Tanpa alat"}
+                      {categoryLabels[exercise.category]}
                     </Text>
                   </View>
 
@@ -441,7 +463,7 @@ export default function ExerciseScreen() {
                     ]}
                   >
                     <Text style={styles.toggleButtonText}>
-                      {isSelected ? "Terpilih" : "Tambah"}
+                      {isSelected ? t("exercise.selected") : t("exercise.add")}
                     </Text>
                   </Pressable>
                 </View>
@@ -463,15 +485,16 @@ export default function ExerciseScreen() {
 
                 <View style={styles.metaRow}>
                   <Text style={styles.metaText}>
-                    Level: {exercise.difficulty}
+                    {t("exercise.level")}:{" "}
+                    {difficultyLabels[exercise.difficulty]}
                   </Text>
                   <Text style={styles.metaText}>
-                    {exercise.defaultSets} sets · {exercise.defaultReps}
+                    {exercise.defaultSets} {t("exercise.sets")} · {exercise.defaultReps}
                   </Text>
                 </View>
 
                 <View style={styles.rewardRow}>
-                  <Text style={styles.rewardChipText}>AI reward</Text>
+                  <Text style={styles.rewardChipText}>{t("exercise.aiReward")}</Text>
                   <Text style={styles.rewardChipValue}>{reward.label}</Text>
                 </View>
               </View>
@@ -480,12 +503,12 @@ export default function ExerciseScreen() {
         </View>
 
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Custom workout</Text>
+          <Text style={styles.sectionTitle}>{t("exercise.customWorkout")}</Text>
 
           <TextInput
             value={customName}
             onChangeText={setCustomName}
-            placeholder="Nama latihan custom"
+            placeholder={t("exercise.customWorkoutName")}
             placeholderTextColor={theme.textHint}
             style={styles.input}
           />
@@ -507,7 +530,7 @@ export default function ExerciseScreen() {
               })
             ) : (
               <Text style={styles.emptyText}>
-                Pilih exercise untuk dibangun jadi routine.
+                {t("exercise.selectExercise")}
               </Text>
             )}
           </View>
@@ -516,12 +539,14 @@ export default function ExerciseScreen() {
             onPress={handleCreateCustomRoutine}
             style={styles.primaryButton}
           >
-            <Text style={styles.primaryButtonText}>Buat custom routine</Text>
+            <Text style={styles.primaryButtonText}>
+              {t("exercise.createCustomRoutine")}
+            </Text>
           </Pressable>
         </View>
 
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Routine tersimpan</Text>
+          <Text style={styles.sectionTitle}>{t("exercise.savedRoutines")}</Text>
 
           {customRoutines.map((routine) => {
             const isActive = activeRoutineId === routine.id;

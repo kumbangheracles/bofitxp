@@ -38,7 +38,10 @@ Tanggal: 13 Nov 2026
   - Menu `Settings` (cog-outline) dikembalikan ke keadaan kosong (dikommentar)
   - Item baru `Bahasa` (translate-variant) ditambahkan di support menu, tepat di bawah FAQ
   - Klik item Bahasa membuka modal pilihan English / Bahasa Indonesia (belum berubah logikanya)
-- `exercise.tsx`: katalog latihan statis berjumlah besar masih hardcode Bahasa Indonesia — kandidat selanjutnya
+- Konversi `exercise.tsx` ke `useTranslation()` (i18n)
+  - Section `exercise` di kedua locale (`en`/`id`) diperkaya kunci baru: `aiRewardActive`, `targetMuscle`, `exerciseList`, `withoutEquipment`, `sets`, `customWorkoutName`, `selectExercise`, `workoutNumber`, `difficulty.*`, `muscle.*`
+  - Semua teks keras di `exercise.tsx` diganti dengan `t("exercise.*")`: hero title/subtitle, label kategori & target otot, label chip kategori/otot, tombol Terpilih/Tambah, Level, sets, AI reward, Custom workout section (placeholder, tombol, empty state), Routine tersimpan, default nama latihan
+- TypeScript `tsc --noEmit`: lolos (tercantum 1 error pre-existing di `Account/index.tsx` `bmiCategory.label` yang sudah ada di HEAD, bukan dari perubahan ini)
 - `QuestCard`: judul quest bersumber dari backend (dinamis)
 - `app-modal`: default teks SAVE/CANCEL di-override oleh caller, belum difungsikan
 - Backend (`bofitxp-be/`) memiliki modifikasi belum ter-commit (`acl.middleware.ts`, `api.ts`) — tidak ikut serta dalam commit frontend ini.

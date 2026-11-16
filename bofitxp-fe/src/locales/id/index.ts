@@ -189,6 +189,14 @@ export default {
       thighs: "Otot paha",
       core: "Core",
     },
+    aiRewardActive: "AI reward aktif",
+    targetMuscle: "Target otot",
+    exerciseList: "Daftar latihan",
+    withoutEquipment: "Tanpa alat",
+    sets: "set",
+    customWorkoutName: "Nama latihan custom",
+    selectExercise: "Pilih latihan untuk dibangun jadi routine.",
+    workoutNumber: "Latihan {{n}}",
   },
 
   aiCoach: {
@@ -336,4 +344,5 @@ export default {
     notFound: "Halaman tidak ditemukan.",
     somethingWentWrong: "Terjadi kesalahan. Coba lagi.",
   },
+
 } as const;
