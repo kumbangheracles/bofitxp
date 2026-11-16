@@ -159,6 +159,8 @@ export default {
     muscleTarget: "Muscle target",
     list: "Exercise list",
     customWorkout: "Custom workout",
+    all: "All",
+    createCustomRoutine: "Create Custom Routine",
     savedRoutines: "Saved routines",
     withEquipment: "With equipment",
     bodyweight: "Bodyweight",
@@ -197,6 +199,7 @@ export default {
     customWorkoutName: "Custom workout name",
     selectExercise: "Select exercises to build into a routine.",
     workoutNumber: "Workout {{n}}",
+    myWorkout: "My Workout",
   },
 
   aiCoach: {
@@ -342,5 +345,4 @@ export default {
     notFound: "Page not found.",
     somethingWentWrong: "Something went wrong. Please try again.",
   },
-
 } as const;

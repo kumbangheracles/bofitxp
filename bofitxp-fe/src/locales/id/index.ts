@@ -120,8 +120,7 @@ export default {
     streak: "Streak",
     streakBonus: "Bonus Streak x{{multiplier}}",
     generateAi: "Generate Quest AI",
-    generateHint:
-      "AI akan membuat quest personal sesuai level fitness-mu",
+    generateHint: "AI akan membuat quest personal sesuai level fitness-mu",
     empty: "Tidak ada quest",
     customDaily: "Quest Harian Custom",
     custom: "Custom",
@@ -161,6 +160,8 @@ export default {
     customWorkout: "Custom workout",
     savedRoutines: "Routine tersimpan",
     withEquipment: "Dengan alat",
+    all: "Semua",
+    createCustomRoutine: "Buat Latihan Kustom",
     bodyweight: "Tanpa alat",
     selected: "Terpilih",
     add: "Tambah",
@@ -197,6 +198,7 @@ export default {
     customWorkoutName: "Nama latihan custom",
     selectExercise: "Pilih latihan untuk dibangun jadi routine.",
     workoutNumber: "Latihan {{n}}",
+    myWorkout: "Latihan Saya",
   },
 
   aiCoach: {
@@ -344,5 +346,4 @@ export default {
     notFound: "Halaman tidak ditemukan.",
     somethingWentWrong: "Terjadi kesalahan. Coba lagi.",
   },
-
 } as const;
