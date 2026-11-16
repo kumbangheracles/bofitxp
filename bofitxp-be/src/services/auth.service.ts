@@ -42,6 +42,7 @@ export class AuthService {
       fullName: user.fullName,
       username: user.username,
       email: user.email,
+      role: user.role,
       isVerified: user.isVerified,
       gender: profileUser.gender ?? null,
       age: profileUser.age ?? null,
