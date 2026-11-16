@@ -49,6 +49,8 @@ const AccountIndex = () => {
   const isDarkMode = scheme === "dark";
 
   const bmiCategory = getBmiCategory(authUser?.body_mass_index, theme);
+
+  console.log("BMI Category: ", bmiCategory);
   const handleLogout = async () => {
     try {
       setLoggingOut(true);
@@ -327,7 +329,7 @@ const AccountIndex = () => {
                     },
                   ]}
                 >
-                  {bmiCategory.label}
+                  {bmiCategory.key}
                 </Text>
               </View>
               <Text style={[styles.statLabel, { color: theme.textHint }]}>

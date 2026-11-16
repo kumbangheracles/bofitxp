@@ -74,6 +74,7 @@ const useUpdateUser = () => {
     isPendingUpdateUser,
     control,
     errors,
+    reset,
   };
 };
 

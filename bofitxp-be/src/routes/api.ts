@@ -5,6 +5,7 @@ import otpIpRateLimitMiddleware from "../middlewares/otpRateLimit.middleware";
 import userController from "../controllers/user.controller";
 import userQuestController from "../controllers/userQuest.controller";
 import aiCoachController from "../controllers/aiCoach.controller";
+import aclMiddleware from "../middlewares/acl.middleware";
 const router = exporess.Router();
 
 /**
@@ -67,6 +68,7 @@ router.get("/auth/me", authMiddleware, authController.me);
 router.post(
   "/user/send-otp-confirmation-code",
   otpIpRateLimitMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userController.sendOtpConfirmationCode,
 );
 
@@ -80,6 +82,7 @@ router.post(
 router.post(
   "/user/resend-otp-confirmation-code",
   otpIpRateLimitMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userController.resendOtpConfirmationCode,
 );
 
@@ -94,6 +97,7 @@ router.post(
 router.post(
   "/user/request-email-change",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userController.requestEmailChange,
 );
 
@@ -108,6 +112,7 @@ router.post(
 router.post(
   "/user/confirm-email-change",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userController.confirmEmailChange,
 );
 
@@ -122,6 +127,7 @@ router.post(
 router.patch(
   "/user/change-password",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userController.changePassword,
 );
 
@@ -133,7 +139,12 @@ router.patch(
  * #swagger.requestBody = { required: true, schema: { $ref: '#/components/schemas/UserUpdateRequest' } }
  * #swagger.responses[200] = { description: 'Profil berhasil diperbarui' }
  */
-router.patch("/user-update", authMiddleware, userController.updateUser);
+router.patch(
+  "/user-update",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  userController.updateUser,
+);
 
 // Quests
 /**
@@ -147,6 +158,7 @@ router.patch("/user-update", authMiddleware, userController.updateUser);
 router.post(
   "/user-quests/generate",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userQuestController.generateQuests,
 );
 
@@ -158,7 +170,12 @@ router.post(
  * #swagger.parameters = [{ name: 'quest_category', in: 'query', required: false, schema: { type: 'string', enum: ['daily', 'weekly', 'special'] } }]
  * #swagger.responses[200] = { description: 'Daftar quest berhasil diambil' }
  */
-router.get("/user-quests", authMiddleware, userQuestController.getAll);
+router.get(
+  "/user-quests",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  userQuestController.getAll,
+);
 
 /**
  * #swagger.tags = ['User Quests']
@@ -171,6 +188,7 @@ router.get("/user-quests", authMiddleware, userQuestController.getAll);
 router.patch(
   "/user-quests/:userQuestId/:questId",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userQuestController.finishedQuest,
 );
 
@@ -184,6 +202,7 @@ router.patch(
 router.post(
   "/ai-coach/sessions",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.createSession,
 );
 
@@ -197,6 +216,7 @@ router.post(
 router.get(
   "/ai-coach/sessions",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.listSessions,
 );
 
@@ -210,6 +230,7 @@ router.get(
 router.post(
   "/ai-coach/sessions/:sessionId/messages",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.sendMessage,
 );
 
@@ -223,6 +244,7 @@ router.post(
 router.get(
   "/ai-coach/sessions/:sessionId/messages",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.getMessages,
 );
 
@@ -236,6 +258,7 @@ router.get(
 router.post(
   "/ai-coach/reminders/process",
   authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.processReminders,
 );
 // Mahasiswa

@@ -81,7 +81,7 @@ const AppInput = ({
             onFocus={() => setIsFocus(true)}
             onBlur={() => setIsFocus(false)}
             style={{ ...styles.input, ...props.style }}
-            secureTextEntry={!openPass}
+            secureTextEntry={isPassword && !openPass}
             {...props}
           />
         </View>

@@ -7,10 +7,12 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGlobalState } from "@/context/GlobalStateContext";
+import { useEffect } from "react";
 
 const BmiModal = () => {
   const { isOpenModalBmi, setIsOpenModalBmi } = useGlobalState();
   const { authUser } = useAuth();
+
   const theme = useAppTheme();
   const { t } = useTranslation();
   const {
@@ -19,7 +21,16 @@ const BmiModal = () => {
     handleSubmit: handleSubmitUpdateUser,
     handleUpdateUser: handleMutateUpdateUser,
     isPendingUpdateUser,
+    reset,
   } = useUpdateUser();
+  useEffect(() => {
+    if (authUser) {
+      reset({
+        body_weight: authUser.body_weight ?? undefined,
+        body_height: authUser.body_height ?? undefined,
+      });
+    }
+  }, [authUser, reset]);
   return (
     <AppModal
       visible={isOpenModalBmi}
@@ -44,10 +55,17 @@ const BmiModal = () => {
               label={t("bmi.bodyWeight")}
               disableFullscreenUI={isPendingUpdateUser}
               keyboardType="numeric"
+              isPassword={false}
               onChangeText={(text) => {
-                onChange(text === "" ? undefined : Number(text));
+                const numberValue = Number(text);
+
+                onChange(
+                  text === "" || !Number.isFinite(numberValue)
+                    ? undefined
+                    : numberValue,
+                );
               }}
-              value={value?.toString() ?? ""}
+              value={Number.isFinite(value) ? String(value) : ""}
               autoCapitalize="none"
             />
           )}
@@ -67,10 +85,17 @@ const BmiModal = () => {
               label={t("bmi.bodyHeight")}
               disableFullscreenUI={isPendingUpdateUser}
               keyboardType="numeric"
+              isPassword={false}
               onChangeText={(text) => {
-                onChange(text === "" ? undefined : Number(text));
+                const numberValue = Number(text);
+
+                onChange(
+                  text === "" || !Number.isFinite(numberValue)
+                    ? undefined
+                    : numberValue,
+                );
               }}
-              value={value?.toString() ?? ""}
+              value={Number.isFinite(value) ? String(value) : ""}
               autoCapitalize="none"
             />
           )}

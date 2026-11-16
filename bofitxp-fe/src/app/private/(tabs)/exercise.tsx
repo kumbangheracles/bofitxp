@@ -374,14 +374,14 @@ export default function ExerciseScreen() {
 
             <View style={styles.heroTextWrap}>
               <Text style={styles.heroTitle}>{t("exercise.title")}</Text>
-              <Text style={styles.heroSubtitle}>
-                {t("exercise.subtitle")}
-              </Text>
+              <Text style={styles.heroSubtitle}>{t("exercise.subtitle")}</Text>
             </View>
           </View>
 
           <View style={styles.rewardSummary}>
-            <Text style={styles.rewardLabel}>{t("exercise.aiRewardActive")}</Text>
+            <Text style={styles.rewardLabel}>
+              {t("exercise.aiRewardActive")}
+            </Text>
             <Text style={styles.rewardValue}>{totalReward} XP</Text>
           </View>
         </LinearGradient>
@@ -489,12 +489,15 @@ export default function ExerciseScreen() {
                     {difficultyLabels[exercise.difficulty]}
                   </Text>
                   <Text style={styles.metaText}>
-                    {exercise.defaultSets} {t("exercise.sets")} · {exercise.defaultReps}
+                    {exercise.defaultSets} {t("exercise.sets")} ·{" "}
+                    {exercise.defaultReps}
                   </Text>
                 </View>
 
                 <View style={styles.rewardRow}>
-                  <Text style={styles.rewardChipText}>{t("exercise.aiReward")}</Text>
+                  <Text style={styles.rewardChipText}>
+                    {t("exercise.aiReward")}
+                  </Text>
                   <Text style={styles.rewardChipValue}>{reward.label}</Text>
                 </View>
               </View>
@@ -595,9 +598,11 @@ export default function ExerciseScreen() {
                   ]}
                 >
                   <Text style={styles.secondaryButtonText}>
-                    {isActive
-                      ? "Daily quest aktif"
-                      : "Pakai sebagai daily quest"}
+                    {isActive ? (
+                      <> {t("exercise.dailyActive")}</>
+                    ) : (
+                      <> {t("exercise.useAsDaily")}</>
+                    )}
                   </Text>
                 </Pressable>
               </View>
@@ -689,10 +694,11 @@ const createStyles = (theme: AppTheme) =>
       gap: 10,
     },
     filterChip: {
-      flex: 1,
       paddingVertical: 10,
+      paddingHorizontal: 10,
       borderRadius: 12,
       alignItems: "center",
+      justifyContent: "center",
       backgroundColor: theme.surfaceAlt,
       borderWidth: 1,
       borderColor: theme.border,
