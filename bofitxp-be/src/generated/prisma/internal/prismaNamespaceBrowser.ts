@@ -50,6 +50,7 @@ export const AnyNull = runtime.objectEnumValues.instances.AnyNull
 
 export const ModelName = {
   Users: 'Users',
+  CustomRoutineExercise: 'CustomRoutineExercise',
   Quests: 'Quests',
   UserQuest: 'UserQuest',
   AiCoachSession: 'AiCoachSession',
@@ -85,11 +86,26 @@ export const UsersScalarFieldEnum = {
   target_final: 'target_final',
   expireAt: 'expireAt',
   otpConfirmationExpireAt: 'otpConfirmationExpireAt',
+  aiQuestGenerateCount: 'aiQuestGenerateCount',
+  aiQuestGenerateLastDate: 'aiQuestGenerateLastDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const CustomRoutineExerciseScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  exercises: 'exercises',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomRoutineExerciseScalarFieldEnum = (typeof CustomRoutineExerciseScalarFieldEnum)[keyof typeof CustomRoutineExerciseScalarFieldEnum]
 
 
 export const QuestsScalarFieldEnum = {

@@ -4,6 +4,7 @@ import authMiddleware from "../middlewares/auth.middleware";
 import otpIpRateLimitMiddleware from "../middlewares/otpRateLimit.middleware";
 import userController from "../controllers/user.controller";
 import userQuestController from "../controllers/userQuest.controller";
+import customRoutineExerciseController from "../controllers/customRoutineExercise.controller";
 import aiCoachController from "../controllers/aiCoach.controller";
 import aclMiddleware from "../middlewares/acl.middleware";
 const router = exporess.Router();
@@ -58,6 +59,20 @@ router.post("/auth/resend-activation", authController.resendActivationCode);
 router.get("/auth/me", authMiddleware, authController.me);
 
 // User
+/**
+ * #swagger.tags = ['User']
+ * #swagger.summary = 'Get All User'
+ * #swagger.description = 'Menampilkan Semua User'
+ * #swagger.requestBody = { required: true, schema: { $ref: '#/components/schemas/get-all' } }
+ * #swagger.responses[200] = { description: 'Success get all users' }
+ */
+router.get(
+  "/user",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  userController.getAllUser,
+);
+
 /**
  * #swagger.tags = ['User']
  * #swagger.summary = 'Kirim OTP konfirmasi'
@@ -190,6 +205,78 @@ router.patch(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   userQuestController.finishedQuest,
+);
+
+// Custom Routine Exercise
+/**
+ * #swagger.tags = ['Custom Routine Exercise']
+ * #swagger.summary = 'Ambil atau buat custom routine exercise user'
+ * #swagger.description = 'Mengambil custom routine exercise milik user login. Jika belum ada, akan dibuat default. Setiap user hanya memiliki 1 custom routine exercise (eksklusif per user).'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Custom routine exercise berhasil diambil' }
+ */
+router.get(
+  "/custom-routine-exercise",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  customRoutineExerciseController.getOrCreate,
+);
+
+/**
+ * #swagger.tags = ['Custom Routine Exercise']
+ * #swagger.summary = 'Perbarui custom routine exercise user'
+ * #swagger.description = 'Memperbarui nama dan daftar exercise custom routine exercise milik user login.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { name: { type: 'string' }, exercises: { type: 'array', items: { type: 'string' } } } } }
+ * #swagger.responses[200] = { description: 'Custom routine exercise berhasil diperbarui' }
+ */
+router.patch(
+  "/custom-routine-exercise",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  customRoutineExerciseController.update,
+);
+
+/**
+ * #swagger.tags = ['Custom Routine Exercise']
+ * #swagger.summary = 'Tandai custom routine exercise selesai'
+ * #swagger.description = 'Menandai custom routine exercise milik user login sebagai selesai.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Custom routine exercise selesai' }
+ */
+router.patch(
+  "/custom-routine-exercise/complete",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  customRoutineExerciseController.complete,
+);
+
+/**
+ * #swagger.tags = ['Custom Routine Exercise']
+ * #swagger.summary = 'Buka kembali custom routine exercise'
+ * #swagger.description = 'Menghapus tanda selesai pada custom routine exercise milik user login.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Custom routine exercise dibuka kembali' }
+ */
+router.patch(
+  "/custom-routine-exercise/reopen",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  customRoutineExerciseController.reopen,
+);
+
+/**
+ * #swagger.tags = ['Custom Routine Exercise']
+ * #swagger.summary = 'Hapus custom routine exercise user'
+ * #swagger.description = 'Menghapus custom routine exercise milik user login.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Custom routine exercise berhasil dihapus' }
+ */
+router.delete(
+  "/custom-routine-exercise",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  customRoutineExerciseController.remove,
 );
 
 /**

@@ -1,6 +1,5 @@
 .vercel
-.env*
-/bofitxp-cms
+.env.local
 # AI Agent Skills
 .agents/
 .github/instructions/

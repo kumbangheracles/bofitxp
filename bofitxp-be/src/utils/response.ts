@@ -7,7 +7,7 @@ import {
   AppValidationError,
 } from "./otpGuard";
 
-type Pagination = {
+export type Pagination = {
   totalPages: number;
   current: number;
   total: number;

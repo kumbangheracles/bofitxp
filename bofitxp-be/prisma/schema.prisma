@@ -54,13 +54,29 @@ model Users {
   target_final     TargetFinal  @default(maintain_fitness)
   expireAt DateTime?
   otpConfirmationExpireAt DateTime?
+  aiQuestGenerateCount Int @default(0)
+  aiQuestGenerateLastDate DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   userQuests     UserQuest[]
   aiCoachSessions AiCoachSession[]
   aiCoachReminders AiCoachReminder[]
+  customRoutineExercise CustomRoutineExercise?
 
+}
+
+model CustomRoutineExercise {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @unique @db.ObjectId
+  name        String   @default("Custom Routine")
+  exercises   Json     @default("[]")
+  completedAt DateTime?
+
+  user        Users    @relation(fields: [userId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 enum QuestType {

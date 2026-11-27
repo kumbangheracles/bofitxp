@@ -391,6 +391,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Users: 'Users',
+  CustomRoutineExercise: 'CustomRoutineExercise',
   Quests: 'Quests',
   UserQuest: 'UserQuest',
   AiCoachSession: 'AiCoachSession',
@@ -411,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "users" | "quests" | "userQuest" | "aiCoachSession" | "aiCoachMessage" | "aiCoachReminder"
+    modelProps: "users" | "customRoutineExercise" | "quests" | "userQuest" | "aiCoachSession" | "aiCoachMessage" | "aiCoachReminder"
     txIsolationLevel: never
   }
   model: {
@@ -486,6 +487,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UsersCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UsersCountAggregateOutputType> | number
+        }
+      }
+    }
+    CustomRoutineExercise: {
+      payload: Prisma.$CustomRoutineExercisePayload<ExtArgs>
+      fields: Prisma.CustomRoutineExerciseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CustomRoutineExerciseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CustomRoutineExerciseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>
+        }
+        findFirst: {
+          args: Prisma.CustomRoutineExerciseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CustomRoutineExerciseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>
+        }
+        findMany: {
+          args: Prisma.CustomRoutineExerciseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>[]
+        }
+        create: {
+          args: Prisma.CustomRoutineExerciseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>
+        }
+        createMany: {
+          args: Prisma.CustomRoutineExerciseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CustomRoutineExerciseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>
+        }
+        update: {
+          args: Prisma.CustomRoutineExerciseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>
+        }
+        deleteMany: {
+          args: Prisma.CustomRoutineExerciseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CustomRoutineExerciseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CustomRoutineExerciseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomRoutineExercisePayload>
+        }
+        aggregate: {
+          args: Prisma.CustomRoutineExerciseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCustomRoutineExercise>
+        }
+        groupBy: {
+          args: Prisma.CustomRoutineExerciseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomRoutineExerciseGroupByOutputType>[]
+        }
+        findRaw: {
+          args: Prisma.CustomRoutineExerciseFindRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        aggregateRaw: {
+          args: Prisma.CustomRoutineExerciseAggregateRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        count: {
+          args: Prisma.CustomRoutineExerciseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomRoutineExerciseCountAggregateOutputType> | number
         }
       }
     }
@@ -898,11 +973,26 @@ export const UsersScalarFieldEnum = {
   target_final: 'target_final',
   expireAt: 'expireAt',
   otpConfirmationExpireAt: 'otpConfirmationExpireAt',
+  aiQuestGenerateCount: 'aiQuestGenerateCount',
+  aiQuestGenerateLastDate: 'aiQuestGenerateLastDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const CustomRoutineExerciseScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  exercises: 'exercises',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomRoutineExerciseScalarFieldEnum = (typeof CustomRoutineExerciseScalarFieldEnum)[keyof typeof CustomRoutineExerciseScalarFieldEnum]
 
 
 export const QuestsScalarFieldEnum = {
@@ -1102,6 +1192,13 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
  * Reference to a field of type 'QuestType'
  */
 export type EnumQuestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuestType'>
@@ -1198,13 +1295,6 @@ export type EnumAiCoachReminderStatusFieldRefInput<$PrismaModel> = FieldRefInput
 export type ListEnumAiCoachReminderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiCoachReminderStatus[]'>
     
 
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1292,6 +1382,7 @@ export interface PrismaClientOptions {
 }
 export type GlobalOmitConfig = {
   users?: Prisma.UsersOmit
+  customRoutineExercise?: Prisma.CustomRoutineExerciseOmit
   quests?: Prisma.QuestsOmit
   userQuest?: Prisma.UserQuestOmit
   aiCoachSession?: Prisma.AiCoachSessionOmit

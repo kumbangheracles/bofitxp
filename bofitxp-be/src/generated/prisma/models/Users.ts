@@ -34,6 +34,7 @@ export type UsersAvgAggregateOutputType = {
   body_weight: number | null
   body_height: number | null
   body_mass_index: number | null
+  aiQuestGenerateCount: number | null
 }
 
 export type UsersSumAggregateOutputType = {
@@ -44,6 +45,7 @@ export type UsersSumAggregateOutputType = {
   body_weight: number | null
   body_height: number | null
   body_mass_index: number | null
+  aiQuestGenerateCount: number | null
 }
 
 export type UsersMinAggregateOutputType = {
@@ -68,6 +70,8 @@ export type UsersMinAggregateOutputType = {
   target_final: $Enums.TargetFinal | null
   expireAt: Date | null
   otpConfirmationExpireAt: Date | null
+  aiQuestGenerateCount: number | null
+  aiQuestGenerateLastDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -94,6 +98,8 @@ export type UsersMaxAggregateOutputType = {
   target_final: $Enums.TargetFinal | null
   expireAt: Date | null
   otpConfirmationExpireAt: Date | null
+  aiQuestGenerateCount: number | null
+  aiQuestGenerateLastDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -120,6 +126,8 @@ export type UsersCountAggregateOutputType = {
   target_final: number
   expireAt: number
   otpConfirmationExpireAt: number
+  aiQuestGenerateCount: number
+  aiQuestGenerateLastDate: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -134,6 +142,7 @@ export type UsersAvgAggregateInputType = {
   body_weight?: true
   body_height?: true
   body_mass_index?: true
+  aiQuestGenerateCount?: true
 }
 
 export type UsersSumAggregateInputType = {
@@ -144,6 +153,7 @@ export type UsersSumAggregateInputType = {
   body_weight?: true
   body_height?: true
   body_mass_index?: true
+  aiQuestGenerateCount?: true
 }
 
 export type UsersMinAggregateInputType = {
@@ -168,6 +178,8 @@ export type UsersMinAggregateInputType = {
   target_final?: true
   expireAt?: true
   otpConfirmationExpireAt?: true
+  aiQuestGenerateCount?: true
+  aiQuestGenerateLastDate?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -194,6 +206,8 @@ export type UsersMaxAggregateInputType = {
   target_final?: true
   expireAt?: true
   otpConfirmationExpireAt?: true
+  aiQuestGenerateCount?: true
+  aiQuestGenerateLastDate?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -220,6 +234,8 @@ export type UsersCountAggregateInputType = {
   target_final?: true
   expireAt?: true
   otpConfirmationExpireAt?: true
+  aiQuestGenerateCount?: true
+  aiQuestGenerateLastDate?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -333,6 +349,8 @@ export type UsersGroupByOutputType = {
   target_final: $Enums.TargetFinal
   expireAt: Date | null
   otpConfirmationExpireAt: Date | null
+  aiQuestGenerateCount: number
+  aiQuestGenerateLastDate: Date | null
   createdAt: Date
   updatedAt: Date
   _count: UsersCountAggregateOutputType | null
@@ -382,11 +400,14 @@ export type UsersWhereInput = {
   target_final?: Prisma.EnumTargetFinalFilter<"Users"> | $Enums.TargetFinal
   expireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   otpConfirmationExpireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFilter<"Users"> | number
+  aiQuestGenerateLastDate?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   userQuests?: Prisma.UserQuestListRelationFilter
   aiCoachSessions?: Prisma.AiCoachSessionListRelationFilter
   aiCoachReminders?: Prisma.AiCoachReminderListRelationFilter
+  customRoutineExercise?: Prisma.XOR<Prisma.CustomRoutineExerciseNullableScalarRelationFilter, Prisma.CustomRoutineExerciseWhereInput> | null
 }
 
 export type UsersOrderByWithRelationInput = {
@@ -411,11 +432,14 @@ export type UsersOrderByWithRelationInput = {
   target_final?: Prisma.SortOrder
   expireAt?: Prisma.SortOrder
   otpConfirmationExpireAt?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
+  aiQuestGenerateLastDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userQuests?: Prisma.UserQuestOrderByRelationAggregateInput
   aiCoachSessions?: Prisma.AiCoachSessionOrderByRelationAggregateInput
   aiCoachReminders?: Prisma.AiCoachReminderOrderByRelationAggregateInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseOrderByWithRelationInput
 }
 
 export type UsersWhereUniqueInput = Prisma.AtLeast<{
@@ -443,11 +467,14 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   target_final?: Prisma.EnumTargetFinalFilter<"Users"> | $Enums.TargetFinal
   expireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   otpConfirmationExpireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFilter<"Users"> | number
+  aiQuestGenerateLastDate?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   userQuests?: Prisma.UserQuestListRelationFilter
   aiCoachSessions?: Prisma.AiCoachSessionListRelationFilter
   aiCoachReminders?: Prisma.AiCoachReminderListRelationFilter
+  customRoutineExercise?: Prisma.XOR<Prisma.CustomRoutineExerciseNullableScalarRelationFilter, Prisma.CustomRoutineExerciseWhereInput> | null
 }, "id" | "username" | "email">
 
 export type UsersOrderByWithAggregationInput = {
@@ -472,6 +499,8 @@ export type UsersOrderByWithAggregationInput = {
   target_final?: Prisma.SortOrder
   expireAt?: Prisma.SortOrder
   otpConfirmationExpireAt?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
+  aiQuestGenerateLastDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UsersCountOrderByAggregateInput
@@ -506,6 +535,8 @@ export type UsersScalarWhereWithAggregatesInput = {
   target_final?: Prisma.EnumTargetFinalWithAggregatesFilter<"Users"> | $Enums.TargetFinal
   expireAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Users"> | Date | string | null
   otpConfirmationExpireAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Users"> | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntWithAggregatesFilter<"Users"> | number
+  aiQuestGenerateLastDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Users"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Users"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Users"> | Date | string
 }
@@ -532,11 +563,14 @@ export type UsersCreateInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
 }
 
 export type UsersUncheckedCreateInput = {
@@ -561,11 +595,14 @@ export type UsersUncheckedCreateInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UsersUpdateInput = {
@@ -589,11 +626,14 @@ export type UsersUpdateInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateInput = {
@@ -617,11 +657,14 @@ export type UsersUncheckedUpdateInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UsersCreateManyInput = {
@@ -646,6 +689,8 @@ export type UsersCreateManyInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -671,6 +716,8 @@ export type UsersUpdateManyMutationInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -696,6 +743,8 @@ export type UsersUncheckedUpdateManyInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -722,6 +771,8 @@ export type UsersCountOrderByAggregateInput = {
   target_final?: Prisma.SortOrder
   expireAt?: Prisma.SortOrder
   otpConfirmationExpireAt?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
+  aiQuestGenerateLastDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -734,6 +785,7 @@ export type UsersAvgOrderByAggregateInput = {
   body_weight?: Prisma.SortOrder
   body_height?: Prisma.SortOrder
   body_mass_index?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
 }
 
 export type UsersMaxOrderByAggregateInput = {
@@ -758,6 +810,8 @@ export type UsersMaxOrderByAggregateInput = {
   target_final?: Prisma.SortOrder
   expireAt?: Prisma.SortOrder
   otpConfirmationExpireAt?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
+  aiQuestGenerateLastDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -784,6 +838,8 @@ export type UsersMinOrderByAggregateInput = {
   target_final?: Prisma.SortOrder
   expireAt?: Prisma.SortOrder
   otpConfirmationExpireAt?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
+  aiQuestGenerateLastDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -796,6 +852,7 @@ export type UsersSumOrderByAggregateInput = {
   body_weight?: Prisma.SortOrder
   body_height?: Prisma.SortOrder
   body_mass_index?: Prisma.SortOrder
+  aiQuestGenerateCount?: Prisma.SortOrder
 }
 
 export type UsersScalarRelationFilter = {
@@ -871,6 +928,20 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type UsersCreateNestedOneWithoutCustomRoutineExerciseInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutCustomRoutineExerciseInput, Prisma.UsersUncheckedCreateWithoutCustomRoutineExerciseInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutCustomRoutineExerciseInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutCustomRoutineExerciseNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutCustomRoutineExerciseInput, Prisma.UsersUncheckedCreateWithoutCustomRoutineExerciseInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutCustomRoutineExerciseInput
+  upsert?: Prisma.UsersUpsertWithoutCustomRoutineExerciseInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutCustomRoutineExerciseInput, Prisma.UsersUpdateWithoutCustomRoutineExerciseInput>, Prisma.UsersUncheckedUpdateWithoutCustomRoutineExerciseInput>
+}
+
 export type UsersCreateNestedOneWithoutUserQuestsInput = {
   create?: Prisma.XOR<Prisma.UsersCreateWithoutUserQuestsInput, Prisma.UsersUncheckedCreateWithoutUserQuestsInput>
   connectOrCreate?: Prisma.UsersCreateOrConnectWithoutUserQuestsInput
@@ -913,6 +984,144 @@ export type UsersUpdateOneRequiredWithoutAiCoachRemindersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutAiCoachRemindersInput, Prisma.UsersUpdateWithoutAiCoachRemindersInput>, Prisma.UsersUncheckedUpdateWithoutAiCoachRemindersInput>
 }
 
+export type UsersCreateWithoutCustomRoutineExerciseInput = {
+  id?: string
+  fullName: string
+  username: string
+  email: string
+  password: string
+  activationCode?: string | null
+  otpConfirmationCode?: string | null
+  isVerified?: boolean
+  level?: number | null
+  streak?: number | null
+  avatarUrl?: string | null
+  xp?: number | null
+  gender: $Enums.Gender
+  age?: number
+  body_weight?: number
+  body_height?: number
+  body_mass_index?: number | null
+  role?: $Enums.Role
+  target_final?: $Enums.TargetFinal
+  expireAt?: Date | string | null
+  otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
+  aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
+  aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutCustomRoutineExerciseInput = {
+  id?: string
+  fullName: string
+  username: string
+  email: string
+  password: string
+  activationCode?: string | null
+  otpConfirmationCode?: string | null
+  isVerified?: boolean
+  level?: number | null
+  streak?: number | null
+  avatarUrl?: string | null
+  xp?: number | null
+  gender: $Enums.Gender
+  age?: number
+  body_weight?: number
+  body_height?: number
+  body_mass_index?: number | null
+  role?: $Enums.Role
+  target_final?: $Enums.TargetFinal
+  expireAt?: Date | string | null
+  otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
+  aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
+  aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutCustomRoutineExerciseInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutCustomRoutineExerciseInput, Prisma.UsersUncheckedCreateWithoutCustomRoutineExerciseInput>
+}
+
+export type UsersUpsertWithoutCustomRoutineExerciseInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutCustomRoutineExerciseInput, Prisma.UsersUncheckedUpdateWithoutCustomRoutineExerciseInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutCustomRoutineExerciseInput, Prisma.UsersUncheckedCreateWithoutCustomRoutineExerciseInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutCustomRoutineExerciseInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutCustomRoutineExerciseInput, Prisma.UsersUncheckedUpdateWithoutCustomRoutineExerciseInput>
+}
+
+export type UsersUpdateWithoutCustomRoutineExerciseInput = {
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  activationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpConfirmationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  streak?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  xp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  age?: Prisma.IntFieldUpdateOperationsInput | number
+  body_weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  body_height?: Prisma.IntFieldUpdateOperationsInput | number
+  body_mass_index?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
+  expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
+  aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
+  aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutCustomRoutineExerciseInput = {
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  activationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpConfirmationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  streak?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  xp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  age?: Prisma.IntFieldUpdateOperationsInput | number
+  body_weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  body_height?: Prisma.IntFieldUpdateOperationsInput | number
+  body_mass_index?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
+  expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
+  aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
+  aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UsersCreateWithoutUserQuestsInput = {
   id?: string
   fullName: string
@@ -935,10 +1144,13 @@ export type UsersCreateWithoutUserQuestsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserQuestsInput = {
@@ -963,10 +1175,13 @@ export type UsersUncheckedCreateWithoutUserQuestsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserQuestsInput = {
@@ -1006,10 +1221,13 @@ export type UsersUpdateWithoutUserQuestsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserQuestsInput = {
@@ -1033,10 +1251,13 @@ export type UsersUncheckedUpdateWithoutUserQuestsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutAiCoachSessionsInput = {
@@ -1061,10 +1282,13 @@ export type UsersCreateWithoutAiCoachSessionsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutAiCoachSessionsInput = {
@@ -1089,10 +1313,13 @@ export type UsersUncheckedCreateWithoutAiCoachSessionsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutAiCoachSessionsInput = {
@@ -1132,10 +1359,13 @@ export type UsersUpdateWithoutAiCoachSessionsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAiCoachSessionsInput = {
@@ -1159,10 +1389,13 @@ export type UsersUncheckedUpdateWithoutAiCoachSessionsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutAiCoachRemindersInput = {
@@ -1187,10 +1420,13 @@ export type UsersCreateWithoutAiCoachRemindersInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutAiCoachRemindersInput = {
@@ -1215,10 +1451,13 @@ export type UsersUncheckedCreateWithoutAiCoachRemindersInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number
+  aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutAiCoachRemindersInput = {
@@ -1258,10 +1497,13 @@ export type UsersUpdateWithoutAiCoachRemindersInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAiCoachRemindersInput = {
@@ -1285,10 +1527,13 @@ export type UsersUncheckedUpdateWithoutAiCoachRemindersInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -1362,11 +1607,14 @@ export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   target_final?: boolean
   expireAt?: boolean
   otpConfirmationExpireAt?: boolean
+  aiQuestGenerateCount?: boolean
+  aiQuestGenerateLastDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userQuests?: boolean | Prisma.Users$userQuestsArgs<ExtArgs>
   aiCoachSessions?: boolean | Prisma.Users$aiCoachSessionsArgs<ExtArgs>
   aiCoachReminders?: boolean | Prisma.Users$aiCoachRemindersArgs<ExtArgs>
+  customRoutineExercise?: boolean | Prisma.Users$customRoutineExerciseArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -1394,15 +1642,18 @@ export type UsersSelectScalar = {
   target_final?: boolean
   expireAt?: boolean
   otpConfirmationExpireAt?: boolean
+  aiQuestGenerateCount?: boolean
+  aiQuestGenerateLastDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UsersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "username" | "email" | "password" | "activationCode" | "otpConfirmationCode" | "isVerified" | "level" | "streak" | "avatarUrl" | "xp" | "gender" | "age" | "body_weight" | "body_height" | "body_mass_index" | "role" | "target_final" | "expireAt" | "otpConfirmationExpireAt" | "createdAt" | "updatedAt", ExtArgs["result"]["users"]>
+export type UsersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "username" | "email" | "password" | "activationCode" | "otpConfirmationCode" | "isVerified" | "level" | "streak" | "avatarUrl" | "xp" | "gender" | "age" | "body_weight" | "body_height" | "body_mass_index" | "role" | "target_final" | "expireAt" | "otpConfirmationExpireAt" | "aiQuestGenerateCount" | "aiQuestGenerateLastDate" | "createdAt" | "updatedAt", ExtArgs["result"]["users"]>
 export type UsersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userQuests?: boolean | Prisma.Users$userQuestsArgs<ExtArgs>
   aiCoachSessions?: boolean | Prisma.Users$aiCoachSessionsArgs<ExtArgs>
   aiCoachReminders?: boolean | Prisma.Users$aiCoachRemindersArgs<ExtArgs>
+  customRoutineExercise?: boolean | Prisma.Users$customRoutineExerciseArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1412,6 +1663,7 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     userQuests: Prisma.$UserQuestPayload<ExtArgs>[]
     aiCoachSessions: Prisma.$AiCoachSessionPayload<ExtArgs>[]
     aiCoachReminders: Prisma.$AiCoachReminderPayload<ExtArgs>[]
+    customRoutineExercise: Prisma.$CustomRoutineExercisePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1435,6 +1687,8 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     target_final: $Enums.TargetFinal
     expireAt: Date | null
     otpConfirmationExpireAt: Date | null
+    aiQuestGenerateCount: number
+    aiQuestGenerateLastDate: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["users"]>
@@ -1803,6 +2057,7 @@ export interface Prisma__UsersClient<T, Null = never, ExtArgs extends runtime.Ty
   userQuests<T extends Prisma.Users$userQuestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$userQuestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserQuestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiCoachSessions<T extends Prisma.Users$aiCoachSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$aiCoachSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiCoachSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiCoachReminders<T extends Prisma.Users$aiCoachRemindersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$aiCoachRemindersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiCoachReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  customRoutineExercise<T extends Prisma.Users$customRoutineExerciseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$customRoutineExerciseArgs<ExtArgs>>): Prisma.Prisma__CustomRoutineExerciseClient<runtime.Types.Result.GetResult<Prisma.$CustomRoutineExercisePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1853,6 +2108,8 @@ export interface UsersFieldRefs {
   readonly target_final: Prisma.FieldRef<"Users", 'TargetFinal'>
   readonly expireAt: Prisma.FieldRef<"Users", 'DateTime'>
   readonly otpConfirmationExpireAt: Prisma.FieldRef<"Users", 'DateTime'>
+  readonly aiQuestGenerateCount: Prisma.FieldRef<"Users", 'Int'>
+  readonly aiQuestGenerateLastDate: Prisma.FieldRef<"Users", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Users", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Users", 'DateTime'>
 }
@@ -2294,6 +2551,25 @@ export type Users$aiCoachRemindersArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.AiCoachReminderScalarFieldEnum | Prisma.AiCoachReminderScalarFieldEnum[]
+}
+
+/**
+ * Users.customRoutineExercise
+ */
+export type Users$customRoutineExerciseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomRoutineExercise
+   */
+  select?: Prisma.CustomRoutineExerciseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomRoutineExercise
+   */
+  omit?: Prisma.CustomRoutineExerciseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomRoutineExerciseInclude<ExtArgs> | null
+  where?: Prisma.CustomRoutineExerciseWhereInput
 }
 
 /**

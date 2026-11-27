@@ -79,6 +79,12 @@ export const updateUserSchema = Yup.object({
 
   avatarUrl: Yup.string().url().nullable().notRequired(),
 
+  xp: Yup.number()
+    .typeError(() => i18n.t("validation.minChars", { count: 1 }))
+    .integer()
+    .min(0)
+    .notRequired(),
+
   body_weight: Yup.number()
     .typeError(() => i18n.t("validation.minChars", { count: 1 }))
     .positive()

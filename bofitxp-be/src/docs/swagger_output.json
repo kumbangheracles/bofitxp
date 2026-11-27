@@ -23,6 +23,10 @@
     {
       "name": "User Quests",
       "description": "Quest dan progress user"
+    },
+    {
+      "name": "Custom Routine Exercise",
+      "description": "Custom routine exercise pribadi per user"
     }
   ],
   "paths": {
@@ -88,6 +92,19 @@
         },
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/user": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "User"
         ]
       }
     },
@@ -205,6 +222,128 @@
         },
         "tags": [
           "User Quests"
+        ]
+      }
+    },
+    "/custom-routine-exercise": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Custom Routine Exercise"
+        ]
+      },
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Custom Routine Exercise"
+        ]
+      },
+      "delete": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Custom Routine Exercise"
+        ]
+      }
+    },
+    "/custom-routine-exercise/complete": {
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Custom Routine Exercise"
+        ]
+      }
+    },
+    "/custom-routine-exercise/reopen": {
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Custom Routine Exercise"
+        ]
+      }
+    },
+    "/ai-coach/sessions": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      },
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/ai-coach/sessions/{sessionId}/messages": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      },
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/ai-coach/reminders/process": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
         ]
       }
     }

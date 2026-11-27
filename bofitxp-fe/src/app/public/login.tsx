@@ -89,7 +89,7 @@ export default function LoginScreen() {
           <Controller
             control={control}
             name="email"
-            defaultValue="ahmadherkaltaqyudin@gmail.com"
+            defaultValue="budis@test.com"
             rules={{ required: true }}
             render={({ field: { onChange, value } }) => (
               <AppInput

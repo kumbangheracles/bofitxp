@@ -1,5 +1,5 @@
 import { TUpdateUser } from "../controllers/user.controller";
-import { Users } from "../generated/prisma/client";
+import { Prisma, Users } from "../generated/prisma/client";
 import helpers from "../helpers";
 import { EMAIL_SMTP_USER } from "../utils/env";
 import { encrypt } from "../utils/encryption";
@@ -15,8 +15,49 @@ import {
 import { generateVerificationCode } from "../utils/verificationCode";
 import { updateUserSchema } from "../validation/user.validation";
 import { renderMailHtml, sendMail } from "./mailer.service";
+import { Pagination } from "../utils/response";
+
+type GetAllQuery = {
+  page?: number;
+  limit?: number;
+  search?: string;
+};
 
 export class UserService {
+  async getAll(query: GetAllQuery = {}) {
+    const page = Math.max(Number(query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
+    const search = query.search?.trim();
+
+    const where: Prisma.UsersWhereInput = search
+      ? {
+          OR: [
+            { username: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : {};
+
+    const [data, total] = await prisma.$transaction([
+      prisma.users.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        omit: { password: true },
+      }),
+      prisma.users.count({ where }),
+    ]);
+
+    const pagination: Pagination = {
+      current: page,
+      total,
+      totalPages: Math.ceil(total / limit),
+    };
+
+    return { data, pagination };
+  }
+
   async update(payload: TUpdateUser, id: Users["id"]) {
     if (!id) {
       throw new Error("Invalid id");

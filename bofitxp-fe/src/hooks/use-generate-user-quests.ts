@@ -42,11 +42,20 @@ const useGenerateUserQuest = () => {
       return true;
     } catch (error: any) {
       console.error(error.message);
-      Toast.show({
-        type: "error",
-        text1: i18n.t("quests.generateError", { category: quest_category }),
-        text2: i18n.t("validation.tryAgain"),
-      });
+      // Handle rate limit exceeded (429) dengan message spesifik
+      if (error?.response?.status === 429) {
+        Toast.show({
+          type: "error",
+          text1: i18n.t("quests.generateLimitExceeded"),
+          text2: i18n.t("quests.generateLimitExceededHint"),
+        });
+      } else {
+        Toast.show({
+          type: "error",
+          text1: i18n.t("quests.generateError", { category: quest_category }),
+          text2: i18n.t("validation.tryAgain"),
+        });
+      }
       return false;
     } finally {
       setLoading(false);

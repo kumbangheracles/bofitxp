@@ -12,6 +12,7 @@ const doc = {
     { name: "Auth", description: "Autentikasi dan akun user" },
     { name: "User", description: "Pengelolaan profil dan email user" },
     { name: "User Quests", description: "Quest dan progress user" },
+    { name: "Custom Routine Exercise", description: "Custom routine exercise pribadi per user" },
   ],
   servers: [
     {
@@ -132,9 +133,11 @@ swaggerAutogen({ openapi: "3.0.0" })(outputFile, endpointsFiles, doc)
         ? "Auth"
         : route.startsWith("/user-quests")
           ? "User Quests"
-          : route.startsWith("/user")
-            ? "User"
-            : "Default";
+          : route.startsWith("/custom-routine-exercise")
+            ? "Custom Routine Exercise"
+            : route.startsWith("/user")
+              ? "User"
+              : "Default";
 
       Object.values(methods as Record<string, any>).forEach(
         (operation: any) => {

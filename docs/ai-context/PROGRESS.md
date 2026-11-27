@@ -186,6 +186,89 @@ Status:
 - pengujian UI manual di device/simulator masih disarankan untuk melihat flow final di layar riil
 - custom routine saat ini masih bersifat lokal di UI dan belum tersimpan ke backend/database
 
+### Custom routine: fix tombol selesai, sinkronisasi XP ke backend, hapus routine, dan toggle daily quest
+
+Tanggal: 2026-11-25
+
+Masalah yang ditemukan:
+- Tombol "Selesaikan custom routine" di halaman Home tidak muncul / tidak bekerja karena kondisi `pathname.match("home")` di `ListTodayQuests.tsx` menghasilkan `null` saat pathname home tidak mengandung string "home", sehingga seluruh kartu + tombol tidak dirender.
+- XP yang ditambahkan saat menyelesaikan custom routine hanya disimpan di memori (`setAuthUser`) dan hilang setelah aplikasi di-reload; tidak tersinkronkan ke backend/database.
+- Tidak ada validasi apakah semua latihan dalam routine sudah dicentang sebelum tombol selesai diklik.
+- State `routineExerciseChecks` tidak direset sepenuhnya saat ganti routine aktif, sehingga `allExercisesChecked` bisa tidak akurat.
+- Tidak ada fitur untuk menghapus custom routine yang sudah dibuat di layar Exercise.
+- Routine yang sudah selesai masih bisa di-toggle sebagai daily quest di layar Exercise.
+
+Perbaikan yang sudah dibuat:
+- `bofitxp-fe/src/components/Home/ListTodayQuests.tsx`:
+  - Menghapus `usePathname` dan kondisi `pathname.match("home")` agar kartu custom routine dan tombol selesai selalu dirender ketika ada `activeRoutine`.
+  - Menambahkan `UserService` + `login` untuk sinkronisasi XP ke backend via `PATCH /user-update` saat `handleCompleteCustomRoutine` dipanggil. Response `updatedUser` digunakan untuk memperbarui `authUser` (xp dan level), dan token baru (jika ada) disimpan via `login(nextToken)`.
+  - Menambahkan guard `allExercisesChecked`: tombol selesai disabled dan menampilkan toast error `"Semua latihan harus dicentang sebelum menyelesaikan routine."` jika belum semua latihan dicentang.
+  - Menambahkan state `isCompleting` agar tombol menampilkan "Memproses..." dan disabled selama request berjalan (mencegah double-tap).
+  - Memperbaiki efek inisialisasi `routineExerciseChecks` agar secara penuh mereset semua exercise ke `false` setiap kali `activeRoutine` berubah (tidak hanya menambah yang belum ada).
+  - Tombol selesai disabled jika routine sudah `completedAt`, masih berisi proses, atau belum semua latihan dicentang.
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`:
+  - Menambahkan import `Alert` dari `react-native` dan `showError` dari `@/utils/toast`.
+  - `handleToggleDailyRoutine` sekarang mengecek `routine?.completedAt`; jika routine sudah selesai, muncul toast error `"Custom routine sudah selesai"` dan routine tidak dapat di-toggle.
+  - Tombol toggle di routine card sekarang `disabled` saat `routine.completedAt`, menampilkan teks `"Custom routine sudah selesai"`, dan menggunakan style `secondaryButtonDisabled` (opacity 0.5).
+  - Klik routine yang sudah aktif sebagai daily quest sekarang akan menonaktifkannya (`setActiveRoutineId(null)`) bukan tetap aktif.
+  - Fitur baru `handleDeleteCustomRoutine(routineId)` dengan dialog konfirmasi `Alert.alert`. Routine difilter dari state (otomatis tersimpan ke SecureStore). Jika routine yang dihapus sedang aktif, `activeRoutineId` di-reset ke `null`.
+  - Ikon trash (`MaterialCommunityIcons name="delete"`) ditambahkan di header setiap kartu routine di section "Routine tersimpan", dengan `e.stopPropagation()` agar tidak memicu tombol toggle di bawahnya.
+  - Style baru `secondaryButtonDisabled` ditambahkan ke `createStyles`.
+- `bofitxp-fe/src/utils/validation/user.validation.ts`:
+  - Menambahkan field `xp` (number, integer, min 0, optional) ke `updateUserSchema` agar type `TUpdateUser` mengakui pengiriman XP ke backend.
+- `bofitxp-fe/src/locales/id/index.ts` dan `bofitxp-fe/src/locales/en/index.ts`:
+  - Section `quests`: menambahkan `customNotAllExercises` dan `customSyncError`.
+  - Section `exercise`: menambahkan `delete`, `deleteConfirm`, dan `deleteConfirmMessage`.
+
+Bukti utama:
+- `bofitxp-fe/src/components/Home/ListTodayQuests.tsx`
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`
+- `bofitxp-fe/src/utils/validation/user.validation.ts`
+- `bofitxp-fe/src/locales/id/index.ts`
+- `bofitxp-fe/src/locales/en/index.ts`
+- `bofitxp-fe/src/utils/custom-routine.ts` (tidak diubah, tetap menyimpan routine secara lokal via SecureStore)
+
+Status:
+- `npx tsc --noEmit` exit code 0, tidak ada error TypeScript.
+- Fitur custom routine sekarang: tampil tombol selesai, validasi semua latihan dicentang, sinkronisasi XP ke backend, tombol loading saat proses, tidak bisa toggle routine yang sudah selesai, dan fitur hapus routine dengan konfirmasi.
+- Verifikasi runtime pada device/simulator masih perlu dilakukan.
+
+### Rate limit generate quest AI untuk role MEMBER (5x per hari)
+
+Tanggal: 2026-11-25
+
+Masalah yang ditemukan:
+- User dengan role MEMBER dapat generate quest AI tanpa batas, sehingga bisa menyalahgunakan fitur AI quest generation.
+
+Perbaikan yang sudah dibuat:
+- `bofitxp-be/prisma/schema.prisma`:
+  - Menambahkan field `aiQuestGenerateCount` (Int, default 0) dan `aiQuestGenerateLastDate` (DateTime?) di model `Users` untuk tracking jumlah generate quest per hari.
+- `bofitxp-be/src/controllers/userQuest.controller.ts`:
+  - Menambahkan import `prisma` dari `../utils/prisma`.
+  - Di `generateQuests`, sebelum generate quest, cek role user dari JWT (`req.user?.role`).
+  - Jika role === "MEMBER": hitung generate count hari ini berdasarkan `aiQuestGenerateCount` dan `aiQuestGenerateLastDate`. Jika hari baru, reset count ke 0. Jika count >= 5, return HTTP 429 dengan message limit tercapai.
+  - Setelah generate berhasil, increment `aiQuestGenerateCount` dan update `aiQuestGenerateLastDate` ke hari ini.
+- `bofitxp-fe/src/hooks/use-generate-user-quests.ts`:
+  - Menangani error HTTP 429 dengan toast message spesifik `"Batas generate quest tercapai"` + hint `"Anda sudah generate quest AI sebanyak 5x hari ini. Coba lagi besok."`
+  - Error lain tetap menampilkan toast `generateError` generic.
+- `bofitxp-fe/src/locales/id/index.ts` dan `bofitxp-fe/src/locales/en/index.ts`:
+  - Section `quests`: menambahkan `generateLimitExceeded` dan `generateLimitExceededHint`.
+
+Bukti utama:
+- `bofitxp-be/prisma/schema.prisma`
+- `bofitxp-be/src/controllers/userQuest.controller.ts`
+- `bofitxp-fe/src/hooks/use-generate-user-quests.ts`
+- `bofitxp-fe/src/locales/id/index.ts`
+- `bofitxp-fe/src/locales/en/index.ts`
+
+Status:
+- `npx tsc --noEmit` exit code 0 (frontend dan backend), tidak ada error TypeScript.
+- `prisma generate` berhasil dijalankan untuk backend.
+- Role ADMIN tidak dibatasi (bisa generate tanpa limit).
+- Rate limit hanya berlaku untuk role MEMBER, maksimal 5x generate quest per hari.
+- Counter reset otomatis setiap hari baru.
+- Verifikasi runtime pada device/simulator masih perlu dilakukan.
+
 ### OTP abuse guard with Redis and fail-closed semantics
 
 Masalah yang ditemukan:
@@ -495,6 +578,57 @@ Status paling akurat saat ini:
 - `npx tsc --noEmit` exit code 0, tidak ada error TypeScript.
 - Crash `TypeError: undefined is not a function` saat membuka AI Coach telah diperbaiki.
 - Verifikasi runtime pada device/simulator masih perlu dilakukan untuk memastikan session creation, message send, optimistic UI, dan typing animation berjalan di kondisi nyata.
+
+### Custom Routine Exercise: model backend dengan relasi 1 user : 1 custom routine exercise
+
+Tanggal: 2026-11-27
+
+Masalah yang ditemukan:
+- Fitur custom routine hanya tersimpan lokal di frontend (`SecureStore`) dan belum ada model backend, sehingga belum ada jaminan relasi kepemilikan per user.
+- Risiko custom routine exercise bisa dianggap shared/global (dimiliki semua user) karena tidak ada `userId` yang mengaitkannya ke user tertentu.
+
+Perbaikan yang sudah dibuat:
+- `bofitxp-be/prisma/schema.prisma`:
+  - Menambahkan model `CustomRoutineExercise` dengan field `userId @unique @db.ObjectId` dan relation `Users @relation(fields: [userId], references: [id])`, sehingga setiap user paling banyak memiliki **1** custom routine exercise dan eksklusif untuk user tersebut (1 user : 1 custom routine exercise), bukan shared untuk semua user.
+  - Menambahkan relasi balik `customRoutineExercise CustomRoutineExercise?` di model `Users`.
+- `bofitxp-be/src/services/customRoutineExercise.service.ts`: service untuk get-or-create, update (nama + daftar exercise), mark completed, reopen, dan delete custom routine exercise milik user login.
+- `bofitxp-be/src/controllers/customRoutineExercise.controller.ts`: controller untuk semua operasi di atas, diawali oleh `authMiddleware` + `aclMiddleware(["ADMIN", "MEMBER"])`.
+- `bofitxp-be/src/routes/api.ts`: mendaftarkan route `GET/PATCH/PATCH/PATCH/DELETE /custom-routine-exercise[*]` dengan tag `Custom Routine Exercise`.
+- `bofitxp-be/src/docs/swagger.ts`: menambahkan tag `Custom Routine Exercise` dan logika penugasan tag untuk route `/custom-routine-exercise`.
+- `bofitxp-be/prisma/seed.ts`: menambahkan `prisma.customRoutineExercise.deleteMany()` ke transaksi seeder.
+- `prisma generate` berhasil dijalankan; `npx tsc --noEmit` exit 0; `swagger_output.json` dire-generate mencakup route baru.
+
+Bukti utama:
+- `bofitxp-be/prisma/schema.prisma`
+- `bofitxp-be/src/services/customRoutineExercise.service.ts`
+- `bofitxp-be/src/controllers/customRoutineExercise.controller.ts`
+- `bofitxp-be/src/routes/api.ts`
+- `bofitxp-be/src/docs/swagger.ts`
+- `bofitxp-be/src/docs/swagger_output.json`
+- `bofitxp-be/prisma/seed.ts`
+
+Status:
+- Relasi custom routine exercise sekarang terjamin 1 user memiliki 1 custom routine exercise (user-specific via `userId @unique`), bukan dimiliki semua user.
+- Catatan: frontend masih menyimpan custom routine secara lokal (`bofitxp-fe/src/utils/custom-routine.ts` via SecureStore) dan belum tersinkronkan ke backend ini; sinkronisasi frontend ke API backend baru dapat diikuti pada fase selanjutnya.
+
+### Custom routine: disable checklist setelah selesai + ubah message limit generate quest
+
+Tanggal: 2026-11-27
+
+Perbaikan yang sudah dibuat:
+
+**1. Disable checklist custom routine setelah selesai (`ListTodayQuests.tsx`)**
+- `toggleRoutineExercise()` menambahkan guard `if (activeRoutine?.completedAt) return` sehingga checklist tidak bisa di-toggle lagi setelah custom routine ditandai selesai.
+- `Pressable` (wrapper tiap exercise) dan `Checkbox` memberikan `onPress`/`onValueChange` bernilai `undefined` saat `activeRoutine?.completedAt` terisi, sehingga UI tidak merespons klik checklist setelah routine selesai.
+
+**2. Ubah message saat limit generate quest tercapai**
+- `bofitxp-be/src/controllers/userQuest.controller.ts`: message HTTP 429 diubah dari `"Anda telah mencapai batas generate quest AI harian (5x). Coba lagi besok."` menjadi `"Batas generate quest AI harian sudah tercapai (5x). Silakan coba lagi besok."`
+- `bofitxp-fe/src/locales/id/index.ts`: `generateLimitExceeded` dan `generateLimitExceededHint` diperbaiki agar lebih jelas dan sopan.
+- `bofitxp-fe/src/locales/en/index.ts`: `generateLimitExceeded` dan `generateLimitExceededHint` diperbaiki menjadi bahasa Inggris yang lebih jelas.
+
+Verifikasi:
+- `npx tsc --noEmit` frontend: exit 0
+- `npx tsc --noEmit` backend: exit 0
 
 ## Kesimpulan
 

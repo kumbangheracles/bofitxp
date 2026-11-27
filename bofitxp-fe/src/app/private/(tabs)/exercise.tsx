@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -13,6 +14,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { showError } from "@/utils/toast";
 import {
   CustomRoutine,
   getSelectedDailyRoutineId,
@@ -290,10 +292,37 @@ export default function ExerciseScreen() {
   }, [activeRoutineId, customRoutines]);
 
   const handleToggleDailyRoutine = (routineId: string) => {
+    const routine = customRoutines.find((r) => r.id === routineId);
+    if (routine?.completedAt) {
+      showError(t("quests.customCompleted"));
+      return;
+    }
     setActiveRoutineId((current) => {
-      if (current === routineId) return current;
+      if (current === routineId) return null;
       return routineId;
     });
+  };
+
+  const handleDeleteCustomRoutine = (routineId: string) => {
+    Alert.alert(
+      t("exercise.deleteConfirm"),
+      t("exercise.deleteConfirmMessage"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("exercise.delete"),
+          style: "destructive",
+          onPress: () => {
+            setCustomRoutines((current) =>
+              current.filter((routine) => routine.id !== routineId),
+            );
+            if (activeRoutineId === routineId) {
+              setActiveRoutineId(null);
+            }
+          },
+        },
+      ],
+    );
   };
 
   const filteredExercises = useMemo(() => {
@@ -550,64 +579,108 @@ export default function ExerciseScreen() {
 
         <View style={styles.sectionWrap}>
           <Text style={styles.sectionTitle}>{t("exercise.savedRoutines")}</Text>
-
-          {customRoutines.map((routine) => {
-            const isActive = activeRoutineId === routine.id;
-            const routineReward = routine.exercises.reduce(
-              (sum, exerciseId) => {
-                const item = exerciseCatalog.find(
-                  (exercise) => exercise.id === exerciseId,
-                );
-                if (!item) return sum;
-                return sum + getAiReward(item).xp;
-              },
-              0,
-            );
-
-            return (
-              <View key={routine.id} style={styles.routineCard}>
-                <View style={styles.routineHeader}>
-                  <Text style={styles.routineTitle}>{routine.name}</Text>
-                  <Text style={styles.routineXp}>+{routineReward} XP</Text>
-                </View>
-
-                <View style={styles.muscleRow}>
-                  {routine.exercises.map((exerciseId) => {
+          {customRoutines.length === 0 ? (
+            <>
+              {" "}
+              <View
+                style={{
+                  padding: 20,
+                  borderRadius: 16,
+                  // borderColor: theme.textHint,
+                  borderWidth: 1,
+                  backgroundColor: theme.background,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  gap: 4,
+                }}
+              >
+                <MaterialCommunityIcons
+                  color={theme.textHint}
+                  name="inbox-outline"
+                  size={24}
+                />
+                <Text style={{ color: theme.textHint }}>
+                  {t("exercise.noCustomQuestAvailble")}
+                </Text>
+              </View>
+            </>
+          ) : (
+            <>
+              {" "}
+              {customRoutines.map((routine) => {
+                const isActive = activeRoutineId === routine.id;
+                const routineReward = routine.exercises.reduce(
+                  (sum, exerciseId) => {
                     const item = exerciseCatalog.find(
                       (exercise) => exercise.id === exerciseId,
                     );
+                    if (!item) return sum;
+                    return sum + getAiReward(item).xp;
+                  },
+                  0,
+                );
 
-                    if (!item) return null;
+                return (
+                  <View key={routine.id} style={styles.routineCard}>
+                    <View style={styles.routineHeader}>
+                      <Text style={styles.routineTitle}>{routine.name}</Text>
+                      <Text style={styles.routineXp}>+{routineReward} XP</Text>
+                      <MaterialCommunityIcons
+                        name="delete"
+                        size={18}
+                        color={theme.textHint}
+                        onPress={(e: any) => {
+                          e.stopPropagation();
+                          handleDeleteCustomRoutine(routine.id);
+                        }}
+                      />
+                    </View>
 
-                    return (
-                      <View
-                        key={`${routine.id}-${exerciseId}`}
-                        style={styles.muscleChip}
-                      >
-                        <Text style={styles.muscleChipText}>{item.name}</Text>
-                      </View>
-                    );
-                  })}
-                </View>
+                    <View style={styles.muscleRow}>
+                      {routine.exercises.map((exerciseId) => {
+                        const item = exerciseCatalog.find(
+                          (exercise) => exercise.id === exerciseId,
+                        );
 
-                <Pressable
-                  onPress={() => handleToggleDailyRoutine(routine.id)}
-                  style={[
-                    styles.secondaryButton,
-                    isActive && styles.secondaryButtonActive,
-                  ]}
-                >
-                  <Text style={styles.secondaryButtonText}>
-                    {isActive ? (
-                      <> {t("exercise.dailyActive")}</>
-                    ) : (
-                      <> {t("exercise.useAsDaily")}</>
-                    )}
-                  </Text>
-                </Pressable>
-              </View>
-            );
-          })}
+                        if (!item) return null;
+
+                        return (
+                          <View
+                            key={`${routine.id}-${exerciseId}`}
+                            style={styles.muscleChip}
+                          >
+                            <Text style={styles.muscleChipText}>
+                              {item.name}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+
+                    <Pressable
+                      disabled={!!routine.completedAt}
+                      onPress={() => handleToggleDailyRoutine(routine.id)}
+                      style={[
+                        styles.secondaryButton,
+                        isActive && styles.secondaryButtonActive,
+                        routine.completedAt && styles.secondaryButtonDisabled,
+                      ]}
+                    >
+                      <Text style={styles.secondaryButtonText}>
+                        {routine.completedAt ? (
+                          <> {t("quests.customCompleted")}</>
+                        ) : isActive ? (
+                          <> {t("exercise.dailyActive")}</>
+                        ) : (
+                          <> {t("exercise.useAsDaily")}</>
+                        )}
+                      </Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -935,5 +1008,10 @@ const createStyles = (theme: AppTheme) =>
       fontSize: 12,
       fontWeight: "700",
       color: theme.text,
+    },
+    secondaryButtonDisabled: {
+      backgroundColor: theme.background,
+      borderColor: theme.border,
+      opacity: 0.5,
     },
   });

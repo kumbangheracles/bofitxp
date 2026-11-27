@@ -3,10 +3,10 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Checkbox from "expo-checkbox";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSharedValue, withTiming } from "react-native-reanimated";
 import { useFocusEffect } from "expo-router";
-import { showSuccess } from "@/utils/toast";
+import { showSuccess, showError } from "@/utils/toast";
 import QuestCard from "../QuestCard";
 import useUserQuests from "@/hooks/use-user-quests";
 import { QuestCategory, QuestsProperties } from "@/types/quests.type";
@@ -20,6 +20,7 @@ import {
   saveCustomRoutines,
   setSelectedDailyRoutineId,
 } from "@/utils/custom-routine";
+import { UserService } from "@/services/user.service";
 import { useTranslation } from "@/hooks/use-translation";
 
 const getExerciseLabel = (exerciseId: string) =>
@@ -32,7 +33,7 @@ const getExerciseLabel = (exerciseId: string) =>
 const ListTodayQuests = () => {
   const theme = useAppTheme();
   const { t } = useTranslation();
-  const { authUser, setAuthUser } = useAuth();
+  const { authUser, setAuthUser, login } = useAuth();
   const [checked, _] = useState<boolean>(false);
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
@@ -40,6 +41,8 @@ const ListTodayQuests = () => {
   const [routineExerciseChecks, setRoutineExerciseChecks] = useState<
     Record<string, boolean>
   >({});
+  const [isCompleting, setIsCompleting] = useState<boolean>(false);
+  const userService = new UserService();
   const {
     data: dataQuests,
     isError,
@@ -102,42 +105,28 @@ const ListTodayQuests = () => {
   const activeRoutine =
     customRoutines.find((routine) => routine.id === activeRoutineId) ?? null;
 
-  const isCustomRoutineComplete =
-    !!activeRoutine &&
-    activeRoutine.exercises.length > 0 &&
-    activeRoutine.exercises.every(
-      (exerciseId) => !!routineExerciseChecks[exerciseId],
-    );
+  const allExercisesChecked = useMemo(
+    () =>
+      activeRoutine?.exercises.every(
+        (exerciseId) => !!routineExerciseChecks[exerciseId],
+      ) ?? false,
+    [activeRoutine?.exercises, routineExerciseChecks],
+  );
 
   useEffect(() => {
     if (!activeRoutine) return;
 
-    setRoutineExerciseChecks((prev) => {
-      const next: Record<string, boolean> = { ...prev };
-
-      for (const exerciseId of activeRoutine.exercises) {
-        if (!(exerciseId in next)) {
-          next[exerciseId] = false;
-        }
-      }
-
-      return next;
-    });
+    const next: Record<string, boolean> = {};
+    for (const exerciseId of activeRoutine.exercises) {
+      next[exerciseId] = false;
+    }
+    setRoutineExerciseChecks(next);
   }, [activeRoutine?.id]);
 
-  useEffect(() => {
-    if (
-      !activeRoutine ||
-      activeRoutine.completedAt ||
-      !isCustomRoutineComplete
-    ) {
-      return;
-    }
-
-    void handleCompleteCustomRoutine();
-  }, [activeRoutine, isCustomRoutineComplete]);
-
   const toggleRoutineExercise = (exerciseId: string) => {
+    // tidak bisa toggle checklist setelah custom routine selesai
+    if (activeRoutine?.completedAt) return;
+
     setRoutineExerciseChecks((prev) => ({
       ...prev,
       [exerciseId]: !prev[exerciseId],
@@ -147,32 +136,65 @@ const ListTodayQuests = () => {
   const handleCompleteCustomRoutine = async () => {
     if (!activeRoutine || activeRoutine.completedAt) return;
 
-    const reward = activeRoutine.xpReward;
+    // guard: semua latihan dalam routine harus dicentang terlebih dahulu
+    if (!allExercisesChecked) {
+      showError(t("quests.customNotAllExercises"));
+      return;
+    }
 
-    setAuthUser((prev) =>
-      prev
-        ? {
-            ...prev,
-            xp: (prev.xp ?? 0) + reward,
-          }
-        : prev,
-    );
+    setIsCompleting(true);
 
-    const updated = customRoutines.map((routine) =>
-      routine.id === activeRoutine.id
-        ? { ...routine, completedAt: new Date().toISOString() }
-        : routine,
-    );
+    try {
+      const reward = activeRoutine.xpReward;
+      const newXp = (authUser?.xp ?? 0) + reward;
 
-    setCustomRoutines(updated);
-    showSuccess(
-      t("quests.customCompleteToast"),
-      t("quests.xpReward", { xp: reward }),
-    );
+      // sinkronkan XP ke backend via PATCH /user-update
+      const result = await userService.updateUser({ xp: newXp });
+      const responseData = result?.data?.data ?? result?.data ?? {};
+      const updatedUser = responseData.updatedUser ?? responseData;
+      const nextToken = responseData.token;
+
+      if (updatedUser) {
+        setAuthUser((prev) =>
+          prev
+            ? {
+                ...prev,
+                xp: updatedUser.xp ?? prev.xp,
+                level: updatedUser.level ?? prev.level,
+              }
+            : prev,
+        );
+      }
+
+      // persist token baru jika backend mengembalikan token (seperti update profil)
+      if (nextToken) {
+        await login(nextToken);
+      }
+
+      const updated = customRoutines.map((routine) =>
+        routine.id === activeRoutine.id
+          ? { ...routine, completedAt: new Date().toISOString() }
+          : routine,
+      );
+
+      setCustomRoutines(updated);
+      showSuccess(
+        t("quests.customCompleteToast"),
+        t("quests.xpReward", { xp: reward }),
+      );
+    } catch (error: any) {
+      showError(t("quests.customSyncError"), t("validation.tryAgain"));
+      console.error("Failed to complete custom routine:", error.message);
+    } finally {
+      setIsCompleting(false);
+    }
   };
 
   const showToast = (exp: number) => {
-    showSuccess(t("quests.workoutCompleteToast"), t("quests.xpReward", { xp: exp }));
+    showSuccess(
+      t("quests.workoutCompleteToast"),
+      t("quests.xpReward", { xp: exp }),
+    );
   };
 
   return (
@@ -281,7 +303,11 @@ const ListTodayQuests = () => {
               return (
                 <Pressable
                   key={`${activeRoutine.id}-${exerciseId}`}
-                  onPress={() => toggleRoutineExercise(exerciseId)}
+                  onPress={
+                    activeRoutine?.completedAt
+                      ? undefined
+                      : () => toggleRoutineExercise(exerciseId)
+                  }
                   style={{
                     gap: 8,
                     position: "relative",
@@ -305,7 +331,11 @@ const ListTodayQuests = () => {
                         borderColor: theme.textHint,
                       }}
                       value={isChecked}
-                      onValueChange={() => toggleRoutineExercise(exerciseId)}
+                      onValueChange={
+                        activeRoutine?.completedAt
+                          ? undefined
+                          : () => toggleRoutineExercise(exerciseId)
+                      }
                       color={theme.xpProgress}
                     />
                     <View style={{ flex: 1 }}>
@@ -381,29 +411,48 @@ const ListTodayQuests = () => {
           </View>
 
           <Pressable
-            onPress={handleCompleteCustomRoutine}
-            disabled={!!activeRoutine.completedAt}
+            disabled={
+              isCompleting ||
+              !allExercisesChecked ||
+              !!activeRoutine?.completedAt
+            }
+            onPress={() => {
+              if (activeRoutine?.completedAt) return;
+              void handleCompleteCustomRoutine();
+            }}
             style={{
               marginTop: 12,
               paddingVertical: 10,
               borderRadius: 12,
-              backgroundColor: activeRoutine.completedAt
-                ? theme.background
-                : theme.primary,
+              backgroundColor:
+                activeRoutine.completedAt ||
+                isCompleting ||
+                !allExercisesChecked
+                  ? theme.background
+                  : theme.primary,
               alignItems: "center",
+              opacity:
+                isCompleting || !allExercisesChecked || !!activeRoutine?.completedAt
+                  ? 0.6
+                  : 1,
             }}
           >
             <Text
               style={{
-                color: activeRoutine.completedAt
-                  ? theme.textHint
-                  : theme.surface,
+                color:
+                  activeRoutine.completedAt ||
+                  isCompleting ||
+                  !allExercisesChecked
+                    ? theme.textHint
+                    : theme.surface,
                 fontWeight: fontWeight.bold,
               }}
             >
-              {activeRoutine.completedAt
-                ? "Custom routine sudah selesai"
-                : "Selesaikan custom routine"}
+              {isCompleting
+                ? "Memproses..."
+                : activeRoutine.completedAt
+                  ? "Custom routine sudah selesai"
+                  : "Selesaikan custom routine"}
             </Text>
           </Pressable>
         </View>

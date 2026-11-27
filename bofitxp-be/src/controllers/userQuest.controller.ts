@@ -5,10 +5,12 @@ import {
 } from "../services/userQuest.service";
 import logger from "../utils/pino";
 import { IReqUser } from "../middlewares/auth.middleware";
+import prisma from "../utils/prisma";
 const userQuestService = new UserQuestService();
 export default {
   async generateQuests(req: Request, res: Response) {
     const userId = (req as IReqUser).user?.id;
+    const userRole = (req as IReqUser).user?.role;
     const { quest_category, total } = req.query;
     try {
       if (!userId) {
@@ -16,6 +18,43 @@ export default {
           message: "Unauthorized",
           data: null,
         });
+      }
+
+      // Rate limit: MEMBER maksimal 5x generate quest per hari
+      let shouldIncrementCount = false;
+      let nextGenerateCount = 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (userRole === "MEMBER") {
+        const user = await prisma.users.findUnique({
+          where: { id: userId },
+          select: {
+            aiQuestGenerateCount: true,
+            aiQuestGenerateLastDate: true,
+          },
+        });
+
+        const lastDate = user?.aiQuestGenerateLastDate
+          ? new Date(user.aiQuestGenerateLastDate)
+          : null;
+        const isSameDay =
+          lastDate && lastDate.getTime() === today.getTime();
+
+        const currentCount = isSameDay
+          ? user?.aiQuestGenerateCount ?? 0
+          : 0;
+
+        if (currentCount >= 5) {
+          return res.status(429).json({
+            message:
+              "Batas generate quest AI harian sudah tercapai (5x). Silakan coba lagi besok.",
+            data: null,
+          });
+        }
+
+        shouldIncrementCount = true;
+        nextGenerateCount = currentCount + 1;
       }
 
       const category = quest_category?.toString() || "daily";
@@ -62,6 +101,17 @@ export default {
         },
         result.message,
       );
+
+      // Increment generate count untuk MEMBER setelah generate berhasil
+      if (shouldIncrementCount && userId) {
+        await prisma.users.update({
+          where: { id: userId },
+          data: {
+            aiQuestGenerateCount: nextGenerateCount,
+            aiQuestGenerateLastDate: today,
+          },
+        });
+      }
 
       return res.status(200).json({
         message: result.message,

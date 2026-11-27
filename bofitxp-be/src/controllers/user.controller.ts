@@ -17,6 +17,28 @@ export type TUpdateUser = Partial<
 };
 const userService = new UserService();
 export default {
+  async getAllUser(req: Request, res: Response) {
+    try {
+      const { page, limit, search } = req.query;
+
+      const { data, pagination } = await userService.getAll({
+        page: page ? Number(page) : undefined,
+        limit: limit ? Number(limit) : undefined,
+        search: typeof search === "string" ? search : undefined,
+      });
+
+      logger.info(
+        { count: data.length, pagination, page, limit, search },
+        "Success get all users",
+      );
+
+      return response.pagination(res, data, pagination, "Success get users");
+    } catch (error) {
+      logger.error({ err: error, query: req.query }, "Failed to get all users");
+
+      return response.error(res, error, "Failed get all users");
+    }
+  },
   async updateUser(req: Request, res: Response) {
     const payload = req.body as unknown as TUpdateUser;
     const userId = (req as IReqUser).user?.id;

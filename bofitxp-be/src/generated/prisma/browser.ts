@@ -23,6 +23,11 @@ export * from './enums';
  */
 export type Users = Prisma.UsersModel
 /**
+ * Model CustomRoutineExercise
+ * 
+ */
+export type CustomRoutineExercise = Prisma.CustomRoutineExerciseModel
+/**
  * Model Quests
  * 
  */
