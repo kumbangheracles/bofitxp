@@ -1,0 +1,48 @@
+export enum ROLE {
+  ADMIN = "ADMIN",
+  MEMBER = "MEMBER",
+}
+
+export interface User {
+  id: string;
+  fullName: string;
+  username: string;
+  email: string;
+  activationCode: string | null;
+  otpConfirmationCode: string | null;
+  isVerified: boolean;
+  level: number;
+  streak: number;
+  avatarUrl: string | null;
+  xp: number;
+  gender: string;
+  age: number;
+  body_weight: number;
+  body_height: number;
+  body_mass_index: number;
+  role: string;
+  target_final: string;
+  expireAt: string | null;
+  otpConfirmationExpireAt: string | null;
+  aiQuestGenerateCount: number;
+  aiQuestGenerateLastDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RegisterInput {
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface ActivationInput {
+  email: string;
+  activationCode: string;
+}

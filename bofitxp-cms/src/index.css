@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Backgrounds (lightTheme) */
+  --background: #f0f0f7; /* lightBgDeep */
+  --foreground: #0a0a0f; /* lightTextPrimary */
+  --card: #ffffff; /* lightBgSurface */
+  --card-foreground: #0a0a0f;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0f;
+  --surface-alt: #f5f5fb; /* lightBgAlt */
+
+  /* Primary: Electric Violet */
+  --primary: #6c3fff;
+  --primary-foreground: #ffffff;
+  --primary-hover: #8b5cf6;
+  --primary-label: #a78bfa;
+  --primary-muted: #c4b5fd;
+  --primary-soft: #f1e8ff; /* primarySoftLight */
+
+  /* Secondary / muted / accent */
+  --secondary: #e8e8f5; /* lightBgElevated */
+  --secondary-foreground: #3a3a5c; /* lightTextSecondary */
+  --muted: #e8e8f5;
+  --muted-foreground: #7878a0; /* lightTextHint */
+  --accent: #f1e8ff;
+  --accent-foreground: #0a0a0f;
+
+  /* Semantic */
+  --xp: #00d4aa;
+  --xp-progress: #2eefc7;
+  --success: #00d4aa;
+  --success-strong: #15803d;
+  --success-soft: #dcfce7;
+  --achievement: #ffd700;
+  --achievement-glow: #ffe44d;
+  --warning: #ffd700;
+  --warning-soft: #fef3c7;
+  --combo: #ff6b35;
+  --combo-secondary: #ff8c5a;
+  --destructive: #f43f5e;
+  --destructive-soft: #fee2e2;
+
+  /* Border / input / ring */
+  --border: #d0d0e8; /* lightBgBorder */
+  --input: #d0d0e8;
+  --ring: #8b5cf6;
+  --overlay: rgba(15, 23, 42, 0.18);
+}
+
+.dark {
+  /* Backgrounds (darkTheme) */
+  --background: #0a0a0f; /* bgDeep */
+  --foreground: #ffffff; /* textPrimary */
+  --card: #13131f; /* bgSurface */
+  --card-foreground: #ffffff;
+  --popover: #1c1c2e;
+  --popover-foreground: #ffffff;
+  --surface-alt: #1a1b2d; /* bgAlt */
+
+  /* Primary: Electric Violet */
+  --primary: #6c3fff;
+  --primary-foreground: #ffffff;
+  --primary-hover: #8b5cf6;
+  --primary-label: #a78bfa;
+  --primary-muted: #c4b5fd;
+  --primary-soft: #2b234c; /* primarySoftDark */
+
+  /* Secondary / muted / accent */
+  --secondary: #1c1c2e; /* bgElevated */
+  --secondary-foreground: #b0b0c8;
+  --muted: #1c1c2e;
+  --muted-foreground: #b0b0c8; /* textSecondary */
+  --accent: #2b234c;
+  --accent-foreground: #ffffff;
+
+  /* Semantic (sama dengan light) */
+  --xp: #00d4aa;
+  --xp-progress: #2eefc7;
+  --success: #00d4aa;
+  --success-strong: #15803d;
+  --success-soft: #dcfce7;
+  --achievement: #ffd700;
+  --achievement-glow: #ffe44d;
+  --warning: #ffd700;
+  --warning-soft: #fef3c7;
+  --combo: #ff6b35;
+  --combo-secondary: #ff8c5a;
+  --destructive: #f43f5e;
+  --destructive-soft: #fee2e2;
+
+  /* Border / input / ring */
+  --border: #252540; /* bgBorder */
+  --input: #252540;
+  --ring: #8b5cf6;
+  --overlay: rgba(10, 10, 15, 0.55);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-alt: var(--surface-alt);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-label: var(--primary-label);
+  --color-primary-muted: var(--primary-muted);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-xp: var(--xp);
+  --color-xp-progress: var(--xp-progress);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-soft: var(--success-soft);
+  --color-achievement: var(--achievement);
+  --color-achievement-glow: var(--achievement-glow);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-combo: var(--combo);
+  --color-combo-secondary: var(--combo-secondary);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
