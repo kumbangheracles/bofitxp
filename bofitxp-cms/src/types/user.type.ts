@@ -45,4 +45,33 @@ export interface RegisterInput {
 export interface ActivationInput {
   email: string;
   activationCode: string;
+};
+
+export interface CreateUserInput {
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  gender: "pria" | "wanita";
+  age: number;
+  body_weight: number;
+  body_height: number;
+  target_final: string;
+  role?: ROLE;
+  avatarUrl?: string;
+}
+
+export interface UpdateUserPayload {
+  fullName?: string;
+  username?: string;
+  email?: string;
+  password?: string;
+  gender?: "pria" | "wanita";
+  age?: number;
+  body_weight?: number;
+  body_height?: number;
+  target_final?: string;
+  role?: ROLE;
+  isVerified?: boolean;
 }

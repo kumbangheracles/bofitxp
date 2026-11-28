@@ -9,7 +9,7 @@ export type TUpdateUser = Partial<
   confirmPassword?: string;
 };
 
-export const GENDERS = ["male", "female"] as const;
+export const GENDERS = ["pria", "wanita"] as const;
 export const TARGET_FINALS = [
   "weight_loss",
   "muscle_gain",

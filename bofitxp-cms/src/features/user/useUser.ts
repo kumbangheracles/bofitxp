@@ -6,7 +6,10 @@ import {
 } from "@tanstack/react-query";
 import { userService, type UserQueryParams } from "./user.service";
 import { User } from "@/types/user.type";
+import type { CreateUserInput, UpdateUserPayload } from "@/types/user.type";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/libs/axios";
+
 export const userKeys = {
   all: ["users"] as const,
   list: (params: UserQueryParams) => [...userKeys.all, "list", params] as const,
@@ -27,23 +30,40 @@ export const useUser = (params: UserQueryParams = {}) => {
   });
 
   const createUser = useMutation({
-    mutationFn: (payload: User) => userService.createUser(payload),
-    onSuccess: async (res, variables) => {
+    mutationFn: (payload: CreateUserInput) => userService.createUser(payload),
+    onSuccess: async () => {
       await invalidate();
-      toast.success(res.message ?? `Berhasil membuat user ${variables.name}`);
+      toast.success("Berhasil membuat user");
     },
+    onError: (err: unknown) =>
+      toast.error(getErrorMessage(err, "Gagal membuat user")),
   });
 
-  //   const update = useMutation({
-  //     mutationFn: ({ id, payload }: { id: string; payload: UpdateUserPayload }) =>
-  //       userService.update(id, payload),
-  //     onSuccess: invalidate,
-  //   });
+  const updateUser = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateUserPayload;
+    }) => userService.updateUser(id, payload),
+    onSuccess: async () => {
+      await invalidate();
+      toast.success("Berhasil memperbarui user");
+    },
+    onError: (err: unknown) =>
+      toast.error(getErrorMessage(err, "Gagal memperbarui user")),
+  });
 
-  //   const remove = useMutation({
-  //     mutationFn: (id: string) => userService.delete(id),
-  //     onSuccess: invalidate,
-  //   });
+  const deleteUser = useMutation({
+    mutationFn: (id: string) => userService.deleteUser(id),
+    onSuccess: async () => {
+      await invalidate();
+      toast.success("Berhasil menghapus user");
+    },
+    onError: (err: unknown) =>
+      toast.error(getErrorMessage(err, "Gagal menghapus user")),
+  });
 
-  return { listDataUser, createUser };
+  return { listDataUser, createUser, updateUser, deleteUser };
 };

@@ -9,10 +9,19 @@ import { Modal } from "@/components/ui/modal";
 import BmiClassificationCard from "@/components/BmiClassificationCard";
 import { formatDate } from "@/helpers/format";
 import AppSelect from "@/components/AppSelect";
+import UserForm from "./userForm";
+import { Button } from "@/components/ui/button";
+type ModalState =
+  | { type: "create" }
+  | { type: "edit"; user: User }
+  | { type: "delete"; user: User }
+  | null;
 
 const UserIndex = () => {
-  const { listDataUser } = useUser();
-  const [isOpenBmiInfo, setIsOpenBmiInfo] = useState<boolean>(false);
+  const { listDataUser, createUser, updateUser, deleteUser } = useUser();
+  const [isOpenBmiInfo, setIsOpenBmiInfo] = useState(false);
+  const [modal, setModal] = useState<ModalState>(null);
+  const closeModal = () => setModal(null);
 
   console.log("data user: ", listDataUser.data);
   const columns: Column<User>[] = [
@@ -137,6 +146,28 @@ const UserIndex = () => {
       sortable: true,
       render: (value) => (value ? formatDate(value.toString()) : "-"),
     },
+    {
+      key: "id",
+      label: "Actions",
+      render: (_, row) => (
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setModal({ type: "edit", user: row })}
+          >
+            Edit
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => setModal({ type: "delete", user: row })}
+          >
+            Hapus
+          </Button>
+        </div>
+      ),
+    },
   ];
 
   if (listDataUser.isPending) return <div>Loading...</div>;
@@ -144,7 +175,12 @@ const UserIndex = () => {
     return <div>Error: {listDataUser.error.message}</div>;
   return (
     <div>
-      <Placeholder title="Users" />
+      <div className="flex items-center justify-between">
+        <Placeholder title="Users" />
+        <Button onClick={() => setModal({ type: "create" })}>
+          + Tambah User
+        </Button>
+      </div>
       <AppTable className="pt-4" data={listDataUser.data} columns={columns} />
       <Modal
         open={isOpenBmiInfo}
@@ -152,6 +188,60 @@ const UserIndex = () => {
         title={"BMI Classification"}
       >
         <BmiClassificationCard />
+      </Modal>
+
+      <Modal
+        open={modal?.type === "create" || modal?.type === "edit"}
+        onOpenChange={(open) => !open && closeModal()}
+        title={modal?.type === "edit" ? "Edit User" : "Tambah User"}
+      >
+        {(modal?.type === "create" || modal?.type === "edit") && (
+          <UserForm
+            key={modal.type === "edit" ? modal.user.id : "create"} // reset state tiap buka
+            mode={modal.type}
+            initialData={modal.type === "edit" ? modal.user : undefined}
+            isLoading={createUser.isPending || updateUser.isPending}
+            onCancel={closeModal}
+            onSubmit={(values) =>
+              modal.type === "create"
+                ? createUser.mutate(values, { onSuccess: closeModal })
+                : updateUser.mutate(
+                    { id: modal.user.id, payload: values },
+                    { onSuccess: closeModal },
+                  )
+            }
+          />
+        )}
+      </Modal>
+
+      {/* Konfirmasi delete */}
+      <Modal
+        open={modal?.type === "delete"}
+        onOpenChange={(open) => !open && closeModal()}
+        title="Hapus User"
+      >
+        {modal?.type === "delete" && (
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">
+              Yakin mau hapus <b>{modal.user.fullName}</b>? Aksi ini nggak bisa
+              dibatalin.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={closeModal}>
+                Batal
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={deleteUser.isPending}
+                onClick={() =>
+                  deleteUser.mutate(modal.user.id, { onSuccess: closeModal })
+                }
+              >
+                {deleteUser.isPending ? "Menghapus..." : "Hapus"}
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

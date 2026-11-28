@@ -1,5 +1,6 @@
 import { TUpdateUser } from "../controllers/user.controller";
 import { Prisma, Users } from "../generated/prisma/client";
+import { UsersCreateInput } from "../generated/prisma/models/Users";
 import helpers from "../helpers";
 import { EMAIL_SMTP_USER } from "../utils/env";
 import { encrypt } from "../utils/encryption";
@@ -13,7 +14,12 @@ import {
   reserveEmailOtpSend,
 } from "../utils/otpGuard";
 import { generateVerificationCode } from "../utils/verificationCode";
-import { updateUserSchema } from "../validation/user.validation";
+import {
+  createUserSchema,
+  updateUserSchema,
+  type UserDTO,
+} from "../validation/user.validation";
+import { Role } from "../generated/prisma/enums";
 import { renderMailHtml, sendMail } from "./mailer.service";
 import { Pagination } from "../utils/response";
 
@@ -58,9 +64,59 @@ export class UserService {
     return { data, pagination };
   }
 
-  async createUser(payload: Users) {}
+  async createUser(payload: UsersCreateInput) {
+    await createUserSchema.validate(payload);
 
-  async update(payload: TUpdateUser, id: Users["id"]) {
+    const { email, username } = payload;
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!isValidEmail(normalizedEmail)) {
+      throw new AppValidationError("Invalid email format");
+    }
+
+    const emailOwner = await prisma.users.findUnique({
+      where: { email: normalizedEmail },
+    });
+    if (emailOwner) {
+      throw new Error("Email is already in use");
+    }
+
+    const usernameOwner = await prisma.users.findUnique({
+      where: { username },
+    });
+    if (usernameOwner) {
+      throw new Error("Username is already in use");
+    }
+
+    const data: UsersCreateInput = {
+      ...payload,
+      email: normalizedEmail,
+      password: encrypt(payload.password),
+      isVerified: true,
+      role: payload.role ?? Role.MEMBER,
+      level: payload.level ?? 1,
+      streak: payload.streak ?? 0,
+      xp: payload.xp ?? 0,
+    };
+
+    if (data.body_weight && data.body_height) {
+      const heightInMeter = data.body_height / 100;
+      data.body_mass_index = data.body_weight / heightInMeter ** 2;
+    }
+
+    const user = await prisma.users.create({
+      data,
+      omit: { password: true },
+    });
+
+    return { user };
+  }
+
+  async update(
+    payload: TUpdateUser,
+    id: Users["id"],
+    options?: { isAdmin?: boolean },
+  ) {
     if (!id) {
       throw new Error("Invalid id");
     }
@@ -73,16 +129,18 @@ export class UserService {
       throw new Error("User not found");
     }
 
+    const isAdmin = options?.isAdmin ?? false;
+
     const sanitizedPayload = { ...payload };
     delete sanitizedPayload.currentPassword;
     delete sanitizedPayload.confirmPassword;
 
     if (sanitizedPayload.password) {
-      if (!payload.currentPassword) {
+      if (!isAdmin && !payload.currentPassword) {
         throw new Error("Current password is required");
       }
 
-      if (encrypt(payload.currentPassword) !== user.password) {
+      if (encrypt(payload.currentPassword!) !== user.password) {
         throw new Error("Current password is invalid");
       }
 
@@ -141,6 +199,26 @@ export class UserService {
     });
 
     return { updatedUser };
+  }
+
+  async deleteUser(id: Users["id"]) {
+    if (!id) {
+      throw new Error("Invalid id");
+    }
+
+    const user = await prisma.users.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    await prisma.users.delete({
+      where: { id },
+    });
+
+    return { id };
   }
 
   async requestEmailChange(userId: Users["id"], newEmail: string) {

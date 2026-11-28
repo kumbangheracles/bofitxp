@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import prisma from "../utils/prisma";
 import { Users } from "../generated/prisma/client";
+import { UsersCreateInput } from "../generated/prisma/models/Users";
 import response from "../utils/response";
 import { UserService } from "../services/user.service";
 import logger from "../utils/pino";
@@ -207,6 +208,51 @@ export default {
     } catch (error) {
       logger.error({ err: error, userId }, "Failed to change password");
       response.error(res, error, "Failed to change password");
+    }
+  },
+
+  async createUser(req: Request, res: Response) {
+    const payload = req.body as unknown as UsersCreateInput;
+    try {
+      const { user } = await userService.createUser(payload);
+      logger.info({ username: user.username }, "Success create user");
+      return response.success(res, user, "Success create user");
+    } catch (error) {
+      logger.error(
+        { err: error, username: payload.username },
+        "Failed create user",
+      );
+      return response.error(res, error, "Failed create user");
+    }
+  },
+
+  async updateUserById(req: Request, res: Response) {
+    const { id } = req.params;
+    const payload = req.body as unknown as TUpdateUser;
+    try {
+      const { updatedUser } = await userService.update(payload, id, {
+        isAdmin: true,
+      });
+      logger.info({ user: updatedUser, id }, "Success update user by id");
+      return response.success(res, { updatedUser }, "Success update user");
+    } catch (error) {
+      logger.error(
+        { err: error, id, username: payload.username },
+        "Failed update user by id",
+      );
+      return response.error(res, error, "Failed update user");
+    }
+  },
+
+  async deleteUser(req: Request, res: Response) {
+    const { id } = req.params;
+    try {
+      await userService.deleteUser(id);
+      logger.info({ id }, "Success delete user");
+      return response.success(res, { id }, "Success delete user");
+    } catch (error) {
+      logger.error({ err: error, id }, "Failed delete user");
+      return response.error(res, error, "Failed delete user");
     }
   },
 };

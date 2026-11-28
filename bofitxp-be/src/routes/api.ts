@@ -77,6 +77,50 @@ router.get(
 
 /**
  * #swagger.tags = ['User']
+ * #swagger.summary = 'Create user baru (admin)'
+ * #swagger.description = 'Membuat user baru melalui CMS oleh admin.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'User berhasil dibuat' }
+ * #swagger.responses[400] = { description: 'Gagal membuat user' }
+ */
+router.post(
+  "/user",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  userController.createUser,
+);
+
+/**
+ * #swagger.tags = ['User']
+ * #swagger.summary = 'Update user oleh id (admin)'
+ * #swagger.description = 'Memperbarui data user berdasarkan id oleh admin.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'User berhasil diperbarui' }
+ */
+router.patch(
+  "/user/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  userController.updateUserById,
+);
+
+/**
+ * #swagger.tags = ['User']
+ * #swagger.summary = 'Delete user oleh id (admin)'
+ * #swagger.description = 'Menghapus user berdasarkan id oleh admin.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'User berhasil dihapus' }
+ */
+router.delete(
+  "/user/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  userController.deleteUser,
+);
+
+
+/**
+ * #swagger.tags = ['User']
  * #swagger.summary = 'Kirim OTP konfirmasi'
  * #swagger.description = 'Mengirimkan kode OTP ke email untuk konfirmasi data user.'
  * #swagger.requestBody = { required: true, schema: { $ref: '#/components/schemas/OtpRequest' } }

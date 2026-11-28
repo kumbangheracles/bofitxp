@@ -1,5 +1,6 @@
 import { api, unwrap } from "@/libs/axios";
-import type { User } from "@/types/user.type";
+import type { CreateUserInput, User, UpdateUserPayload } from "@/types/user.type";
+
 export interface UserQueryParams {
   limit?: number;
   page?: number;
@@ -19,11 +20,19 @@ export class UserService {
     return unwrap<User[]>(result);
   }
 
-  async createUser(payload: User) {
+  async createUser(payload: CreateUserInput) {
     const result = await api.post("/user", payload);
+    return unwrap<User>(result);
+  }
 
-    console.log("Result create user: ", result.data);
-    return result;
+  async updateUser(id: string, payload: UpdateUserPayload) {
+    const result = await api.patch(`/user/${id}`, payload);
+    return unwrap<User>(result);
+  }
+
+  async deleteUser(id: string) {
+    const result = await api.delete(`/user/${id}`);
+    return unwrap<{ id: string }>(result);
   }
 }
 

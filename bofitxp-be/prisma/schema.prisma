@@ -73,7 +73,7 @@ model CustomRoutineExercise {
   exercises   Json     @default("[]")
   completedAt DateTime?
 
-  user        Users    @relation(fields: [userId], references: [id])
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -147,7 +147,7 @@ model UserQuest {
   is_finished Boolean  @default(false)
   finishedAt  DateTime?
 
-  user        Users    @relation(fields: [userId], references: [id])
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
   quest       Quests   @relation(fields: [questId], references: [questId])
 
   createdAt   DateTime @default(now())
@@ -165,7 +165,7 @@ model AiCoachSession {
   createdAt DateTime               @default(now())
   updatedAt DateTime               @updatedAt
 
-  user      Users                  @relation(fields: [userId], references: [id])
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages  AiCoachMessage[]
   reminders AiCoachReminder[]
 }
@@ -194,7 +194,7 @@ model AiCoachReminder {
   createdAt   DateTime                @default(now())
   updatedAt   DateTime                @updatedAt
 
-  user        Users                   @relation(fields: [userId], references: [id])
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
   session     AiCoachSession?         @relation(fields: [sessionId], references: [id])
 
   @@index([userId, status, scheduledAt])

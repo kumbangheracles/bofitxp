@@ -349,7 +349,7 @@ export type UsersGroupByOutputType = {
   target_final: $Enums.TargetFinal
   expireAt: Date | null
   otpConfirmationExpireAt: Date | null
-  aiQuestGenerateCount: number
+  aiQuestGenerateCount: number | null
   aiQuestGenerateLastDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -400,7 +400,7 @@ export type UsersWhereInput = {
   target_final?: Prisma.EnumTargetFinalFilter<"Users"> | $Enums.TargetFinal
   expireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   otpConfirmationExpireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFilter<"Users"> | number
+  aiQuestGenerateCount?: Prisma.IntNullableFilter<"Users"> | number | null
   aiQuestGenerateLastDate?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Users"> | Date | string
@@ -467,7 +467,7 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   target_final?: Prisma.EnumTargetFinalFilter<"Users"> | $Enums.TargetFinal
   expireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   otpConfirmationExpireAt?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFilter<"Users"> | number
+  aiQuestGenerateCount?: Prisma.IntNullableFilter<"Users"> | number | null
   aiQuestGenerateLastDate?: Prisma.DateTimeNullableFilter<"Users"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Users"> | Date | string
@@ -535,7 +535,7 @@ export type UsersScalarWhereWithAggregatesInput = {
   target_final?: Prisma.EnumTargetFinalWithAggregatesFilter<"Users"> | $Enums.TargetFinal
   expireAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Users"> | Date | string | null
   otpConfirmationExpireAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Users"> | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntWithAggregatesFilter<"Users"> | number
+  aiQuestGenerateCount?: Prisma.IntNullableWithAggregatesFilter<"Users"> | number | null
   aiQuestGenerateLastDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Users"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Users"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Users"> | Date | string
@@ -563,7 +563,7 @@ export type UsersCreateInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -595,7 +595,7 @@ export type UsersUncheckedCreateInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -626,7 +626,7 @@ export type UsersUpdateInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -657,7 +657,7 @@ export type UsersUncheckedUpdateInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -689,7 +689,7 @@ export type UsersCreateManyInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -716,7 +716,7 @@ export type UsersUpdateManyMutationInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -743,7 +743,7 @@ export type UsersUncheckedUpdateManyInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1006,7 +1006,7 @@ export type UsersCreateWithoutCustomRoutineExerciseInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1037,7 +1037,7 @@ export type UsersUncheckedCreateWithoutCustomRoutineExerciseInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1083,7 +1083,7 @@ export type UsersUpdateWithoutCustomRoutineExerciseInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1113,7 +1113,7 @@ export type UsersUncheckedUpdateWithoutCustomRoutineExerciseInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1144,7 +1144,7 @@ export type UsersCreateWithoutUserQuestsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1175,7 +1175,7 @@ export type UsersUncheckedCreateWithoutUserQuestsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1221,7 +1221,7 @@ export type UsersUpdateWithoutUserQuestsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1251,7 +1251,7 @@ export type UsersUncheckedUpdateWithoutUserQuestsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1282,7 +1282,7 @@ export type UsersCreateWithoutAiCoachSessionsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1313,7 +1313,7 @@ export type UsersUncheckedCreateWithoutAiCoachSessionsInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1359,7 +1359,7 @@ export type UsersUpdateWithoutAiCoachSessionsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1389,7 +1389,7 @@ export type UsersUncheckedUpdateWithoutAiCoachSessionsInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1420,7 +1420,7 @@ export type UsersCreateWithoutAiCoachRemindersInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1451,7 +1451,7 @@ export type UsersUncheckedCreateWithoutAiCoachRemindersInput = {
   target_final?: $Enums.TargetFinal
   expireAt?: Date | string | null
   otpConfirmationExpireAt?: Date | string | null
-  aiQuestGenerateCount?: number
+  aiQuestGenerateCount?: number | null
   aiQuestGenerateLastDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1497,7 +1497,7 @@ export type UsersUpdateWithoutAiCoachRemindersInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1527,7 +1527,7 @@ export type UsersUncheckedUpdateWithoutAiCoachRemindersInput = {
   target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
   expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  aiQuestGenerateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1687,7 +1687,7 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     target_final: $Enums.TargetFinal
     expireAt: Date | null
     otpConfirmationExpireAt: Date | null
-    aiQuestGenerateCount: number
+    aiQuestGenerateCount: number | null
     aiQuestGenerateLastDate: Date | null
     createdAt: Date
     updatedAt: Date

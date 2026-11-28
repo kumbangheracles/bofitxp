@@ -25,6 +25,8 @@ export interface UserProps {
   target_final?: UserTargetFinal | null;
   targetFinal?: UserTargetFinal | null;
   role?: "MEMBER" | "ADMIN";
+  aiQuestGenerateCount?: number | null;
+  aiQuestGenerateLastDate?: string | null;
   expireAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
