@@ -15,7 +15,15 @@ export class UserService {
     const result = await api.get("/user", {
       params: { limit, page, search, order_by, role },
     });
+
     return unwrap<User[]>(result);
+  }
+
+  async createUser(payload: User) {
+    const result = await api.post("/user", payload);
+
+    console.log("Result create user: ", result.data);
+    return result;
   }
 }
 

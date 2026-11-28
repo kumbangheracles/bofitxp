@@ -5,7 +5,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { userService, type UserQueryParams } from "./user.service";
-
+import { User } from "@/types/user.type";
+import { toast } from "sonner";
 export const userKeys = {
   all: ["users"] as const,
   list: (params: UserQueryParams) => [...userKeys.all, "list", params] as const,
@@ -25,10 +26,13 @@ export const useUser = (params: UserQueryParams = {}) => {
     staleTime: 30_000,
   });
 
-  //   const create = useMutation({
-  //     mutationFn: (payload: CreateUserPayload) => userService.create(payload),
-  //     onSuccess: invalidate,
-  //   });
+  const createUser = useMutation({
+    mutationFn: (payload: User) => userService.createUser(payload),
+    onSuccess: async (res, variables) => {
+      await invalidate();
+      toast.success(res.message ?? `Berhasil membuat user ${variables.name}`);
+    },
+  });
 
   //   const update = useMutation({
   //     mutationFn: ({ id, payload }: { id: string; payload: UpdateUserPayload }) =>
@@ -41,5 +45,5 @@ export const useUser = (params: UserQueryParams = {}) => {
   //     onSuccess: invalidate,
   //   });
 
-  return { listDataUser };
+  return { listDataUser, createUser };
 };

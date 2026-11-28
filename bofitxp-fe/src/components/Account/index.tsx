@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Appearance,
   useColorScheme,
+  ActivityIndicator,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -22,6 +23,7 @@ import { useGlobalState } from "@/context/GlobalStateContext";
 import { Controller } from "react-hook-form";
 import AppInput from "@/components/app-input";
 import useUpdateUser from "@/hooks/use-update-user";
+import useUploadAvatar from "@/hooks/use-upload-avatar";
 import { getBmiCategory } from "@/helpers/bmi";
 import BmiClassificationCard from "@/components/BmiClassificationCard";
 
@@ -45,6 +47,7 @@ const AccountIndex = () => {
   const [isOpenBmiInfo, setIsOpenBmiInfo] = useState<boolean>(false);
   const [modalLanguage, setModalLanguage] = useState<boolean>(false);
   const { setIsOpenModalBmi } = useGlobalState();
+  const { pickAndUpload, isUploadingAvatar } = useUploadAvatar();
   const [modalLogout, setModalLogout] = useState<boolean>(false);
   const isDarkMode = scheme === "dark";
 
@@ -237,14 +240,37 @@ const AccountIndex = () => {
             </View>
 
             <Pressable
+              onPress={pickAndUpload}
+              disabled={isUploadingAvatar}
               style={[
                 styles.editAvatarBtn,
-                { backgroundColor: theme.primary, borderColor: theme.elevated },
+                {
+                  backgroundColor: isUploadingAvatar
+                    ? `${theme.primary}80`
+                    : theme.primary,
+                  borderColor: theme.elevated,
+                },
               ]}
-              //   onPress={() => router.push("/account/edit-information")}
             >
-              <MaterialCommunityIcons name="camera" size={14} color="#FFFFFF" />
+              {isUploadingAvatar ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <MaterialCommunityIcons name="camera" size={14} color="#FFFFFF" />
+              )}
             </Pressable>
+            {isUploadingAvatar && (
+              <View style={styles.uploadingOverlay}>
+                <ActivityIndicator size="small" color={theme.primary} />
+                <Text
+                  style={[
+                    styles.uploadingText,
+                    { color: theme.text },
+                  ]}
+                >
+                  {t("account.uploadingAvatar")}
+                </Text>
+              </View>
+            )}
           </View>
 
           <Text
@@ -529,6 +555,18 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     justifyContent: "center",
     alignItems: "center",
+  },
+  uploadingOverlay: {
+    position: "absolute",
+    top: -30,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    gap: 6,
+  },
+  uploadingText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.medium,
   },
   statsRow: {
     flexDirection: "row",

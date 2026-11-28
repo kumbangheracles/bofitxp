@@ -54,7 +54,7 @@ model Users {
   target_final     TargetFinal  @default(maintain_fitness)
   expireAt DateTime?
   otpConfirmationExpireAt DateTime?
-  aiQuestGenerateCount Int @default(0)
+  aiQuestGenerateCount Int? @default(0)
   aiQuestGenerateLastDate DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

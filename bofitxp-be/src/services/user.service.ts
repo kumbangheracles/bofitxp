@@ -58,6 +58,8 @@ export class UserService {
     return { data, pagination };
   }
 
+  async createUser(payload: Users) {}
+
   async update(payload: TUpdateUser, id: Users["id"]) {
     if (!id) {
       throw new Error("Invalid id");

@@ -6,6 +6,7 @@ import { AuthProvider } from "@/providers/AuthProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { router } from "./router";
 import "./index.css";
+import { Toaster } from "./components/ui/sonner";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
@@ -18,6 +19,7 @@ createRoot(document.getElementById("root")!).render(
         <AuthProvider>
           <RouterProvider router={router} />
         </AuthProvider>
+        <Toaster />
       </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>,

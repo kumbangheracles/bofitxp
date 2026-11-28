@@ -2,13 +2,8 @@ import environtment from "@/constants/environtments";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 
-const headers = {
-  "Content-Type": "application/json",
-};
-
 const instance = axios.create({
   baseURL: environtment.EXPO_BASE_URL,
-  headers,
   timeout: 60 * 1000,
 });
 

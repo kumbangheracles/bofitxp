@@ -9,6 +9,14 @@ export type TUpdateUser = Partial<
   confirmPassword?: string;
 };
 
+export const GENDERS = ["male", "female"] as const;
+export const TARGET_FINALS = [
+  "weight_loss",
+  "muscle_gain",
+  "maintain_fitness",
+  "endurance",
+] as const;
+
 export interface UserDTO extends Users {}
 
 export const updateUserSchema = yup.object<TUpdateUser>({
@@ -22,4 +30,21 @@ export const updateUserSchema = yup.object<TUpdateUser>({
   level: yup.number().integer().min(1).optional(),
   streak: yup.number().integer().min(0).optional(),
   xp: yup.number().integer().min(0).optional(),
+});
+
+export const createUserSchema = yup.object({
+  fullName: yup.string().min(3).required(),
+  username: yup.string().min(3).max(30).required(),
+  email: yup.string().email().required(),
+  password: yup.string().min(8).required(),
+  confirmPassword: yup
+    .string()
+    .oneOf([yup.ref("password")], "Password tidak sama")
+    .required(),
+  gender: yup.string().oneOf(GENDERS).required(),
+  age: yup.number().integer().min(10).max(100).required(),
+  body_weight: yup.number().positive().required(),
+  body_height: yup.number().integer().positive().required(),
+  target_final: yup.string().oneOf(TARGET_FINALS).default("maintain_fitness"),
+  avatarUrl: yup.string().url().optional(),
 });

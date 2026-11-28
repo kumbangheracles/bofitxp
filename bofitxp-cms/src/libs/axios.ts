@@ -28,12 +28,6 @@ api.interceptors.response.use(
 
 export const unwrap = <T>(res: AxiosResponse): T => res.data.data as T;
 
-export const unwrapPaginated = <T>(res: AxiosResponse) =>
-  ({ data: res.data.data, pagination: res.data.pagination }) as {
-    data: T[];
-    pagination: { current: number; total: number; totalPages: number };
-  };
-
 export const getErrorMessage = (
   e: unknown,
   fallback = "Something went wrong",

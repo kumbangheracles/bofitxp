@@ -6,6 +6,8 @@ import userController from "../controllers/user.controller";
 import userQuestController from "../controllers/userQuest.controller";
 import customRoutineExerciseController from "../controllers/customRoutineExercise.controller";
 import aiCoachController from "../controllers/aiCoach.controller";
+import uploadController from "../controllers/upload.controller";
+import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
 const router = exporess.Router();
 
@@ -159,6 +161,37 @@ router.patch(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   userController.updateUser,
+);
+
+/**
+ * #swagger.tags = ['User']
+ * #swagger.summary = 'Upload avatar profil'
+ * #swagger.description = 'Upload foto profil/avatar user yang sedang login ke Cloudinary.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.consumes = ['multipart/form-data']
+ * #swagger.requestBody = {
+ *   required: true,
+ *   content: {
+ *     'multipart/form-data': {
+ *       schema: {
+ *         type: 'object',
+ *         properties: {
+ *           avatar: { type: 'string', format: 'binary', description: 'File gambar avatar (jpg/png/webp, maks 5 MB)' }
+ *         },
+ *         required: ['avatar']
+ *       }
+ *     }
+ *   }
+ * }
+ * #swagger.responses[200] = { description: 'Avatar berhasil diupload' }
+ * #swagger.responses[400] = { description: 'File tidak valid' }
+ */
+router.post(
+  "/user/upload-avatar",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  uploadSingle("avatar"),
+  uploadController.uploadAvatar,
 );
 
 // Quests

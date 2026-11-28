@@ -45,3 +45,17 @@ Tanggal: 13 Nov 2026
 - `QuestCard`: judul quest bersumber dari backend (dinamis)
 - `app-modal`: default teks SAVE/CANCEL di-override oleh caller, belum difungsikan
 - Backend (`bofitxp-be/`) memiliki modifikasi belum ter-commit (`acl.middleware.ts`, `api.ts`) — tidak ikut serta dalam commit frontend ini.
+
+## Baru diselesaikan (session ini)
+- Perbaikan error `POST /api/user/upload-avatar` mengembalikan HTTP 500 (bofitxp-be)
+  - `src/controllers/upload.controller.ts`: ganti `new Error("No file uploaded")` dengan `new AppValidationError("No file uploaded", "NO_FILE_UPLOADED")` sehingga response menjadi HTTP 400 (Bad Request) alih-alih 500
+  - Import `AppValidationError` ditambahkan dari `../utils/otpGuard`
+- Perbaikan frontend upload avatar gagal karena Content-Type salah (bofitxp-fe)
+  - `src/utils/axios/instance.ts`: hapus global header `"Content-Type": "application/json"` agar Axios otomatis menentukan `multipart/form-data` saat mengirim `FormData`
+  - `src/components/Account/index.tsx`: tambahkan indikator loading saat `isUploadingAvatar` aktif
+    - Tombol edit avatar menampilkan `ActivityIndicator` putih saat loading
+    - Overlay loading dengan spinner + teks "Mengunggah avatar..." / "Uploading avatar..." muncul di bawah avatar
+    - Tombol disabled selama upload berlangsung
+  - `src/locales/id/index.ts`: tambah kunci `account.uploadingAvatar: "Mengunggah avatar..."`
+  - `src/locales/en/index.ts`: tambah kunci `account.uploadingAvatar: "Uploading avatar..."`
+- TypeScript `tsc --noEmit`: lolos baik di `bofitxp-be` maupun `bofitxp-fe`

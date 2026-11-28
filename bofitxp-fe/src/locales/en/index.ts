@@ -274,6 +274,7 @@ export default {
       endurance: "Endurance",
     },
     targetLabel: "Target",
+    uploadingAvatar: "Uploading avatar...",
   },
 
   bmi: {
@@ -341,6 +342,10 @@ export default {
     emailUnavailable: "This email cannot be used.",
     updateUserFail: "Failed to update user",
     updateUserSuccess: "Profile updated successfully",
+    uploadAvatarFail: "Failed to upload avatar",
+    uploadAvatarSuccess: "Avatar updated successfully",
+    cameraPermission:
+      "Access to camera/photo library is required to upload avatar.",
     tryAgain: "Please try again later.",
   },
 

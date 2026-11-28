@@ -273,6 +273,7 @@ export default {
       endurance: "Daya Tahan",
     },
     targetLabel: "Target",
+    uploadingAvatar: "Mengunggah avatar...",
   },
 
   bmi: {
@@ -342,6 +343,10 @@ export default {
     emailUnavailable: "Email ini tidak dapat digunakan.",
     updateUserFail: "Gagal memperbarui profil",
     updateUserSuccess: "Profil berhasil diperbarui",
+    uploadAvatarFail: "Gagal mengunggah avatar",
+    uploadAvatarSuccess: "Avatar berhasil diperbarui",
+    cameraPermission:
+      "Akses kamera/galeri diperlukan untuk mengunggah avatar.",
     tryAgain: "Coba lagi nanti.",
   },
 
