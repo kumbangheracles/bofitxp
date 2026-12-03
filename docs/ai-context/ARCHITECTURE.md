@@ -1,13 +1,14 @@
 # ARCHITECTURE.md
 
-Dibuat dan diperbarui berdasarkan audit source code dan verifikasi status fitur hingga 2026-10-20.
+Dibuat dan diperbarui berdasarkan audit source code dan verifikasi status fitur hingga 2026-12-03.
 
 ## 1. Arsitektur umum
 
-Proyek ini adalah monorepo dengan dua aplikasi terpisah:
+Proyek ini adalah monorepo dengan tiga aplikasi terpisah:
 
 - `bofitxp-fe`: mobile app berbasis Expo/React Native
 - `bofitxp-be`: API backend berbasis Express + TypeScript
+- `bofitxp-cms`: CMS web berbasis Vite/React + TypeScript
 
 Komunikasi antar layer utama adalah:
 
@@ -37,6 +38,18 @@ Arsitektur frontend yang terlihat:
 - data fetching/cache via React Query
 - navigasi file-based via Expo Router
 - feedback event global via toast provider
+
+### 2.1 CMS (`bofitxp-cms`) — auth dan deviceInfo
+
+CMS adalah aplikasi web untuk administrasi. Bukti dari source code:
+
+- `bofitxp-cms/src/helpers/deviceInfo.ts`: menghasilkan `TDeviceInfo` menggunakan `ua-parser-js`. `deviceId` di-generate dengan `crypto.randomUUID()` dan disimpan di `localStorage` (web tidak punya unique ID hardware bawaan). Field lain diisi dari hasil parsing user agent (browser, OS, device) serta environment variable Vite (`VITE_APP_VERSION`, `VITE_BUILD_NUMBER`).
+- `bofitxp-cms/src/types/user.type.ts`: mendefinisikan `TDeviceInfo` yang digunakan oleh helper deviceInfo.
+- `bofitxp-cms/src/features/auth/useAuth.ts`: menangani autentikasi CMS (login, token, sesi).
+- `bofitxp-cms/src/libs/axios.ts`: instance axios untuk komunikasi CMS ke backend.
+- `bofitxp-cms/src/pages/Login.tsx`: halaman login CMS.
+
+CMS mengirim `deviceInfo` bersama payload login ke backend (`POST /auth/login` atau `POST /admin/auth/login`), dan backend menyimpan data device ke model `UserSession` yang sama seperti mobile.
 
 ## 3. Backend
 
@@ -85,20 +98,26 @@ Dengan kata lain, pendekatan ini bukan hanya "OOP style" semata, tetapi pola des
 Bukti dari kode:
 
 - route auth register/login/activation/resend activation
+- route admin login: `POST /admin/auth/login`
 - middleware auth memvalidasi bearer token
+- middleware admin (`authAdmin.middleware.ts`): verifikasi JWT tanpa pengecekan session database
 - frontend memprioritaskan token dari secure store
+- CMS mengirim `deviceInfo` (dari `ua-parser-js` + `localStorage`) bersama payload login
 
 `AuthService.login`:
 
 - mencari user by email
 - validasi password
-- generate JWT
+- validasi `deviceInfo.deviceId` (wajib)
+- membuat `UserSession` dengan semua field device + `expiresAt` (30 hari)
+- generate JWT yang berisi `sessionId`
 
 `auth.middleware.ts`:
 
 - mengecek header `Authorization`
 - memastikan format `Bearer <token>`
 - verifikasi token dengan `jwt.verify`
+- mencocokkan session di database (`isRevoked: false`, `expiresAt > now`)
 - menempelkan `user` ke request
 
 ## 5. Business domain
@@ -134,8 +153,9 @@ Frontend juga sudah menangkap event tersebut:
 
 ## 7. Struktur keputusan desain
 
-- Frontend fokus ke UX mobile dan auth persistence
-- Backend fokus ke API + business logic + database + email verification
+- Frontend mobile fokus ke UX mobile dan auth persistence (JWT di secure store, deviceInfo dari `react-native-device-info`)
+- CMS web fokus ke administrasi, auth dengan deviceInfo dari `ua-parser-js` + `localStorage`
+- Backend fokus ke API + business logic + database + email verification, bersama untuk mobile dan CMS
 - Database memakai MongoDB, bukan SQL relasional standard
 - Validasi request dan auth token ditempatkan di layer yang berbeda
 - Feedback event dengan toast dibuat sebagai bagian dari game-loop completion, bukan sekadar notifikasi acak
@@ -150,4 +170,4 @@ Hal yang masih belum bisa dianggap final tanpa black-box/manual verification:
 
 ## 9. Kesimpulan
 
-Arsitektur saat ini sudah cukup matang untuk MVP: mobile frontend, backend API, database MongoDB, autentikasi JWT, AI quest generation, dan game logic yang mencakup XP, level, streak, serta challenge event. Status fungsional yang sudah dibuktikan lewat source code dan test terfokus adalah kuat; verifikasi end-to-end UI tetap dibagi ke pengujian black-box pengguna.
+Arsitektur saat ini sudah cukup matang untuk MVP: mobile frontend, CMS web, backend API, database MongoDB, autentikasi JWT, deviceInfo (mobile via `react-native-device-info`, web via `ua-parser-js`), AI quest generation, dan game logic yang mencakup XP, level, streak, serta challenge event. Status fungsional yang sudah dibuktikan lewat source code dan test terfokus adalah kuat; verifikasi end-to-end UI tetap dibagi ke pengujian black-box pengguna.

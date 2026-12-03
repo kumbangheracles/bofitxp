@@ -33,6 +33,7 @@ export interface User {
 export interface LoginInput {
   email: string;
   password: string;
+  deviceInfo: TDeviceInfo
 }
 
 export interface RegisterInput {
@@ -45,7 +46,19 @@ export interface RegisterInput {
 export interface ActivationInput {
   email: string;
   activationCode: string;
-};
+}
+
+export interface TDeviceInfo {
+  deviceId: string;
+  deviceName?: string;
+  deviceBrand?: string;
+  deviceModel?: string;
+  deviceType?: string;
+  deviceOS?: string;
+  deviceOSVersion?: string;
+  appVersion?: string;
+  buildNumber?: string;
+}
 
 export interface CreateUserInput {
   fullName: string;

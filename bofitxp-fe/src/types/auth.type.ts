@@ -8,6 +8,18 @@ export interface RegisterDTO {
   confirmPassword: string;
 }
 
+export interface TDeviceInfo {
+  deviceId: string;
+  deviceName?: string;
+  deviceBrand?: string;
+  deviceModel?: string;
+  deviceType?: string;
+  deviceOS?: string;
+  deviceOSVersion?: string;
+  appVersion?: string;
+  buildNumber?: string;
+}
+
 export const initialTRegister: RegisterDTO = {
   activationCode: "",
   confirmPassword: "",

@@ -30,6 +30,25 @@ router.post("/auth/register", authController.register);
  * #swagger.responses[403] = { description: 'User tidak ditemukan / password salah' }
  */
 router.post("/auth/login", authController.login);
+/**
+ * #swagger.tags = ['Auth']
+ * #swagger.summary = 'Login admin'
+ * #swagger.description = 'Login dengan email dan password untuk mendapatkan token JWT.'
+ * #swagger.requestBody = { required: true, schema: { $ref: '#/components/schemas/LoginRequest' } }
+ * #swagger.responses[200] = { description: 'Login berhasil' }
+ * #swagger.responses[403] = { description: 'User tidak ditemukan / password salah' }
+ */
+router.post("/admin/auth/login", authController.login);
+
+/**
+ * #swagger.tags = ['Auth']
+ * #swagger.summary = 'Heart Beat'
+ * #swagger.description = 'Refresh state react'
+ * #swagger.requestBody = { required: true, schema: { $ref: '#/components/schemas/LoginRequest' } }
+ * #swagger.responses[200] = { description: 'success' }
+ * #swagger.responses[403] = { description: 'User tidak ditemukan' }
+ */
+router.post("/auth/heartbeat", authMiddleware, authController.heartbeat);
 
 /**
  * #swagger.tags = ['Auth']
@@ -117,7 +136,6 @@ router.delete(
   aclMiddleware(["ADMIN"]),
   userController.deleteUser,
 );
-
 
 /**
  * #swagger.tags = ['User']

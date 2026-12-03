@@ -11,6 +11,7 @@ import type {
   User,
 } from "@/types/user.type";
 import { authService, isAdminRole } from "./auth.service";
+import { getDeviceInfo } from "@/helpers/deviceInfo";
 
 export function useAuth() {
   const user = useAuthUser<User>();
@@ -31,13 +32,19 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: async (payload: LoginInput) => {
-      const token = await authService.login(payload);
+      const token = await authService.login({
+        ...payload,
+        deviceInfo: getDeviceInfo(),
+      });
       const profile = await authService.me(token);
 
+      console.log("TOKEN:", typeof token, token);
       // Hanya admin yang boleh masuk CMS, selain itu sesi tidak disimpan
       if (!isAdminRole(profile.role)) {
         throw new Error("Only admin accounts can sign in to the CMS.");
       }
+
+      console.log("Profile: ", profile);
 
       const ok = signIn({
         auth: { token, type: "Bearer" },

@@ -1,6 +1,10 @@
 import { UserProps } from "@/types/user.type";
 import instance from "@/utils/axios/instance";
-import { TLogin, TRegister } from "@/utils/validation/user.validation";
+import {
+  TLogin,
+  TLoginWithDevice,
+  TRegister,
+} from "@/utils/validation/user.validation";
 export class AuthService {
   async register(payload: TRegister) {
     const result = await instance.post("/auth/register", payload);
@@ -8,7 +12,7 @@ export class AuthService {
     return result;
   }
 
-  async login(payload: TLogin) {
+  async login(payload: TLoginWithDevice) {
     const result = await instance.post("/auth/login", payload);
     return result.data;
   }

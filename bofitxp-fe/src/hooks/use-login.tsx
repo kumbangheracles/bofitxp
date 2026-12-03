@@ -2,7 +2,9 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
   loginValidateSchema,
+  loginWithDeviceSchema,
   TLogin,
+  TLoginWithDevice,
 } from "@/utils/validation/user.validation";
 import { AuthService } from "@/services/auth.service";
 import { useMutation } from "@tanstack/react-query";
@@ -10,6 +12,7 @@ import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
 import Toast from "react-native-toast-message";
 import i18n from "@/i18n";
+import { deviceInfo } from "@/helpers/deviceInfo";
 const useLogin = () => {
   const authServices = new AuthService();
   const { login: loginSaveToken } = useAuth();
@@ -19,16 +22,17 @@ const useLogin = () => {
     formState: { errors },
     reset,
     setError,
-  } = useForm<TLogin>({
-    resolver: yupResolver(loginValidateSchema),
+  } = useForm<TLoginWithDevice>({
+    resolver: yupResolver(loginWithDeviceSchema),
   });
 
   const { mutate: mutateLogin, isPending: isPendingLogin } = useMutation({
-    mutationFn: authServices.login,
+    mutationFn: (payload: TLoginWithDevice) => authServices.login(payload),
     onError(error) {
       setError("root", {
         message: error.message,
       });
+      console.log("LOGIN ERR:", JSON.stringify(error, null, 2));
       Toast.show({
         type: "error",
         text1: error.message,
@@ -50,7 +54,11 @@ const useLogin = () => {
     },
   });
 
-  const handleLogin = (data: TLogin) => mutateLogin(data);
+  const handleLogin = async (data: TLogin) => {
+    mutateLogin({ ...data, deviceInfo });
+  };
+
+  console.log("Login check ==========: ", handleLogin);
 
   return { handleLogin, handleSubmit, control, isPendingLogin, errors };
 };

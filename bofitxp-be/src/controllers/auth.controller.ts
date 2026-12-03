@@ -6,6 +6,7 @@ import { AuthService } from "../services/auth.service";
 import { Users } from "../generated/prisma/client";
 import logger from "../utils/pino";
 import { getUserData } from "../utils/jwt";
+import { TDeviceInfo } from "../types/auth.type";
 export type TRegister = {
   fullName: string;
   username: string;
@@ -16,6 +17,12 @@ export type TRegister = {
 };
 
 type TLogin = {
+  email: string;
+  password: string;
+  deviceInfo: TDeviceInfo;
+};
+
+type TLoginAdmin = {
   email: string;
   password: string;
 };
@@ -77,6 +84,33 @@ export default {
     } finally {
     }
   },
+  // async loginAdmin(req: Request, res: Response) {
+  //   const payload = req.body as unknown as TLoginAdmin;
+  //   try {
+  //     const result = await authService.login(payload);
+  //     const userData = getUserData(result.token);
+
+  //     logger.info({ user: userData }, "Login Success");
+  //     return res.status(200).json({
+  //       message: "Login success",
+  //       data: result.token,
+  //     });
+  //   } catch (error: any) {
+  //     const status = error.message === "User not found" ? 403 : 400;
+  //     logger.error(
+  //       {
+  //         err: error,
+  //         username: payload.email,
+  //       },
+  //       "Failed user registration",
+  //     );
+  //     return res.status(status).json({
+  //       message: error.message,
+  //       data: null,
+  //     });
+  //   } finally {
+  //   }
+  // },
   async activation(req: IReqUser, res: Response) {
     try {
       const { activationCode } = req.body;
@@ -126,6 +160,31 @@ export default {
     }
   },
 
+  async heartbeat(req: Request, res: Response) {
+    try {
+      const user = (req as IReqUser).user;
+
+      await prisma.userSession.update({
+        where: {
+          id: user?.sessionId,
+        },
+        data: {
+          lastSeenAt: new Date(),
+        },
+      });
+
+      return res.status(200).json({
+        message: "Heartbeat success",
+        data: null,
+      });
+    } catch (error: any) {
+      return res.status(400).json({
+        message: error.message,
+        data: null,
+      });
+    }
+  },
+
   async me(req: IReqUser, res: Response) {
     try {
       const user = req.user;
@@ -146,6 +205,31 @@ export default {
       const err = error as Error;
       res.status(400).json({
         message: err.message,
+        data: null,
+      });
+    }
+  },
+
+  async logout(req: Request, res: Response) {
+    try {
+      const user = (req as IReqUser).user;
+
+      await prisma.userSession.update({
+        where: {
+          id: user?.sessionId,
+        },
+        data: {
+          isRevoked: true,
+        },
+      });
+
+      return res.status(200).json({
+        message: "Logout success",
+        data: null,
+      });
+    } catch (error: any) {
+      return res.status(400).json({
+        message: error.message,
         data: null,
       });
     }

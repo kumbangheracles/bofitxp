@@ -1,5 +1,7 @@
 import * as Yup from "yup";
 import i18n from "@/i18n";
+import { TDeviceInfo } from "@/types/auth.type";
+import { deviceInfo } from "@/helpers/deviceInfo";
 
 export const registerValidateSchema = Yup.object({
   fullName: Yup.string()
@@ -99,7 +101,25 @@ export const updateUserSchema = Yup.object({
     .notRequired(),
 });
 
+export const deviceInfoSchema = Yup.object({
+  deviceId: Yup.string().required(),
+  deviceName: Yup.string().required(),
+  deviceBrand: Yup.string().required(),
+  deviceModel: Yup.string().required(),
+  deviceType: Yup.string().required(),
+  deviceOS: Yup.string().required(),
+  deviceOSVersion: Yup.string().required(),
+  appVersion: Yup.string().required(),
+  buildNumber: Yup.string().required(),
+});
+
+export const loginWithDeviceSchema = loginValidateSchema.concat(
+  Yup.object({ deviceInfo: deviceInfoSchema.required() }),
+);
+
 export type TUpdateUser = Yup.InferType<typeof updateUserSchema>;
 export type TRegister = Yup.InferType<typeof registerValidateSchema>;
 export type TLogin = Yup.InferType<typeof loginValidateSchema>;
+
+export type TLoginWithDevice = Yup.InferType<typeof loginWithDeviceSchema>;
 export const loginValidation = Yup.object({});

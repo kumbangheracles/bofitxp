@@ -20,7 +20,7 @@ api.interceptors.response.use(
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       Cookies.remove("_auth");
       Cookies.remove("_auth_state");
-      window.location.replace("/login");
+      // window.location.replace("/login");
     }
     return Promise.reject(error);
   },

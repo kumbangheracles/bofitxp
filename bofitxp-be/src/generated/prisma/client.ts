@@ -52,6 +52,11 @@ path.join(process.cwd(), "src/generated/prisma/libquery_engine-rhel-openssl-3.0.
  */
 export type Users = Prisma.UsersModel
 /**
+ * Model UserSession
+ * 
+ */
+export type UserSession = Prisma.UserSessionModel
+/**
  * Model CustomRoutineExercise
  * 
  */

@@ -13,11 +13,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLogin } from "@/features/auth/useAuth";
 import { getErrorMessage } from "@/libs/axios";
+import { getDeviceInfo } from "@/helpers/deviceInfo";
 
 export default function Login() {
   const [form, setForm] = useState({
     email: "ahmadherkaltaqyudin@gmail.com",
     password: "password123",
+    deviceInfo: getDeviceInfo(),
   });
   const login = useLogin();
   const navigate = useNavigate();

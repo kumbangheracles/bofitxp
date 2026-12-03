@@ -1,6 +1,6 @@
 import { SECRET } from "./env";
 import jwt from "jsonwebtoken";
-import { Users } from "../generated/prisma/client";
+import { Users, UserSession } from "../generated/prisma/client";
 export interface IUserToken {
   id: Users["id"];
   fullName: Users["fullName"];
@@ -19,6 +19,7 @@ export interface IUserToken {
   xp: Users["xp"];
   target_final?: string | null;
   createdAt: Users["createdAt"];
+  sessionId: UserSession["id"];
 }
 
 export const generateToken = (user: IUserToken): string => {

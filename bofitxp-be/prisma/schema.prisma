@@ -56,6 +56,8 @@ model Users {
   otpConfirmationExpireAt DateTime?
   aiQuestGenerateCount Int? @default(0)
   aiQuestGenerateLastDate DateTime?
+
+  userSessions UserSession[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -63,7 +65,34 @@ model Users {
   aiCoachSessions AiCoachSession[]
   aiCoachReminders AiCoachReminder[]
   customRoutineExercise CustomRoutineExercise?
+}
 
+model UserSession {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId    String   @db.ObjectId
+  user      Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  deviceId        String
+  deviceName      String?
+  deviceBrand     String?
+  deviceModel     String?
+  deviceType      String?
+  deviceOS        String?
+  deviceOSVersion String?
+  appVersion      String?
+  buildNumber     String?
+
+  isRevoked Boolean @default(false)
+
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([deviceId])
 }
 
 model CustomRoutineExercise {
