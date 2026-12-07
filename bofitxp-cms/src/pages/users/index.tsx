@@ -11,18 +11,55 @@ import { formatDate } from "@/helpers/format";
 import AppSelect from "@/components/AppSelect";
 import UserForm from "./userForm";
 import { Button } from "@/components/ui/button";
-type ModalState =
-  | { type: "create" }
-  | { type: "edit"; user: User }
-  | { type: "delete"; user: User }
-  | null;
+import {
+  Edit,
+  EllipsisVertical,
+  Eye,
+  MoreHorizontalIcon,
+  MoreVertical,
+  Trash,
+} from "lucide-react";
+import AppDropdownMenu from "@/components/AppDropdownMenu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { router } from "@/router";
+import { cn } from "cn";
+type ModalState = "create" | "edit" | "delete" | "detail" | null;
 
 const UserIndex = () => {
   const { listDataUser, createUser, updateUser, deleteUser } = useUser();
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isOpenBmiInfo, setIsOpenBmiInfo] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const closeModal = () => setModal(null);
 
+  const handleOpenModal = (id: string, modalType: ModalState) => {
+    if (!id || modalType === null) {
+      return;
+    }
+
+    setSelectedUserId(id as string);
+
+    setModal(modalType);
+  };
+
+  useEffect(() => {
+    const findOneUser = listDataUser?.data?.find(
+      (item) => item.id === selectedUserId,
+    );
+    setSelectedUser(findOneUser as User);
+  }, [selectedUserId]);
+
+  const formatDate = (value: string | null | undefined) =>
+    value
+      ? new Date(value).toLocaleString("id-ID", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "-";
+
+  const orDash = (value: unknown) =>
+    value === null || value === undefined || value === "" ? "-" : String(value);
   console.log("data user: ", listDataUser.data);
   const columns: Column<User>[] = [
     {
@@ -147,26 +184,82 @@ const UserIndex = () => {
       render: (value) => (value ? formatDate(value.toString()) : "-"),
     },
     {
-      key: "id",
-      label: "Actions",
-      render: (_, row) => (
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setModal({ type: "edit", user: row })}
-          >
-            Edit
-          </Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => setModal({ type: "delete", user: row })}
-          >
-            Hapus
-          </Button>
-        </div>
-      ),
+      key: "action",
+      label: "Action",
+      className: "text-center",
+      render: (_: any, record: User) => {
+        return (
+          <AppDropdownMenu
+            openDisplay={<EllipsisVertical />}
+            menuItem={
+              <>
+                <div className="flex flex-col gap-2 p-2">
+                  {/* Detail */}
+                  <DropdownMenuItem
+                    onClick={() => handleOpenModal(record?.id, "detail")}
+                    className={cn(
+                      "group hover:bg-muted! flex cursor-pointer items-center justify-between p-2",
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        "text-foreground! group-hover:text-chart-1!",
+                      )}
+                    >
+                      Detail
+                    </p>
+                    <Eye
+                      className={cn(
+                        "text-muted-foreground! group-hover:text-chart-1!",
+                      )}
+                    />
+                  </DropdownMenuItem>
+
+                  {/* Ubah */}
+                  <DropdownMenuItem
+                    onClick={() => handleOpenModal(record?.id, "edit")}
+                    className={cn(
+                      "group hover:bg-muted! flex cursor-pointer items-center justify-between p-2",
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        "text-foreground! group-hover:text-chart-2!",
+                      )}
+                    >
+                      Ubah
+                    </p>
+                    <Edit
+                      className={cn(
+                        "text-muted-foreground! group-hover:text-chart-2!",
+                      )}
+                    />
+                  </DropdownMenuItem>
+
+                  {/* Hapus */}
+                  <DropdownMenuItem
+                    onClick={() => handleOpenModal(record?.id, "delete")}
+                    className={cn(
+                      "group hover:bg-error/10! flex cursor-pointer items-center justify-between p-2 transition-all",
+                    )}
+                  >
+                    <p
+                      className={cn("text-foreground! group-hover:text-error!")}
+                    >
+                      Hapus
+                    </p>
+                    <Trash
+                      className={cn(
+                        "text-muted-foreground! group-hover:text-error!",
+                      )}
+                    />
+                  </DropdownMenuItem>
+                </div>
+              </>
+            }
+          />
+        );
+      },
     },
   ];
 
@@ -177,9 +270,7 @@ const UserIndex = () => {
     <div>
       <div className="flex items-center justify-between">
         <Placeholder title="Users" />
-        <Button onClick={() => setModal({ type: "create" })}>
-          + Tambah User
-        </Button>
+        <Button onClick={() => setModal("create")}>+ Tambah User</Button>
       </div>
       <AppTable className="pt-4" data={listDataUser.data} columns={columns} />
       <Modal
@@ -191,40 +282,43 @@ const UserIndex = () => {
       </Modal>
 
       <Modal
-        open={modal?.type === "create" || modal?.type === "edit"}
+        open={modal !== null}
         onOpenChange={(open) => !open && closeModal()}
-        title={modal?.type === "edit" ? "Edit User" : "Tambah User"}
+        title={
+          modal === "create"
+            ? "Create new user"
+            : modal === "edit"
+              ? "Edit User"
+              : modal === "delete"
+                ? "Delete User"
+                : modal === "detail"
+                  ? "Detail User"
+                  : "No Content"
+        }
       >
-        {(modal?.type === "create" || modal?.type === "edit") && (
+        {(modal === "create" || modal === "edit") && (
           <UserForm
-            key={modal.type === "edit" ? modal.user.id : "create"} // reset state tiap buka
-            mode={modal.type}
-            initialData={modal.type === "edit" ? modal.user : undefined}
+            key={modal === "edit" ? selectedUser?.id : "create"} // reset state tiap buka
+            mode={modal}
+            initialData={modal === "edit" ? (selectedUser as User) : undefined}
             isLoading={createUser.isPending || updateUser.isPending}
             onCancel={closeModal}
             onSubmit={(values) =>
-              modal.type === "create"
+              modal === "create"
                 ? createUser.mutate(values, { onSuccess: closeModal })
                 : updateUser.mutate(
-                    { id: modal.user.id, payload: values },
+                    { id: selectedUser?.id as string, payload: values },
                     { onSuccess: closeModal },
                   )
             }
           />
         )}
-      </Modal>
 
-      {/* Konfirmasi delete */}
-      <Modal
-        open={modal?.type === "delete"}
-        onOpenChange={(open) => !open && closeModal()}
-        title="Hapus User"
-      >
-        {modal?.type === "delete" && (
+        {modal === "delete" && (
           <div className="flex flex-col gap-4">
             <p className="text-sm">
-              Yakin mau hapus <b>{modal.user.fullName}</b>? Aksi ini nggak bisa
-              dibatalin.
+              Yakin mau hapus <b>{selectedUser?.fullName}</b>? Aksi ini nggak
+              bisa dibatalin.
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={closeModal}>
@@ -234,7 +328,9 @@ const UserIndex = () => {
                 variant="destructive"
                 disabled={deleteUser.isPending}
                 onClick={() =>
-                  deleteUser.mutate(modal.user.id, { onSuccess: closeModal })
+                  deleteUser.mutate(selectedUser?.id as string, {
+                    onSuccess: closeModal,
+                  })
                 }
               >
                 {deleteUser.isPending ? "Menghapus..." : "Hapus"}
@@ -242,7 +338,145 @@ const UserIndex = () => {
             </div>
           </div>
         )}
+
+        {modal === "detail" && (
+          <div className="flex flex-col gap-5">
+            {/* Header */}
+            <div className="flex items-center gap-4">
+              {selectedUser?.avatarUrl ? (
+                <img
+                  src={selectedUser?.avatarUrl}
+                  alt={selectedUser?.fullName}
+                  className="h-16 w-16 rounded-full border object-cover"
+                />
+              ) : (
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border bg-muted text-xl font-semibold">
+                  {selectedUser?.fullName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="flex flex-col gap-1">
+                <p className="text-lg font-semibold leading-tight">
+                  {selectedUser?.fullName}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  @{selectedUser?.username}
+                </p>
+                <div className="flex gap-2 text-xs">
+                  <span className="rounded-full bg-muted px-2 py-0.5">
+                    {selectedUser?.role}
+                  </span>
+                  <span className="rounded-full bg-muted px-2 py-0.5">
+                    {selectedUser?.isVerified ? "Verified" : "Unverified"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto pr-1">
+              {[
+                {
+                  title: "Akun",
+                  rows: [
+                    ["ID", selectedUser?.id],
+                    ["Email", selectedUser?.email],
+                    ["Username", selectedUser?.username],
+                    ["Role", selectedUser?.role],
+                    ["Verified", selectedUser?.isVerified ? "Ya" : "Belum"],
+                    ["Activation Code", selectedUser?.activationCode],
+                    ["Expire At", formatDate(selectedUser?.expireAt)],
+                    ["OTP Code", selectedUser?.otpConfirmationCode],
+                    [
+                      "OTP Expire At",
+                      formatDate(selectedUser?.otpConfirmationExpireAt),
+                    ],
+                  ],
+                },
+                {
+                  title: "Profil & Kesehatan",
+                  rows: [
+                    ["Gender", selectedUser?.gender],
+                    ["Umur", `${selectedUser?.age} tahun`],
+                    ["Berat Badan", `${selectedUser?.body_weight} kg`],
+                    ["Tinggi Badan", `${selectedUser?.body_height} cm`],
+                    ["BMI", selectedUser?.body_mass_index],
+                    ["Target Final", selectedUser?.target_final],
+                  ],
+                },
+                {
+                  title: "Progres",
+                  rows: [
+                    ["Level", selectedUser?.level],
+                    ["XP", selectedUser?.xp.toLocaleString("id-ID")],
+                    ["Streak", `${selectedUser?.streak} hari`],
+                    ["AI Quest Generate", selectedUser?.aiQuestGenerateCount],
+                    [
+                      "AI Quest Terakhir",
+                      formatDate(selectedUser?.aiQuestGenerateLastDate),
+                    ],
+                  ],
+                },
+                {
+                  title: "Perangkat",
+                  rows: [
+                    ["Device ID", selectedUser?.deviceInfo?.deviceId],
+                    ["Nama", selectedUser?.deviceInfo?.deviceName],
+                    ["Brand", selectedUser?.deviceInfo?.deviceBrand],
+                    ["Model", selectedUser?.deviceInfo?.deviceModel],
+                    ["Tipe", selectedUser?.deviceInfo?.deviceType],
+                    [
+                      "OS",
+                      selectedUser?.deviceInfo?.deviceOS
+                        ? `${selectedUser?.deviceInfo.deviceOS} ${selectedUser?.deviceInfo.deviceOSVersion ?? ""}`.trim()
+                        : null,
+                    ],
+                    ["App Version", selectedUser?.deviceInfo?.appVersion],
+                    ["Build Number", selectedUser?.deviceInfo?.buildNumber],
+                  ],
+                },
+                {
+                  title: "Waktu",
+                  rows: [
+                    ["Dibuat", formatDate(selectedUser?.createdAt)],
+                    ["Diperbarui", formatDate(selectedUser?.updatedAt)],
+                  ],
+                },
+              ].map((section) => (
+                <section key={section.title} className="flex flex-col gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {section.title}
+                  </h3>
+                  <dl className="divide-y rounded-lg border">
+                    {section.rows.map(([label, value]) => (
+                      <div
+                        key={label as string}
+                        className="grid grid-cols-3 gap-2 px-3 py-2 text-sm"
+                      >
+                        <dt className="text-muted-foreground">{label}</dt>
+                        <dd className="col-span-2 break-all font-medium">
+                          {orDash(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </div>
+
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={closeModal}>
+                Tutup
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
+
+      {/* Konfirmasi delete */}
+      {/* <Modal
+        open={modal === "delete"}
+        onOpenChange={(open) => !open && closeModal()}
+        title="Hapus User"
+      ></Modal> */}
     </div>
   );
 };

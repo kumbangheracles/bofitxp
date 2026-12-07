@@ -26,6 +26,7 @@ export interface User {
   otpConfirmationExpireAt: string | null;
   aiQuestGenerateCount: number;
   aiQuestGenerateLastDate: string | null;
+  deviceInfo?: TDeviceInfo;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,7 +34,7 @@ export interface User {
 export interface LoginInput {
   email: string;
   password: string;
-  deviceInfo: TDeviceInfo
+  deviceInfo: TDeviceInfo;
 }
 
 export interface RegisterInput {
