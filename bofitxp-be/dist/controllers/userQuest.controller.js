@@ -5,10 +5,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const userQuest_service_1 = require("../services/userQuest.service");
 const pino_1 = __importDefault(require("../utils/pino"));
+const prisma_1 = __importDefault(require("../utils/prisma"));
 const userQuestService = new userQuest_service_1.UserQuestService();
 exports.default = {
     async generateQuests(req, res) {
         const userId = req.user?.id;
+        const userRole = req.user?.role;
         const { quest_category, total } = req.query;
         try {
             if (!userId) {
@@ -16,6 +18,35 @@ exports.default = {
                     message: "Unauthorized",
                     data: null,
                 });
+            }
+            // Rate limit: MEMBER maksimal 5x generate quest per hari
+            let shouldIncrementCount = false;
+            let nextGenerateCount = 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (userRole === "MEMBER") {
+                const user = await prisma_1.default.users.findUnique({
+                    where: { id: userId },
+                    select: {
+                        aiQuestGenerateCount: true,
+                        aiQuestGenerateLastDate: true,
+                    },
+                });
+                const lastDate = user?.aiQuestGenerateLastDate
+                    ? new Date(user.aiQuestGenerateLastDate)
+                    : null;
+                const isSameDay = lastDate && lastDate.getTime() === today.getTime();
+                const currentCount = isSameDay
+                    ? user?.aiQuestGenerateCount ?? 0
+                    : 0;
+                if (currentCount >= 5) {
+                    return res.status(429).json({
+                        message: "Batas generate quest AI harian sudah tercapai (5x). Silakan coba lagi besok.",
+                        data: null,
+                    });
+                }
+                shouldIncrementCount = true;
+                nextGenerateCount = currentCount + 1;
             }
             const category = quest_category?.toString() || "daily";
             const questTotal = total ? Number(total) : undefined;
@@ -41,6 +72,16 @@ exports.default = {
                 category,
                 quests: result.quests,
             }, result.message);
+            // Increment generate count untuk MEMBER setelah generate berhasil
+            if (shouldIncrementCount && userId) {
+                await prisma_1.default.users.update({
+                    where: { id: userId },
+                    data: {
+                        aiQuestGenerateCount: nextGenerateCount,
+                        aiQuestGenerateLastDate: today,
+                    },
+                });
+            }
             return res.status(200).json({
                 message: result.message,
                 data: result.quests,
@@ -89,7 +130,8 @@ exports.default = {
                     data: null,
                 });
             }
-            const results = await userQuestService.getAllQuests(userId, quest_category);
+            const results = (await userQuestService.ensureQuestCategoryForUser(userId, quest_category ?? "daily")) ??
+                (await userQuestService.getAllQuests(userId, quest_category ?? "daily"));
             pino_1.default.info({ quests: results }, `Success get all ${quest_category} quests`);
             return res.status(200).json({
                 message: `Success get all ${quest_category} quests`,

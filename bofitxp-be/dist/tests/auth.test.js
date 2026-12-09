@@ -34,6 +34,7 @@ describe("POST /api/auth/login", () => {
         }, process.env.SECRET, { expiresIn: "1h" });
         MockedAuthService.prototype.login.mockResolvedValue({
             token: validToken,
+            sessionId: "session-1",
         });
         const response = await (0, supertest_1.default)(app_1.default).post("/api/auth/login").send({
             identifier: "wahyutest",

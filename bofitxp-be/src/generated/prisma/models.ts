@@ -8,6 +8,8 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/SetLog'
+export type * from './models/ExerciseEntry'
 export type * from './models/Users'
 export type * from './models/UserSession'
 export type * from './models/CustomRoutineExercise'
@@ -16,4 +18,6 @@ export type * from './models/UserQuest'
 export type * from './models/AiCoachSession'
 export type * from './models/AiCoachMessage'
 export type * from './models/AiCoachReminder'
+export type * from './models/WorkoutSession'
+export type * from './models/PersonalRecord'
 export type * from './commonInputTypes'

@@ -9,6 +9,8 @@ import aiCoachController from "../controllers/aiCoach.controller";
 import uploadController from "../controllers/upload.controller";
 import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
+import workoutController from "../controllers/workout.controller";
+import streakController from "../controllers/streak.controller";
 const router = exporess.Router();
 
 /**
@@ -443,9 +445,94 @@ router.post(
   aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.processReminders,
 );
-// Mahasiswa
 
-// router.post("/mahasiswa", mahasiswaController.createMahasiswa);
-// router.get("/mahasiswa", mahasiswaController.getAllMahasiswa);
+// Workout Sessions
+/**
+ * #swagger.tags = ['Workout']
+ * #swagger.summary = 'Simpan sesi workout'
+ * #swagger.description = 'Menyimpan sesi latihan secara idempotent berdasarkan user dan clientId.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Sesi tersimpan' }
+ */
+router.post(
+  "/workouts/sessions",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  workoutController.createSession,
+);
+
+/**
+ * #swagger.tags = ['Workout']
+ * #swagger.summary = 'Ambil riwayat sesi workout'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ */
+router.get(
+  "/workouts/sessions",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  workoutController.listSessions,
+);
+
+/**
+ * #swagger.tags = ['Workout']
+ * #swagger.summary = 'Ambil detail sesi workout'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ */
+router.get(
+  "/workouts/sessions/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  workoutController.getSession,
+);
+
+/**
+ * #swagger.tags = ['Workout']
+ * #swagger.summary = 'Hapus sesi workout'
+ * #swagger.description = 'Menghapus sesi tanpa mengembalikan XP atau streak. Personal record dihitung ulang.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ */
+router.delete(
+  "/workouts/sessions/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  workoutController.deleteSession,
+);
+
+/**
+ * #swagger.tags = ['Exercise']
+ * #swagger.summary = 'Ambil performa latihan terakhir'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ */
+router.get(
+  "/exercises/:exerciseId/last-performance",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  workoutController.lastPerformance,
+);
+
+/**
+ * #swagger.tags = ['Exercise']
+ * #swagger.summary = 'Ambil progres latihan'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ */
+router.get(
+  "/exercises/:exerciseId/progress",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  workoutController.progress,
+);
+
+/**
+ * #swagger.tags = ['Streak']
+ * #swagger.summary = 'Ambil status streak efektif'
+ * #swagger.description = 'Mengembalikan streak saat ini, longest streak, freeze, at-risk, todayDone, dan tanggal aktif 28 hari.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ */
+router.get(
+  "/streak",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  streakController.getStatus,
+);
 
 export default router;

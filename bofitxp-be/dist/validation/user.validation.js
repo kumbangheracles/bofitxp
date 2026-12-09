@@ -33,8 +33,15 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateUserSchema = void 0;
+exports.createUserSchema = exports.updateUserSchema = exports.TARGET_FINALS = exports.GENDERS = void 0;
 const yup = __importStar(require("yup"));
+exports.GENDERS = ["pria", "wanita"];
+exports.TARGET_FINALS = [
+    "weight_loss",
+    "muscle_gain",
+    "maintain_fitness",
+    "endurance",
+];
 exports.updateUserSchema = yup.object({
     fullName: yup.string().min(3).optional(),
     username: yup.string().min(3).max(30).optional(),
@@ -46,4 +53,21 @@ exports.updateUserSchema = yup.object({
     level: yup.number().integer().min(1).optional(),
     streak: yup.number().integer().min(0).optional(),
     xp: yup.number().integer().min(0).optional(),
+});
+exports.createUserSchema = yup.object({
+    fullName: yup.string().min(3).required(),
+    username: yup.string().min(3).max(30).required(),
+    email: yup.string().email().required(),
+    password: yup.string().min(8).required(),
+    confirmPassword: yup
+        .string()
+        .oneOf([yup.ref("password")], "Password tidak sama")
+        .required(),
+    gender: yup.string().oneOf(exports.GENDERS).required(),
+    age: yup.number().integer().min(10).max(100).required(),
+    body_weight: yup.number().positive().required(),
+    body_height: yup.number().integer().positive().required(),
+    target_final: yup.string().oneOf(exports.TARGET_FINALS).default("maintain_fitness"),
+    avatarUrl: yup.string().url().optional(),
+    timezone: yup.string().optional(),
 });

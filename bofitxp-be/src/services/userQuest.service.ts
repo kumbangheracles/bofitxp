@@ -4,6 +4,7 @@ import prisma from "../utils/prisma";
 import { ensureGroqClient } from "../utils/groq";
 import { XP_REWARD } from "../utils/constants/xp";
 import logger from "../utils/pino";
+import streakService from "./streak.service";
 
 export interface GeneratedQuest {
   title: string;
@@ -533,94 +534,90 @@ Return only the requested JSON structure.
       throw new Error("Quest already completed");
     }
 
-    const finishedQuest = await prisma.userQuest.update({
-      where: {
-        id: userQuest.id,
-      },
-      data: {
-        is_finished: true,
-        finishedAt: new Date(),
-      },
-      include: {
-        quest: true,
-      },
-    });
+    const at = new Date();
+    return prisma.$transaction(async (tx) => {
+      const finishedQuest = await tx.userQuest.update({
+        where: { id: userQuest.id },
+        data: { is_finished: true, finishedAt: at },
+        include: { quest: true },
+      });
 
-    const xpReward = this.getQuestXpReward(finishedQuest.quest.difficulty);
+      const xpReward = this.getQuestXpReward(finishedQuest.quest.difficulty);
+      const lastCompletedQuest = await tx.userQuest.findFirst({
+        where: { userId, is_finished: true },
+        orderBy: { finishedAt: "desc" },
+      });
 
-    const lastCompletedQuest = await prisma.userQuest.findFirst({
-      where: {
-        userId,
-        is_finished: true,
-      },
-      orderBy: {
-        finishedAt: "desc",
-      },
-    });
-
-    const oneDayAgo = new Date();
-    oneDayAgo.setDate(oneDayAgo.getDate() - 1);
-
-    const recentCompletedCount = await prisma.userQuest.count({
-      where: {
-        userId,
-        is_finished: true,
-        finishedAt: {
-          gte: oneDayAgo,
-        },
-        quest: {
-          quest_category: "daily",
-        },
-      },
-    });
-
-    const currentUser = await prisma.users.findUnique({
-      where: { id: userId },
-      select: {
-        level: true,
-        streak: true,
-      },
-    });
-
-    const event = this.resolveQuestEvent({
-      userLevel: currentUser?.level ?? 0,
-      recentCompletedCount,
-      questDifficulty: finishedQuest.quest.difficulty,
-      questCategory: finishedQuest.quest.quest_category,
-      lastQuestCompletedAt: lastCompletedQuest?.finishedAt ?? null,
-    });
-
-    const comboBonus = event.streak.triggered
-      ? xpReward * (event.streak.multiplier - 1)
-      : 0;
-    const challengeBonus = event.challenge.triggered
-      ? xpReward * (event.challenge.multiplier - 1)
-      : 0;
-    const finalXpBonus = comboBonus + challengeBonus;
-
-    if (event.streak.triggered) {
-      await prisma.users.update({
-        where: { id: userId },
-        data: {
-          streak: (currentUser?.streak ?? 0) + 1,
+      const oneDayAgo = new Date(at);
+      oneDayAgo.setDate(oneDayAgo.getDate() - 1);
+      const recentCompletedCount = await tx.userQuest.count({
+        where: {
+          userId,
+          is_finished: true,
+          finishedAt: { gte: oneDayAgo },
+          quest: { quest_category: "daily" },
         },
       });
-    }
 
-    const xpResult = await this.addXp(userId, xpReward + finalXpBonus);
+      const currentUser = await tx.users.findUnique({
+        where: { id: userId },
+        select: { level: true, xp: true, streak: true },
+      });
+      if (!currentUser) throw new Error("User not found");
 
-    return {
-      quest: finishedQuest,
-      xp: {
-        gained: xpReward + finalXpBonus,
-        total: xpResult.user.xp,
-        level: xpResult.currentLevel,
-        levelUp: xpResult.levelUp,
-      },
-      streak: event.streak,
-      challenge: event.challenge,
-      event,
-    };
+      const event = this.resolveQuestEvent({
+        userLevel: currentUser.level ?? 0,
+        recentCompletedCount,
+        questDifficulty: finishedQuest.quest.difficulty,
+        questCategory: finishedQuest.quest.quest_category,
+        lastQuestCompletedAt: lastCompletedQuest?.finishedAt ?? null,
+      });
+
+      const comboBonus = event.streak.triggered
+        ? xpReward * (event.streak.multiplier - 1)
+        : 0;
+      const challengeBonus = event.challenge.triggered
+        ? xpReward * (event.challenge.multiplier - 1)
+        : 0;
+      const finalXpBonus = comboBonus + challengeBonus;
+
+      const streakResult = await streakService.recordActivity(userId, at, tx);
+      const userAfterStreak = await tx.users.findUnique({
+        where: { id: userId },
+        select: { xp: true },
+      });
+      if (!userAfterStreak) throw new Error("User not found");
+
+      const questXp = xpReward + finalXpBonus;
+      const totalXp = (userAfterStreak.xp ?? 0) + questXp;
+      const currentLevel = this.calculateLevel(totalXp);
+      const levelUp = currentLevel > (currentUser.level ?? 0);
+
+      await tx.users.update({
+        where: { id: userId },
+        data: { xp: totalXp, level: currentLevel },
+      });
+
+      return {
+        quest: finishedQuest,
+        xp: {
+          gained: questXp,
+          total: totalXp,
+          level: currentLevel,
+          levelUp,
+        },
+        streak: {
+          ...event.streak,
+          current: streakResult.streak,
+          longest: streakResult.longestStreak,
+          freezes: streakResult.streakFreezes,
+          milestoneXp: streakResult.milestoneXp,
+          milestone: streakResult.milestone,
+        },
+        challenge: event.challenge,
+        event,
+      };
+    });
   }
   private calculateLevel(xp: number): number {
     let level = 0;

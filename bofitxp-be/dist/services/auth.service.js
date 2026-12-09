@@ -14,7 +14,7 @@ const auth_validation_1 = require("../validation/auth.validation");
 const helpers_1 = __importDefault(require("../helpers"));
 class AuthService {
     async login(payload) {
-        const { email, password } = payload;
+        const { email, password, deviceInfo, timezone } = payload;
         const user = await prisma_1.default.users.findUnique({
             where: {
                 email,
@@ -27,12 +27,36 @@ class AuthService {
         if (!isPasswordValid) {
             throw new Error("Email atau password salah");
         }
+        if (!deviceInfo?.deviceId) {
+            throw new Error("Device information is required");
+        }
+        // const sessionId = randomUUID();
+        // Session expiration: 30 days
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 30);
+        const session = await prisma_1.default.userSession.create({
+            data: {
+                userId: user.id,
+                deviceId: deviceInfo.deviceId,
+                deviceName: deviceInfo.deviceName,
+                deviceBrand: deviceInfo.deviceBrand,
+                deviceModel: deviceInfo.deviceModel,
+                deviceType: deviceInfo.deviceType,
+                deviceOS: deviceInfo.deviceOS,
+                deviceOSVersion: deviceInfo.deviceOSVersion,
+                appVersion: deviceInfo.appVersion,
+                buildNumber: deviceInfo.buildNumber,
+                expiresAt,
+            },
+        });
         const profileUser = user;
         const token = (0, jwt_1.generateToken)({
             id: user.id,
+            sessionId: session.id,
             fullName: user.fullName,
             username: user.username,
             email: user.email,
+            role: user.role,
             isVerified: user.isVerified,
             gender: profileUser.gender ?? null,
             age: profileUser.age ?? null,
@@ -46,8 +70,56 @@ class AuthService {
             body_weight: user.body_weight,
             body_mass_index: user.body_mass_index,
         });
-        return { token };
+        if (timezone) {
+            try {
+                new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date());
+                await prisma_1.default.users.update({
+                    where: { id: user.id },
+                    data: { timezone },
+                });
+            }
+            catch {
+                // Keep the existing timezone when a client sends an invalid IANA value.
+            }
+        }
+        return { token, sessionId: session.id };
     }
+    // async loginAdmin(payload: TLoginAdmin) {
+    //   const { email, password} = payload;
+    //   const user = await prisma.users.findUnique({
+    //     where: {
+    //       email,
+    //     },
+    //   });
+    //   if (!user) {
+    //     throw new Error("Email atau password salah");
+    //   }
+    //   const isPasswordValid = encrypt(password) === user.password;
+    //   if (!isPasswordValid) {
+    //     throw new Error("Email atau password salah");
+    //   }
+    //   const profileUser = user as any;
+    //   const token = generateToken({
+    //     id: user.id,
+    //     fullName: user.fullName,
+    //     username: user.username,
+    //     email: user.email,
+    //     role: user.role,
+    //     isVerified: user.isVerified,
+    //     gender: profileUser.gender ?? null,
+    //     age: profileUser.age ?? null,
+    //     level: user.level,
+    //     streak: user.streak,
+    //     avatarUrl: user.avatarUrl,
+    //     xp: user.xp,
+    //     target_final: profileUser.target_final ?? null,
+    //     createdAt: user.createdAt,
+    //     body_height: user.body_height,
+    //     body_weight: user.body_weight,
+    //     body_mass_index: user.body_mass_index,
+    //   });
+    //   return { token, sessionId };
+    // }
     async register(payload) {
         const { expireTime } = (0, helpers_1.default)();
         const activationCode = (0, verificationCode_1.generateVerificationCode)();

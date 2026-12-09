@@ -48,7 +48,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.QueryMode = exports.SortOrder = exports.UserQuestScalarFieldEnum = exports.QuestsScalarFieldEnum = exports.UsersScalarFieldEnum = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
+exports.QueryMode = exports.SortOrder = exports.PersonalRecordScalarFieldEnum = exports.WorkoutSessionScalarFieldEnum = exports.AiCoachReminderScalarFieldEnum = exports.AiCoachMessageScalarFieldEnum = exports.AiCoachSessionScalarFieldEnum = exports.UserQuestScalarFieldEnum = exports.QuestsScalarFieldEnum = exports.CustomRoutineExerciseScalarFieldEnum = exports.UserSessionScalarFieldEnum = exports.UsersScalarFieldEnum = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
 const runtime = __importStar(require("@prisma/client/runtime/index-browser"));
 exports.Decimal = runtime.Decimal;
 exports.NullTypes = {
@@ -76,8 +76,15 @@ exports.JsonNull = runtime.objectEnumValues.instances.JsonNull;
 exports.AnyNull = runtime.objectEnumValues.instances.AnyNull;
 exports.ModelName = {
     Users: 'Users',
+    UserSession: 'UserSession',
+    CustomRoutineExercise: 'CustomRoutineExercise',
     Quests: 'Quests',
-    UserQuest: 'UserQuest'
+    UserQuest: 'UserQuest',
+    AiCoachSession: 'AiCoachSession',
+    AiCoachMessage: 'AiCoachMessage',
+    AiCoachReminder: 'AiCoachReminder',
+    WorkoutSession: 'WorkoutSession',
+    PersonalRecord: 'PersonalRecord'
 };
 /*
  * Enums
@@ -93,6 +100,9 @@ exports.UsersScalarFieldEnum = {
     isVerified: 'isVerified',
     level: 'level',
     streak: 'streak',
+    longestStreak: 'longestStreak',
+    lastActiveDate: 'lastActiveDate',
+    streakFreezes: 'streakFreezes',
     avatarUrl: 'avatarUrl',
     xp: 'xp',
     gender: 'gender',
@@ -104,6 +114,36 @@ exports.UsersScalarFieldEnum = {
     target_final: 'target_final',
     expireAt: 'expireAt',
     otpConfirmationExpireAt: 'otpConfirmationExpireAt',
+    aiQuestGenerateCount: 'aiQuestGenerateCount',
+    aiQuestGenerateLastDate: 'aiQuestGenerateLastDate',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    timezone: 'timezone'
+};
+exports.UserSessionScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    deviceId: 'deviceId',
+    deviceName: 'deviceName',
+    deviceBrand: 'deviceBrand',
+    deviceModel: 'deviceModel',
+    deviceType: 'deviceType',
+    deviceOS: 'deviceOS',
+    deviceOSVersion: 'deviceOSVersion',
+    appVersion: 'appVersion',
+    buildNumber: 'buildNumber',
+    isRevoked: 'isRevoked',
+    lastSeenAt: 'lastSeenAt',
+    expiresAt: 'expiresAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.CustomRoutineExerciseScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    name: 'name',
+    exercises: 'exercises',
+    completedAt: 'completedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
@@ -125,6 +165,57 @@ exports.UserQuestScalarFieldEnum = {
     finishedAt: 'finishedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
+};
+exports.AiCoachSessionScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    title: 'title',
+    summary: 'summary',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.AiCoachMessageScalarFieldEnum = {
+    id: 'id',
+    sessionId: 'sessionId',
+    sender: 'sender',
+    content: 'content',
+    createdAt: 'createdAt'
+};
+exports.AiCoachReminderScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    sessionId: 'sessionId',
+    type: 'type',
+    title: 'title',
+    body: 'body',
+    status: 'status',
+    scheduledAt: 'scheduledAt',
+    sentAt: 'sentAt',
+    metadata: 'metadata',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.WorkoutSessionScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    clientId: 'clientId',
+    routineId: 'routineId',
+    startedAt: 'startedAt',
+    endedAt: 'endedAt',
+    durationSec: 'durationSec',
+    totalVolumeKg: 'totalVolumeKg',
+    xpEarned: 'xpEarned',
+    createdAt: 'createdAt'
+};
+exports.PersonalRecordScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    exerciseId: 'exerciseId',
+    type: 'type',
+    value: 'value',
+    sessionId: 'sessionId',
+    achievedAt: 'achievedAt'
 };
 exports.SortOrder = {
     asc: 'asc',

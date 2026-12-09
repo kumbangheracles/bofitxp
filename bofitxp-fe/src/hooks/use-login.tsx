@@ -55,7 +55,9 @@ const useLogin = () => {
   });
 
   const handleLogin = async (data: TLogin) => {
-    mutateLogin({ ...data, deviceInfo });
+    const timezone =
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+    mutateLogin({ ...data, deviceInfo, timezone });
   };
 
   console.log("Login check ==========: ", handleLogin);

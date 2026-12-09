@@ -47,6 +47,16 @@ path.join(__dirname, "libquery_engine-rhel-openssl-3.0.x.so.node")
 path.join(process.cwd(), "src/generated/prisma/libquery_engine-rhel-openssl-3.0.x.so.node")
 
 /**
+ * Model SetLog
+ * 
+ */
+export type SetLog = Prisma.SetLogModel
+/**
+ * Model ExerciseEntry
+ * 
+ */
+export type ExerciseEntry = Prisma.ExerciseEntryModel
+/**
  * Model Users
  * 
  */
@@ -86,3 +96,13 @@ export type AiCoachMessage = Prisma.AiCoachMessageModel
  * 
  */
 export type AiCoachReminder = Prisma.AiCoachReminderModel
+/**
+ * Model WorkoutSession
+ * 
+ */
+export type WorkoutSession = Prisma.WorkoutSessionModel
+/**
+ * Model PersonalRecord
+ * 
+ */
+export type PersonalRecord = Prisma.PersonalRecordModel

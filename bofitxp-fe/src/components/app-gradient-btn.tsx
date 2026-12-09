@@ -11,7 +11,8 @@ import {
   ViewStyle,
 } from "react-native";
 
-interface PropTypes extends ButtonProps {
+interface PropTypes extends Omit<ButtonProps, "title"> {
+  title?: string;
   label: string;
   icon?: ReactNode;
   isGrad?: boolean;

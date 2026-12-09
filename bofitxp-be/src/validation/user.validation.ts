@@ -47,4 +47,5 @@ export const createUserSchema = yup.object({
   body_height: yup.number().integer().positive().required(),
   target_final: yup.string().oneOf(TARGET_FINALS).default("maintain_fitness"),
   avatarUrl: yup.string().url().optional(),
+  timezone: yup.string().optional(),
 });

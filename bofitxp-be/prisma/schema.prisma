@@ -43,6 +43,9 @@ model Users {
   isVerified Boolean @default(false)
   level Int? @default(0)
   streak Int? @default(0)
+  longestStreak Int @default(0)
+  lastActiveDate String?
+  streakFreezes Int @default(0)
   avatarUrl String?
   xp   Int? @default(0)
   gender Gender
@@ -65,6 +68,9 @@ model Users {
   aiCoachSessions AiCoachSession[]
   aiCoachReminders AiCoachReminder[]
   customRoutineExercise CustomRoutineExercise?
+  workoutSessions WorkoutSession[]
+  personalRecords PersonalRecord[]
+  timezone String @default("Asia/Jakarta")
 }
 
 model UserSession {
@@ -227,6 +233,51 @@ model AiCoachReminder {
   session     AiCoachSession?         @relation(fields: [sessionId], references: [id])
 
   @@index([userId, status, scheduledAt])
+}
+
+model WorkoutSession {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
+  user          Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId      String
+  routineId     String?
+  startedAt     DateTime
+  endedAt       DateTime
+  durationSec   Int
+  totalVolumeKg Float
+  xpEarned      Int
+  entries       ExerciseEntry[]
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, clientId])
+  @@index([userId, endedAt])
+}
+
+model PersonalRecord {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  user        Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId  String
+  type        String
+  value       Float
+  sessionId   String   @db.ObjectId
+  achievedAt  DateTime
+
+  @@unique([userId, exerciseId, type])
+}
+
+type SetLog {
+  setNumber Int
+  reps Int
+  weightKg Float
+  completed Boolean
+}
+
+type ExerciseEntry {
+  exerciseId String
+  exerciseName String
+  order Int
+  sets SetLog[]
 }
 
 // model Habits {

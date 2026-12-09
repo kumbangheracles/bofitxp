@@ -12,7 +12,7 @@ interface PropTypes {
   setChecked: Dispatch<SetStateAction<boolean>>;
 }
 
-const useFinishedQuest = () => {
+export const useFinishedQuest = () => {
   const { authUser, setAuthUser } = useAuth();
   const userQuestService = new UserQuestService();
   const { showToast } = useCustomToast();
@@ -61,14 +61,14 @@ const useFinishedQuest = () => {
           ...authUser,
           xp: result.xp.total,
           level: result.xp.level,
-          streak: result?.streak?.triggered
-            ? result.streak.current
-            : authUser.streak,
         });
       }
-      await queryClient.invalidateQueries({
-        queryKey: ["userQuests", authUser?.id, QuestCategory.DAILY],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["userQuests", authUser?.id, QuestCategory.DAILY],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["streak"] }),
+      ]);
     } catch (error: any) {
       // rollback kalau gagal
       setChecked(false);

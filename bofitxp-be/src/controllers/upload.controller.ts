@@ -9,7 +9,7 @@ import { AppValidationError } from "../utils/otpGuard";
 
 const userService = new UserService();
 
-const buildUserToken = (user: any) =>
+const buildUserToken = (user: any, sessionId: string) =>
   generateToken({
     id: user.id,
     fullName: user.fullName,
@@ -27,6 +27,7 @@ const buildUserToken = (user: any) =>
     body_height: user.body_height,
     body_weight: user.body_weight,
     body_mass_index: user.body_mass_index,
+    sessionId,
   });
 
 export default {
@@ -53,7 +54,7 @@ export default {
         userId as string,
       );
 
-      const token = buildUserToken(updatedUser as any);
+      const token = buildUserToken(updatedUser as any, (req as IReqUser).user?.sessionId as string);
 
       logger.info(
         { userId, publicId: uploaded.public_id, secure_url: uploaded.secure_url },

@@ -15,11 +15,12 @@ type TLogin = {
   email: string;
   password: string;
   deviceInfo: TDeviceInfo;
+  timezone?: string;
 };
 
 export class AuthService {
   async login(payload: TLogin) {
-    const { email, password, deviceInfo } = payload;
+    const { email, password, deviceInfo, timezone } = payload;
 
     const user = await prisma.users.findUnique({
       where: {
@@ -85,6 +86,20 @@ export class AuthService {
       body_weight: user.body_weight,
       body_mass_index: user.body_mass_index,
     });
+
+    if (timezone) {
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(
+          new Date(),
+        );
+        await prisma.users.update({
+          where: { id: user.id },
+          data: { timezone },
+        });
+      } catch {
+        // Keep the existing timezone when a client sends an invalid IANA value.
+      }
+    }
 
     return { token, sessionId: session.id };
   }

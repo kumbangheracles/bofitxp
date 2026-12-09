@@ -29,8 +29,9 @@ export class AiCoachReminderJob {
 
   async run() {
     try {
-      const result = await this.aiCoachService.processMissedQuestReminders();
-      return result;
+      const missed = await this.aiCoachService.processMissedQuestReminders();
+      const streakWarnings = await this.aiCoachService.processStreakWarnings();
+      return { missed, streakWarnings };
     } catch (error) {
       console.error("Failed to process AI coach reminders:", error);
       return [];

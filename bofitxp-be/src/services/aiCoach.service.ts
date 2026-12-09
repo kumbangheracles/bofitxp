@@ -2,6 +2,7 @@ import { Prisma } from "../generated/prisma/client";
 import prisma from "../utils/prisma";
 import { ensureGroqClient } from "../utils/groq";
 import logger from "../utils/pino";
+import streakService from "./streak.service";
 
 export type AiCoachSender = "user" | "ai";
 
@@ -438,6 +439,49 @@ export class AiCoachService {
       });
     }
 
+    return results;
+  }
+
+  async processStreakWarnings() {
+    const users = await prisma.users.findMany({
+      where: { streak: { gt: 0 } },
+      select: { id: true, fullName: true },
+    });
+
+    const results: Array<{ userId: string; reminder: unknown }> = [];
+    for (const user of users) {
+      const status = await streakService.getStatus(user.id);
+      if (!status.atRisk) continue;
+
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(startOfDay);
+      endOfDay.setDate(endOfDay.getDate() + 1);
+
+      const existing = await prisma.aiCoachReminder.findFirst({
+        where: {
+          userId: user.id,
+          type: "streak_warning",
+          scheduledAt: { gte: startOfDay, lt: endOfDay },
+        },
+      });
+      if (existing) continue;
+
+      const session = await prisma.aiCoachSession.findFirst({
+        where: { userId: user.id, status: "ACTIVE" },
+        orderBy: { updatedAt: "desc" },
+      });
+      const reminder = await this.createReminder({
+        userId: user.id,
+        sessionId: session?.id,
+        type: "streak_warning",
+        title: "Streak berisiko",
+        body: `${user.fullName}, streak ${status.current} hari kamu berisiko. Selesaikan satu aktivitas hari ini.`,
+        scheduledAt: new Date(),
+        metadata: { streak: status.current, freezes: status.freezes },
+      });
+      results.push({ userId: user.id, reminder });
+    }
     return results;
   }
 }

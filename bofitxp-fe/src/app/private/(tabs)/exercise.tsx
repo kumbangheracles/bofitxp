@@ -22,6 +22,8 @@ import {
   saveCustomRoutines,
   setSelectedDailyRoutineId,
 } from "@/utils/custom-routine";
+import { router } from "expo-router";
+import { useActiveWorkout } from "@/hooks/use-active-workout";
 
 type EquipmentType = "equipment" | "bodyweight";
 type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -259,6 +261,8 @@ export default function ExerciseScreen() {
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
   const [hasHydrated, setHasHydrated] = useState(false);
+
+  const activeWorkout = useActiveWorkout();
 
   useEffect(() => {
     const loadPersistedData = async () => {
@@ -682,6 +686,64 @@ export default function ExerciseScreen() {
             </>
           )}
         </View>
+
+        {activeWorkout.draft ? (
+          <Pressable
+            onPress={() =>
+              (router.push as (href: string) => void)("/private/workout/active")
+            }
+            style={[styles.primaryButton, { marginBottom: 12 }]}
+          >
+            <Text style={styles.primaryButtonText}>
+              {t("exercise.continueWorkout")}
+            </Text>
+          </Pressable>
+        ) : (
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+            <Pressable
+              onPress={() => {
+                activeWorkout.start(null);
+                (router.push as (href: string) => void)(
+                  "/private/workout/active",
+                );
+              }}
+              style={[styles.primaryButton, { flex: 1 }]}
+            >
+              <Text style={styles.primaryButtonText}>
+                {t("exercise.startEmptyWorkout")}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                const routine = customRoutines.find(
+                  (item) => item.id === activeRoutineId,
+                );
+                const initialEntries =
+                  routine?.exercises
+                    .map((exerciseId) =>
+                      exerciseCatalog.find(
+                        (exercise) => exercise.id === exerciseId,
+                      ),
+                    )
+                    .filter((item): item is ExerciseItem => Boolean(item))
+                    .map((item) => ({
+                      exerciseId: item.id,
+                      exerciseName: item.name,
+                    })) ?? [];
+
+                activeWorkout.start(routine?.id ?? null, initialEntries);
+                (router.push as (href: string) => void)(
+                  "/private/workout/active",
+                );
+              }}
+              style={[styles.secondaryButton, { flex: 1 }]}
+            >
+              <Text style={styles.secondaryButtonText}>
+                {t("exercise.startFromRoutine")}
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

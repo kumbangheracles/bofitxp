@@ -99,6 +99,8 @@ export const updateUserSchema = Yup.object({
     .positive()
     .max(300)
     .notRequired(),
+
+  timezone: Yup.string().notRequired(),
 });
 
 export const deviceInfoSchema = Yup.object({
@@ -114,7 +116,10 @@ export const deviceInfoSchema = Yup.object({
 });
 
 export const loginWithDeviceSchema = loginValidateSchema.concat(
-  Yup.object({ deviceInfo: deviceInfoSchema.required() }),
+  Yup.object({
+    deviceInfo: deviceInfoSchema.required(),
+    timezone: Yup.string().required(),
+  }),
 );
 
 export type TUpdateUser = Yup.InferType<typeof updateUserSchema>;

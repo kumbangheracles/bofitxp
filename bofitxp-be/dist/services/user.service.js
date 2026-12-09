@@ -11,9 +11,78 @@ const prisma_1 = __importDefault(require("../utils/prisma"));
 const otpGuard_1 = require("../utils/otpGuard");
 const verificationCode_1 = require("../utils/verificationCode");
 const user_validation_1 = require("../validation/user.validation");
+const enums_1 = require("../generated/prisma/enums");
 const mailer_service_1 = require("./mailer.service");
 class UserService {
-    async update(payload, id) {
+    async getAll(query = {}) {
+        const page = Math.max(Number(query.page) || 1, 1);
+        const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
+        const search = query.search?.trim();
+        const where = search
+            ? {
+                OR: [
+                    { username: { contains: search, mode: "insensitive" } },
+                    { email: { contains: search, mode: "insensitive" } },
+                ],
+            }
+            : {};
+        const [data, total] = await prisma_1.default.$transaction([
+            prisma_1.default.users.findMany({
+                where,
+                skip: (page - 1) * limit,
+                take: limit,
+                orderBy: { createdAt: "desc" },
+                omit: { password: true },
+            }),
+            prisma_1.default.users.count({ where }),
+        ]);
+        const pagination = {
+            current: page,
+            total,
+            totalPages: Math.ceil(total / limit),
+        };
+        return { data, pagination };
+    }
+    async createUser(payload) {
+        await user_validation_1.createUserSchema.validate(payload);
+        const { email, username } = payload;
+        const normalizedEmail = (0, otpGuard_1.normalizeEmail)(email);
+        if (!(0, otpGuard_1.isValidEmail)(normalizedEmail)) {
+            throw new otpGuard_1.AppValidationError("Invalid email format");
+        }
+        const emailOwner = await prisma_1.default.users.findUnique({
+            where: { email: normalizedEmail },
+        });
+        if (emailOwner) {
+            throw new Error("Email is already in use");
+        }
+        const usernameOwner = await prisma_1.default.users.findUnique({
+            where: { username },
+        });
+        if (usernameOwner) {
+            throw new Error("Username is already in use");
+        }
+        const data = {
+            ...payload,
+            email: normalizedEmail,
+            password: (0, encryption_1.encrypt)(payload.password),
+            isVerified: true,
+            role: payload.role ?? enums_1.Role.MEMBER,
+            level: payload.level ?? 1,
+            streak: payload.streak ?? 0,
+            xp: payload.xp ?? 0,
+        };
+        if (data.body_weight && data.body_height) {
+            const heightInMeter = data.body_height / 100;
+            data.body_mass_index = data.body_weight / heightInMeter ** 2;
+        }
+        const user = await prisma_1.default.users.create({
+            data,
+            omit: { password: true },
+        });
+        return { user };
+    }
+    async update(payload, id, options) {
         if (!id) {
             throw new Error("Invalid id");
         }
@@ -23,11 +92,12 @@ class UserService {
         if (!user) {
             throw new Error("User not found");
         }
+        const isAdmin = options?.isAdmin ?? false;
         const sanitizedPayload = { ...payload };
         delete sanitizedPayload.currentPassword;
         delete sanitizedPayload.confirmPassword;
         if (sanitizedPayload.password) {
-            if (!payload.currentPassword) {
+            if (!isAdmin && !payload.currentPassword) {
                 throw new Error("Current password is required");
             }
             if ((0, encryption_1.encrypt)(payload.currentPassword) !== user.password) {
@@ -73,6 +143,21 @@ class UserService {
             data,
         });
         return { updatedUser };
+    }
+    async deleteUser(id) {
+        if (!id) {
+            throw new Error("Invalid id");
+        }
+        const user = await prisma_1.default.users.findUnique({
+            where: { id },
+        });
+        if (!user) {
+            throw new Error("User not found");
+        }
+        await prisma_1.default.users.delete({
+            where: { id },
+        });
+        return { id };
     }
     async requestEmailChange(userId, newEmail) {
         if (!userId) {

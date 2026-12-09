@@ -68,6 +68,7 @@ export default {
         body_height: userData.body_height,
         body_weight: userData.body_weight,
         body_mass_index: userData.body_mass_index,
+        sessionId: (req as IReqUser).user?.sessionId as string,
       });
 
       logger.info({ user: updatedUser }, "Success update user");
@@ -170,6 +171,7 @@ export default {
         body_height: updatedUser.body_height,
         body_weight: updatedUser.body_weight,
         body_mass_index: updatedUser.body_mass_index,
+        sessionId: (req as IReqUser).user?.sessionId as string,
       });
 
       response.success(

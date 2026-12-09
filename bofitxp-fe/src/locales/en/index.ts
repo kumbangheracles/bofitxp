@@ -210,6 +210,10 @@ export default {
     selectExercise: "Select exercises to build into a routine.",
     workoutNumber: "Workout {{n}}",
     myWorkout: "My Workout",
+    continueWorkout: "Continue Workout",
+    startEmptyWorkout: "Start Empty Workout",
+    startFromRoutine: "Start from My Routine",
+    history: "History",
   },
 
   aiCoach: {
@@ -359,5 +363,32 @@ export default {
     unauthorized: "Your session has expired. Please log in again.",
     notFound: "Page not found.",
     somethingWentWrong: "Something went wrong. Please try again.",
+  },
+
+  workout: {
+    start: "Start Workout",
+    active: "Active Workout",
+    emptyWorkout: "Start Empty Workout",
+    fromMyRoutine: "Start from My Routine",
+    addExercise: "Add Exercise",
+    addSet: "Add Set",
+    discard: "Discard",
+    finish: "Finish Workout",
+    selectExerciseRequired: "Add at least one exercise.",
+    completedSetRequired: "Complete at least one set.",
+    saveFailed: "Workout could not be saved. Your draft was kept.",
+    saved: "Workout saved.",
+    historyEmpty: "No workout sessions yet.",
+    delete: "Delete Session",
+    deleteConfirm: "Delete this workout session?",
+  },
+
+  streak: {
+    title: "Streak",
+    atRiskToday: "Complete 1 activity today to protect your streak.",
+    summary:
+      "{{current}} day streak · {{longest}} day best · {{freezes}} freezes",
+    rules:
+      "Activity on consecutive days grows your streak. A freeze can cover one missed day.",
   },
 } as const;

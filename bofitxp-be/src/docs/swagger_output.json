@@ -27,6 +27,18 @@
     {
       "name": "Custom Routine Exercise",
       "description": "Custom routine exercise pribadi per user"
+    },
+    {
+      "name": "Workout",
+      "description": "Sesi latihan dan riwayat workout"
+    },
+    {
+      "name": "Exercise",
+      "description": "Performa dan progres latihan individual"
+    },
+    {
+      "name": "Streak",
+      "description": "Status streak harian, freeze, dan aktivitas"
     }
   ],
   "paths": {
@@ -44,6 +56,32 @@
       }
     },
     "/auth/login": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/admin/auth/login": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/auth/heartbeat": {
       "post": {
         "description": "",
         "responses": {
@@ -97,6 +135,41 @@
     },
     "/user": {
       "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "User"
+        ]
+      },
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "User"
+        ]
+      }
+    },
+    "/user/{id}": {
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "User"
+        ]
+      },
+      "delete": {
         "description": "",
         "responses": {
           "default": {
@@ -175,6 +248,19 @@
     },
     "/user-update": {
       "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "User"
+        ]
+      }
+    },
+    "/user/upload-avatar": {
+      "post": {
         "description": "",
         "responses": {
           "default": {
@@ -336,6 +422,93 @@
     },
     "/ai-coach/reminders/process": {
       "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/workouts/sessions": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Workout"
+        ]
+      },
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Workout"
+        ]
+      }
+    },
+    "/workouts/sessions/{id}": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Workout"
+        ]
+      },
+      "delete": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Workout"
+        ]
+      }
+    },
+    "/exercises/{exerciseId}/last-performance": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Exercise"
+        ]
+      }
+    },
+    "/exercises/{exerciseId}/progress": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Exercise"
+        ]
+      }
+    },
+    "/streak": {
+      "get": {
         "description": "",
         "responses": {
           "default": {

@@ -112,6 +112,14 @@ Dari service logic, model tetap mendukung:
 - belum ada bukti penuh bahwa semua event streak/challenge disinkronkan dengan UI real-time di device
 - runtime integration di database masih harus diverifikasi melalui black-box testing end-to-end
 
-## 9. Kesimpulan
+## 9. Streak extension
+
+- `Users.longestStreak` menyimpan rekor streak.
+- `Users.lastActiveDate` menyimpan hari aktif lokal `YYYY-MM-DD`.
+- `Users.streakFreezes` menyimpan jumlah freeze maksimum dua.
+- `Users.timezone` menyimpan IANA timezone pengguna dengan default `Asia/Jakarta`.
+- Status efektif dihitung dari selisih hari lokal.
+
+## 10. Kesimpulan
 
 Skema database saat ini mendukung core gamification: user profile, quest library, completion assignment, serta progression XP/level. Dengan adanya field `finishedAt`, `streak`, dan logic `UserQuestService`, model ini juga benar-benar mendukung ordinary quest flow dan challenge event yang saat ini sudah dibuktikan via source code dan test terfokus.

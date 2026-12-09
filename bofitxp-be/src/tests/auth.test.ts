@@ -40,6 +40,7 @@ describe("POST /api/auth/login", () => {
 
     MockedAuthService.prototype.login.mockResolvedValue({
       token: validToken,
+      sessionId: "session-1",
     });
 
     const response = await request(app).post("/api/auth/login").send({

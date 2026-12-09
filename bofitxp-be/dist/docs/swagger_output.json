@@ -23,6 +23,18 @@
         {
             "name": "User Quests",
             "description": "Quest dan progress user"
+        },
+        {
+            "name": "Custom Routine Exercise",
+            "description": "Custom routine exercise pribadi per user"
+        },
+        {
+            "name": "Workout",
+            "description": "Sesi latihan dan riwayat workout"
+        },
+        {
+            "name": "Exercise",
+            "description": "Performa dan progres latihan individual"
         }
     ],
     "paths": {
@@ -40,6 +52,32 @@
             }
         },
         "/auth/login": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Auth"
+                ]
+            }
+        },
+        "/admin/auth/login": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Default"
+                ]
+            }
+        },
+        "/auth/heartbeat": {
             "post": {
                 "description": "",
                 "responses": {
@@ -88,6 +126,54 @@
                 },
                 "tags": [
                     "Auth"
+                ]
+            }
+        },
+        "/user": {
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "User"
+                ]
+            },
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "User"
+                ]
+            }
+        },
+        "/user/{id}": {
+            "patch": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "User"
+                ]
+            },
+            "delete": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "User"
                 ]
             }
         },
@@ -169,6 +255,19 @@
                 ]
             }
         },
+        "/user/upload-avatar": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "User"
+                ]
+            }
+        },
         "/user-quests/generate": {
             "post": {
                 "description": "",
@@ -205,6 +304,202 @@
                 },
                 "tags": [
                     "User Quests"
+                ]
+            }
+        },
+        "/custom-routine-exercise": {
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Custom Routine Exercise"
+                ]
+            },
+            "patch": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Custom Routine Exercise"
+                ]
+            },
+            "delete": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Custom Routine Exercise"
+                ]
+            }
+        },
+        "/custom-routine-exercise/complete": {
+            "patch": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Custom Routine Exercise"
+                ]
+            }
+        },
+        "/custom-routine-exercise/reopen": {
+            "patch": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Custom Routine Exercise"
+                ]
+            }
+        },
+        "/ai-coach/sessions": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Default"
+                ]
+            },
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Default"
+                ]
+            }
+        },
+        "/ai-coach/sessions/{sessionId}/messages": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Default"
+                ]
+            },
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Default"
+                ]
+            }
+        },
+        "/ai-coach/reminders/process": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Default"
+                ]
+            }
+        },
+        "/workouts/sessions": {
+            "post": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Workout"
+                ]
+            },
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Workout"
+                ]
+            }
+        },
+        "/workouts/sessions/{id}": {
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Workout"
+                ]
+            },
+            "delete": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Workout"
+                ]
+            }
+        },
+        "/exercises/{exerciseId}/last-performance": {
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Exercise"
+                ]
+            }
+        },
+        "/exercises/{exerciseId}/progress": {
+            "get": {
+                "description": "",
+                "responses": {
+                    "default": {
+                        "description": ""
+                    }
+                },
+                "tags": [
+                    "Exercise"
                 ]
             }
         }

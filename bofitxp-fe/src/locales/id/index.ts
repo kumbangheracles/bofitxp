@@ -345,8 +345,7 @@ export default {
     updateUserSuccess: "Profil berhasil diperbarui",
     uploadAvatarFail: "Gagal mengunggah avatar",
     uploadAvatarSuccess: "Avatar berhasil diperbarui",
-    cameraPermission:
-      "Akses kamera/galeri diperlukan untuk mengunggah avatar.",
+    cameraPermission: "Akses kamera/galeri diperlukan untuk mengunggah avatar.",
     tryAgain: "Coba lagi nanti.",
   },
 
@@ -360,5 +359,36 @@ export default {
     unauthorized: "Sesi Anda telah kadaluarsa. Silakan login lagi.",
     notFound: "Halaman tidak ditemukan.",
     somethingWentWrong: "Terjadi kesalahan. Coba lagi.",
+  },
+
+  workout: {
+    start: "Mulai Latihan",
+    active: "Latihan Aktif",
+    emptyWorkout: "Mulai Latihan Kosong",
+    fromMyRoutine: "Mulai dari Routine Saya",
+    addExercise: "Tambah Latihan",
+    addSet: "Tambah Set",
+    discard: "Buang",
+    finish: "Selesaikan Latihan",
+    selectExerciseRequired: "Tambahkan minimal satu latihan.",
+    completedSetRequired: "Selesaikan minimal satu set.",
+    saveFailed: "Latihan gagal disimpan. Draft tetap tersimpan.",
+    saved: "Latihan berhasil disimpan.",
+    continueWorkout: "Lanjutkan Latihan",
+    startEmptyWorkout: "Mulai Latihan Kosong",
+    startFromRoutine: "Mulai dari Routine Saya",
+    history: "Riwayat",
+    historyEmpty: "Belum ada riwayat latihan.",
+    delete: "Hapus Sesi",
+    deleteConfirm: "Hapus sesi latihan ini?",
+  },
+
+  streak: {
+    title: "Streak",
+    atRiskToday: "Selesaikan 1 aktivitas hari ini untuk menjaga streak.",
+    summary:
+      "Streak {{current}} hari · Terpanjang {{longest}} hari · {{freezes}} freeze",
+    rules:
+      "Aktivitas harian berurutan menambah streak. Freeze dapat menutup satu hari bolos.",
   },
 } as const;

@@ -26,6 +26,8 @@ import useUserQuests from "@/hooks/use-user-quests";
 import { QuestCategory, QuestsProperties } from "@/types/quests.type";
 import { getLevelThreshold } from "@/helpers/xp";
 import { useCustomToast } from "@/context/CostumToastProvider";
+import { useStreak } from "@/hooks/use-streak";
+import AppModal from "@/components/app-modal";
 const { width } = Dimensions.get("window");
 export default function index() {
   const { authUser } = useAuth();
@@ -39,6 +41,7 @@ export default function index() {
   const { data: listDailyQuest } = useUserQuests({
     questCategory: QuestCategory?.DAILY,
   });
+  const { data: streakStatus } = useStreak();
   const level = authUser?.level ?? 0;
   const xp = authUser?.xp ?? 0;
 
@@ -102,7 +105,7 @@ export default function index() {
     {
       id: 1,
       title: t("quests.streak"),
-      label: t("common.days", { count: authUser?.streak }),
+      label: t("common.days", { count: streakStatus?.current ?? 0 }),
       icon: (
         <MaterialCommunityIcons name="fire" size={13} color={theme.combo} />
       ),
@@ -132,6 +135,7 @@ export default function index() {
       ),
     },
   ];
+  const [streakModalVisible, setStreakModalVisible] = useState(false);
   return (
     <>
       <ScrollView>
@@ -270,12 +274,16 @@ export default function index() {
           >
             {/* Streak Card */}
             {streak_list.map((item) => (
-              <View
+              <Pressable
                 key={item.id}
+                onPress={() => item.id === 1 && setStreakModalVisible(true)}
                 style={{
                   backgroundColor: theme.border,
                   padding: 12,
-                  borderColor: theme.textHint,
+                  borderColor:
+                    item.id === 1 && streakStatus?.atRisk
+                      ? theme.danger
+                      : theme.textHint,
                   borderWidth: 1,
                   borderRadius: 16,
                   width: "100%",
@@ -300,7 +308,31 @@ export default function index() {
                 >
                   {item.label}
                 </Text>
-              </View>
+                {item.id === 1 ? (
+                  <>
+                    <Text
+                      style={{
+                        color: theme.primary,
+                        fontSize: fontSize.xs,
+                        marginTop: 4,
+                      }}
+                    >
+                      ❄ {streakStatus?.freezes ?? 0}
+                    </Text>
+                    {streakStatus?.atRisk ? (
+                      <Text
+                        style={{
+                          color: theme.danger,
+                          fontSize: fontSize.xs,
+                          marginTop: 4,
+                        }}
+                      >
+                        {t("streak.atRiskToday")}
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </Pressable>
             ))}
           </View>
           {/* </> */}
@@ -606,6 +638,61 @@ export default function index() {
           <ListTodayQuests />
         </View>
       </ScrollView>
+      <AppModal
+        visible={streakModalVisible}
+        onClose={() => setStreakModalVisible(false)}
+        title={t("streak.title")}
+        showCloseIcon
+      >
+        <View style={{ gap: 12 }}>
+          <Text style={{ color: theme.text, fontWeight: "800", fontSize: 18 }}>
+            {t("streak.summary", {
+              current: streakStatus?.current ?? 0,
+              longest: streakStatus?.longest ?? 0,
+              freezes: streakStatus?.freezes ?? 0,
+            })}
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {Array.from({ length: 28 }, (_, index) => {
+              const date = new Date();
+              date.setDate(date.getDate() - (27 - index));
+              const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+              const active = streakStatus?.activeDates.includes(key) ?? false;
+              return (
+                <View
+                  key={key}
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    backgroundColor: active
+                      ? theme.combo
+                      : theme.backgroundElement,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: active ? theme.textInverse : theme.textHint,
+                      fontSize: 10,
+                    }}
+                  >
+                    {index + 1}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text
+            style={{
+              color: streakStatus?.atRisk ? theme.danger : theme.textSecondary,
+            }}
+          >
+            {streakStatus?.atRisk ? t("streak.atRiskToday") : t("streak.rules")}
+          </Text>
+        </View>
+      </AppModal>
     </>
   );
 }

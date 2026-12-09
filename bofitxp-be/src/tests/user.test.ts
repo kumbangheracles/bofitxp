@@ -50,6 +50,7 @@ describe("PATCH /api/user-update", () => {
       xp: 100,
       target_final: "maintain_fitness",
       createdAt: new Date(),
+      sessionId: "session-1",
     });
 
     const updatedUser = {

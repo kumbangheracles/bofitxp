@@ -10,6 +10,22 @@ const jwt_1 = require("../utils/jwt");
 const otpGuard_1 = require("../utils/otpGuard");
 const userService = new user_service_1.UserService();
 exports.default = {
+    async getAllUser(req, res) {
+        try {
+            const { page, limit, search } = req.query;
+            const { data, pagination } = await userService.getAll({
+                page: page ? Number(page) : undefined,
+                limit: limit ? Number(limit) : undefined,
+                search: typeof search === "string" ? search : undefined,
+            });
+            pino_1.default.info({ count: data.length, pagination, page, limit, search }, "Success get all users");
+            return response_1.default.pagination(res, data, pagination, "Success get users");
+        }
+        catch (error) {
+            pino_1.default.error({ err: error, query: req.query }, "Failed to get all users");
+            return response_1.default.error(res, error, "Failed get all users");
+        }
+    },
     async updateUser(req, res) {
         const payload = req.body;
         const userId = req.user?.id;
@@ -33,6 +49,7 @@ exports.default = {
                 body_height: userData.body_height,
                 body_weight: userData.body_weight,
                 body_mass_index: userData.body_mass_index,
+                sessionId: req.user?.sessionId,
             });
             pino_1.default.info({ user: updatedUser }, "Success update user");
             response_1.default.success(res, { updatedUser, token }, "Success update user");
@@ -110,6 +127,7 @@ exports.default = {
                 body_height: updatedUser.body_height,
                 body_weight: updatedUser.body_weight,
                 body_mass_index: updatedUser.body_mass_index,
+                sessionId: req.user?.sessionId,
             });
             response_1.default.success(res, { updatedUser, token }, "Email change confirmed successfully");
         }
@@ -132,6 +150,45 @@ exports.default = {
         catch (error) {
             pino_1.default.error({ err: error, userId }, "Failed to change password");
             response_1.default.error(res, error, "Failed to change password");
+        }
+    },
+    async createUser(req, res) {
+        const payload = req.body;
+        try {
+            const { user } = await userService.createUser(payload);
+            pino_1.default.info({ username: user.username }, "Success create user");
+            return response_1.default.success(res, user, "Success create user");
+        }
+        catch (error) {
+            pino_1.default.error({ err: error, username: payload.username }, "Failed create user");
+            return response_1.default.error(res, error, "Failed create user");
+        }
+    },
+    async updateUserById(req, res) {
+        const { id } = req.params;
+        const payload = req.body;
+        try {
+            const { updatedUser } = await userService.update(payload, id, {
+                isAdmin: true,
+            });
+            pino_1.default.info({ user: updatedUser, id }, "Success update user by id");
+            return response_1.default.success(res, { updatedUser }, "Success update user");
+        }
+        catch (error) {
+            pino_1.default.error({ err: error, id, username: payload.username }, "Failed update user by id");
+            return response_1.default.error(res, error, "Failed update user");
+        }
+    },
+    async deleteUser(req, res) {
+        const { id } = req.params;
+        try {
+            await userService.deleteUser(id);
+            pino_1.default.info({ id }, "Success delete user");
+            return response_1.default.success(res, { id }, "Success delete user");
+        }
+        catch (error) {
+            pino_1.default.error({ err: error, id }, "Failed delete user");
+            return response_1.default.error(res, error, "Failed delete user");
         }
     },
 };

@@ -54,6 +54,32 @@ exports.default = {
         finally {
         }
     },
+    // async loginAdmin(req: Request, res: Response) {
+    //   const payload = req.body as unknown as TLoginAdmin;
+    //   try {
+    //     const result = await authService.login(payload);
+    //     const userData = getUserData(result.token);
+    //     logger.info({ user: userData }, "Login Success");
+    //     return res.status(200).json({
+    //       message: "Login success",
+    //       data: result.token,
+    //     });
+    //   } catch (error: any) {
+    //     const status = error.message === "User not found" ? 403 : 400;
+    //     logger.error(
+    //       {
+    //         err: error,
+    //         username: payload.email,
+    //       },
+    //       "Failed user registration",
+    //     );
+    //     return res.status(status).json({
+    //       message: error.message,
+    //       data: null,
+    //     });
+    //   } finally {
+    //   }
+    // },
     async activation(req, res) {
         try {
             const { activationCode } = req.body;
@@ -86,6 +112,29 @@ exports.default = {
             response_1.default.error(res, error, "Failed send activation code");
         }
     },
+    async heartbeat(req, res) {
+        try {
+            const user = req.user;
+            await prisma_1.default.userSession.update({
+                where: {
+                    id: user?.sessionId,
+                },
+                data: {
+                    lastSeenAt: new Date(),
+                },
+            });
+            return res.status(200).json({
+                message: "Heartbeat success",
+                data: null,
+            });
+        }
+        catch (error) {
+            return res.status(400).json({
+                message: error.message,
+                data: null,
+            });
+        }
+    },
     async me(req, res) {
         try {
             const user = req.user;
@@ -105,6 +154,29 @@ exports.default = {
             const err = error;
             res.status(400).json({
                 message: err.message,
+                data: null,
+            });
+        }
+    },
+    async logout(req, res) {
+        try {
+            const user = req.user;
+            await prisma_1.default.userSession.update({
+                where: {
+                    id: user?.sessionId,
+                },
+                data: {
+                    isRevoked: true,
+                },
+            });
+            return res.status(200).json({
+                message: "Logout success",
+                data: null,
+            });
+        }
+        catch (error) {
+            return res.status(400).json({
+                message: error.message,
                 data: null,
             });
         }

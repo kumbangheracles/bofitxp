@@ -1,0 +1,184 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
+import {
+  ExerciseEntry,
+  SetLog,
+  WorkoutSessionInput,
+} from "@/types/workout.type";
+
+const ACTIVE_WORKOUT_KEY = "bofitxp_active_workout";
+
+export type ActiveWorkoutDraft = {
+  clientId: string;
+  routineId?: string | null;
+  startedAt: string;
+  entries: ExerciseEntry[];
+};
+
+const createClientId = () =>
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+
+export function useActiveWorkout() {
+  const [draft, setDraft] = useState<ActiveWorkoutDraft | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(ACTIVE_WORKOUT_KEY).then((stored) => {
+      if (stored) {
+        try {
+          setDraft(JSON.parse(stored) as ActiveWorkoutDraft);
+        } catch {
+          void AsyncStorage.removeItem(ACTIVE_WORKOUT_KEY);
+        }
+      }
+      setHydrated(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (draft)
+      void AsyncStorage.setItem(ACTIVE_WORKOUT_KEY, JSON.stringify(draft));
+    else void AsyncStorage.removeItem(ACTIVE_WORKOUT_KEY);
+  }, [draft, hydrated]);
+
+  const persist = (next: ActiveWorkoutDraft | null) => setDraft(next);
+  const start = (
+    routineId?: string | null,
+    initialEntries: Array<{ exerciseId: string; exerciseName: string }> = [],
+  ) =>
+    persist({
+      clientId: createClientId(),
+      routineId: routineId ?? null,
+      startedAt: new Date().toISOString(),
+      entries: initialEntries.map((item, order) => ({
+        ...item,
+        order,
+        sets: [{ setNumber: 1, reps: 8, weightKg: 0, completed: false }],
+      })),
+    });
+
+  const addExercise = (exerciseId: string, exerciseName: string) => {
+    if (!draft) return;
+    if (draft.entries.some((entry) => entry.exerciseId === exerciseId)) return;
+    persist({
+      ...draft,
+      entries: [
+        ...draft.entries,
+        {
+          exerciseId,
+          exerciseName,
+          order: draft.entries.length,
+          sets: [{ setNumber: 1, reps: 8, weightKg: 0, completed: false }],
+        },
+      ],
+    });
+  };
+
+  const addSet = (exerciseId: string) => {
+    if (!draft) return;
+    persist({
+      ...draft,
+      entries: draft.entries.map((entry) =>
+        entry.exerciseId !== exerciseId
+          ? entry
+          : {
+              ...entry,
+              sets: [
+                ...entry.sets,
+                {
+                  setNumber: entry.sets.length + 1,
+                  reps: entry.sets.at(-1)?.reps ?? 8,
+                  weightKg: entry.sets.at(-1)?.weightKg ?? 0,
+                  completed: false,
+                },
+              ],
+            },
+      ),
+    });
+  };
+
+  const updateSet = (
+    exerciseId: string,
+    setNumber: number,
+    patch: Partial<SetLog>,
+  ) => {
+    if (!draft) return;
+    persist({
+      ...draft,
+      entries: draft.entries.map((entry) =>
+        entry.exerciseId !== exerciseId
+          ? entry
+          : {
+              ...entry,
+              sets: entry.sets.map((set) =>
+                set.setNumber === setNumber ? { ...set, ...patch } : set,
+              ),
+            },
+      ),
+    });
+  };
+
+  const toggleSetComplete = (exerciseId: string, setNumber: number) => {
+    if (!draft) return;
+    persist({
+      ...draft,
+      entries: draft.entries.map((entry) =>
+        entry.exerciseId !== exerciseId
+          ? entry
+          : {
+              ...entry,
+              sets: entry.sets.map((set) =>
+                set.setNumber === setNumber
+                  ? { ...set, completed: !set.completed }
+                  : set,
+              ),
+            },
+      ),
+    });
+  };
+
+  const removeSet = (exerciseId: string, setNumber: number) => {
+    if (!draft) return;
+    persist({
+      ...draft,
+      entries: draft.entries.map((entry) =>
+        entry.exerciseId !== exerciseId
+          ? entry
+          : {
+              ...entry,
+              sets: entry.sets
+                .filter((set) => set.setNumber !== setNumber)
+                .map((set, index) => ({ ...set, setNumber: index + 1 })),
+            },
+      ),
+    });
+  };
+
+  const finish = (
+    endedAt = new Date().toISOString(),
+  ): WorkoutSessionInput | null =>
+    draft
+      ? {
+          clientId: draft.clientId,
+          routineId: draft.routineId,
+          startedAt: draft.startedAt,
+          endedAt,
+          entries: draft.entries,
+        }
+      : null;
+  const discard = () => persist(null);
+
+  return {
+    draft,
+    hydrated,
+    start,
+    addExercise,
+    addSet,
+    updateSet,
+    toggleSetComplete,
+    removeSet,
+    finish,
+    discard,
+  };
+}

@@ -66,7 +66,12 @@ const useUpdateUser = () => {
       },
     });
 
-  const handleUpdateUser = async (data: TUpdateUser) => mutateUpdateUser(data);
+  const handleUpdateUser = async (data: TUpdateUser) =>
+    mutateUpdateUser({
+      ...data,
+      timezone:
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta",
+    });
 
   return {
     handleSubmit,

@@ -56,7 +56,9 @@ export const ModelName = {
   UserQuest: 'UserQuest',
   AiCoachSession: 'AiCoachSession',
   AiCoachMessage: 'AiCoachMessage',
-  AiCoachReminder: 'AiCoachReminder'
+  AiCoachReminder: 'AiCoachReminder',
+  WorkoutSession: 'WorkoutSession',
+  PersonalRecord: 'PersonalRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -76,6 +78,9 @@ export const UsersScalarFieldEnum = {
   isVerified: 'isVerified',
   level: 'level',
   streak: 'streak',
+  longestStreak: 'longestStreak',
+  lastActiveDate: 'lastActiveDate',
+  streakFreezes: 'streakFreezes',
   avatarUrl: 'avatarUrl',
   xp: 'xp',
   gender: 'gender',
@@ -90,7 +95,8 @@ export const UsersScalarFieldEnum = {
   aiQuestGenerateCount: 'aiQuestGenerateCount',
   aiQuestGenerateLastDate: 'aiQuestGenerateLastDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  timezone: 'timezone'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
@@ -198,6 +204,35 @@ export const AiCoachReminderScalarFieldEnum = {
 } as const
 
 export type AiCoachReminderScalarFieldEnum = (typeof AiCoachReminderScalarFieldEnum)[keyof typeof AiCoachReminderScalarFieldEnum]
+
+
+export const WorkoutSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clientId: 'clientId',
+  routineId: 'routineId',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  durationSec: 'durationSec',
+  totalVolumeKg: 'totalVolumeKg',
+  xpEarned: 'xpEarned',
+  createdAt: 'createdAt'
+} as const
+
+export type WorkoutSessionScalarFieldEnum = (typeof WorkoutSessionScalarFieldEnum)[keyof typeof WorkoutSessionScalarFieldEnum]
+
+
+export const PersonalRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  exerciseId: 'exerciseId',
+  type: 'type',
+  value: 'value',
+  sessionId: 'sessionId',
+  achievedAt: 'achievedAt'
+} as const
+
+export type PersonalRecordScalarFieldEnum = (typeof PersonalRecordScalarFieldEnum)[keyof typeof PersonalRecordScalarFieldEnum]
 
 
 export const SortOrder = {

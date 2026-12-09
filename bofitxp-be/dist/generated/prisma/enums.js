@@ -9,7 +9,7 @@
 * 🟢 You can import this file directly.
 */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.QuestCategory = exports.Difficulty = exports.QuestType = exports.Gender = exports.TargetFinal = exports.Role = void 0;
+exports.AiCoachReminderStatus = exports.AiCoachReminderType = exports.AiCoachMessageSender = exports.AiCoachSessionStatus = exports.QuestCategory = exports.Difficulty = exports.QuestType = exports.Gender = exports.TargetFinal = exports.Role = void 0;
 exports.Role = {
     ADMIN: 'ADMIN',
     MEMBER: 'MEMBER'
@@ -41,4 +41,24 @@ exports.QuestCategory = {
     weekly: 'weekly',
     special: 'special',
     unknown: 'unknown'
+};
+exports.AiCoachSessionStatus = {
+    ACTIVE: 'ACTIVE',
+    CLOSED: 'CLOSED'
+};
+exports.AiCoachMessageSender = {
+    USER: 'USER',
+    AI: 'AI'
+};
+exports.AiCoachReminderType = {
+    missed_quest: 'missed_quest',
+    streak_warning: 'streak_warning',
+    motivation: 'motivation',
+    wellness_checkin: 'wellness_checkin'
+};
+exports.AiCoachReminderStatus = {
+    PENDING: 'PENDING',
+    SENT: 'SENT',
+    READ: 'READ',
+    DISMISSED: 'DISMISSED'
 };

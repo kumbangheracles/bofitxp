@@ -20,6 +20,7 @@ type TLogin = {
   email: string;
   password: string;
   deviceInfo: TDeviceInfo;
+  timezone?: string;
 };
 
 type TLoginAdmin = {
