@@ -105,6 +105,7 @@ export default {
     generateQuestHint: "AI-powered daily",
     openAiCoach: "Open AI Coach",
     getAdvice: "Get advice",
+    noQuests: "No quests today",
   },
 
   quests: {
@@ -214,6 +215,13 @@ export default {
     startEmptyWorkout: "Start Empty Workout",
     startFromRoutine: "Start from My Routine",
     history: "History",
+    restTimer: "Rest timer",
+    skip: "Skip",
+    tabKatalog: "Catalog",
+    tabRoutine: "Routine",
+    tabRiwayat: "History",
+    viewHistory: "View history",
+    progress: "Progress",
   },
 
   aiCoach: {
@@ -378,9 +386,23 @@ export default {
     completedSetRequired: "Complete at least one set.",
     saveFailed: "Workout could not be saved. Your draft was kept.",
     saved: "Workout saved.",
+    levelUp: "Level up",
     historyEmpty: "No workout sessions yet.",
     delete: "Delete Session",
     deleteConfirm: "Delete this workout session?",
+    progress: {
+      title: "Exercise Progress",
+      range30d: "30D",
+      range90d: "90D",
+      rangeAll: "All",
+      bestWeight: "Best weight",
+      bestE1rm: "Est. 1RM",
+      bestVolume: "Best volume",
+      noData: "No sessions logged for this exercise yet.",
+      loading: "Loading...",
+      error: "Failed to load progress",
+      chartTitle: "Estimated 1RM trend",
+    },
   },
 
   streak: {
@@ -390,5 +412,26 @@ export default {
       "{{current}} day streak · {{longest}} day best · {{freezes}} freezes",
     rules:
       "Activity on consecutive days grows your streak. A freeze can cover one missed day.",
+  },
+
+  summary: {
+    cardTitle: "Weekly Summary",
+    weekOf: "Week of {{start}} - {{end}}",
+    sessionsCount: "Sessions",
+    activeDays: "Active Days",
+    volume: "Volume",
+    quests: "Quests",
+    xpEarned: "XP Earned",
+    vsLastWeek: "vs Last Week",
+    sessions: "sessions",
+    noPreviousData: "No previous data",
+    currentStreak: "Current Streak",
+    days: "days",
+    newPRs: "New PRs",
+    emptyTitle: "No activity this week",
+    emptySubtitle: "Start working out to see your weekly progress",
+    startWorkout: "Start Workout",
+    loading: "Loading...",
+    error: "Failed to load summary",
   },
 } as const;

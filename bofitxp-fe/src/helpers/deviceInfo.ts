@@ -1,15 +1,21 @@
-import DeviceInfo from "react-native-device-info";
+import * as Device from "expo-device";
+import * as Application from "expo-application";
+import { Platform } from "react-native";
 
-const deviceInfo = {
-  deviceId: await DeviceInfo.getUniqueId(),
-  deviceName: await DeviceInfo.getDeviceName(),
-  deviceBrand: DeviceInfo.getBrand(),
-  deviceModel: DeviceInfo.getModel(),
-  deviceType: DeviceInfo.getDeviceType(),
-  deviceOS: DeviceInfo.getSystemName(),
-  deviceOSVersion: DeviceInfo.getSystemVersion(),
-  appVersion: DeviceInfo.getVersion(),
-  buildNumber: DeviceInfo.getBuildNumber(),
-};
-
-export { deviceInfo };
+export async function getDeviceInfo() {
+  const deviceId =
+    Platform.OS === "android"
+      ? Application.getAndroidId()
+      : await Application.getIosIdForVendorAsync();
+  return {
+    deviceId,
+    deviceName: Device.deviceName ?? "unknown",
+    deviceBrand: Device.brand ?? "unknown",
+    deviceModel: Device.modelName ?? "unknown",
+    deviceType: Device.DeviceType[Device.deviceType ?? 0] ?? "unknown",
+    deviceOS: Platform.OS,
+    deviceOSVersion: Device.osVersion ?? "unknown",
+    appVersion: Application.nativeApplicationVersion ?? "unknown",
+    buildNumber: Application.nativeBuildVersion ?? "unknown",
+  };
+}

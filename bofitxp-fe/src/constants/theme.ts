@@ -1,6 +1,7 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Warna dan token tema BoFitXP.
+ * Prinsip: permukaan netral, warna hanya untuk momen penting
+ * (teal = XP/selesai, orange = streak, merah = bahaya, violet = aksi).
  */
 
 import "@/global.css";
@@ -50,31 +51,37 @@ export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
 export const palette = {
-  // --- Backgrounds ---
-  bgDeep: "#0A0A0F",
-  bgSurface: "#13131F",
-  bgElevated: "#1C1C2E",
-  bgBorder: "#252540",
-  bgAlt: "#1A1B2D",
+  // --- Dark surfaces (netral, tanpa tint ungu) ---
+  bgDeep: "#0B0B0D",
+  bgSurface: "#141417",
+  bgElevated: "#1C1C20",
+  bgBorder: "#2B2B31",
+  bgAlt: "#18181C",
 
-  // --- Primary: Electric Violet ---
+  // --- Primary: Violet (aksi & link saja) ---
   violet: "#6C3FFF",
   violetHover: "#8B5CF6",
   violetLabel: "#A78BFA",
+  violetLabelLight: "#5B34D6", // label violet yang terbaca di atas putih
   violetMuted: "#C4B5FD",
   violetSoft: "#E9D5FF",
 
-  // --- Success / XP: Neon Teal ---
+  // --- Success / XP: Teal ---
   teal: "#00D4AA",
   tealProgress: "#2EEFC7",
+  tealDeep: "#008F74", // teks XP di light mode
+  tealProgressLight: "#00A383", // bar XP di light mode
   tealSoft: "#DCFCE7",
+  tealSoftDark: "#0E2A24",
 
-  // --- Achievement: Champion Gold ---
+  // --- Achievement: Gold ---
   gold: "#FFD700",
   goldGlow: "#FFE44D",
+  goldDeep: "#A66F00", // emas yang terbaca di light mode
   goldSoft: "#FEF3C7",
+  goldSoftDark: "#2A2310",
 
-  // --- Energy / Combo: Fire Orange ---
+  // --- Energy / Combo: Orange ---
   orange: "#FF6B35",
   orangeSecondary: "#FF8C5A",
   orangeSoft: "#FFE4E6",
@@ -83,27 +90,27 @@ export const palette = {
   danger: "#F43F5E",
   dangerSoft: "#FEE2E2",
 
-  // --- Text ---
-  textPrimary: "#FFFFFF",
-  textSecondary: "#B0B0C8",
-  textHint: "#6B6B8A",
-  textInverse: "#0A0A0F",
+  // --- Dark text ---
+  textPrimary: "#F4F4F5",
+  textSecondary: "#A8A8B3",
+  textHint: "#7A7A86",
+  textInverse: "#0B0B0D",
 
-  // --- Light mode backgrounds ---
-  lightBgDeep: "#F0F0F7",
+  // --- Light surfaces (off-white hangat) ---
+  lightBgDeep: "#F5F5F3",
   lightBgSurface: "#FFFFFF",
-  lightBgElevated: "#E8E8F5",
-  lightBgBorder: "#D0D0E8",
-  lightBgAlt: "#F5F5FB",
+  lightBgElevated: "#ECECE8",
+  lightBgBorder: "#DDDDD7",
+  lightBgAlt: "#FAFAF8",
 
-  // --- Light mode text ---
-  lightTextPrimary: "#0A0A0F",
-  lightTextSecondary: "#3A3A5C",
-  lightTextHint: "#7878A0",
+  // --- Light text ---
+  lightTextPrimary: "#0B0B0D",
+  lightTextSecondary: "#4A4A53",
+  lightTextHint: "#6E6E79",
   lightTextInverse: "#FFFFFF",
 
-  // --- Shared overlay and soft surfaces ---
-  overlayDark: "rgba(10, 10, 15, 0.55)",
+  // --- Overlay & soft surfaces ---
+  overlayDark: "rgba(11, 11, 13, 0.55)",
   overlayLight: "rgba(15, 23, 42, 0.18)",
   primarySoftDark: "#2B234C",
   primarySoftLight: "#F1E8FF",
@@ -140,10 +147,10 @@ export const darkTheme = {
   comboSecondary: palette.orangeSecondary,
   danger: palette.danger,
   success: palette.teal,
-  successStrong: palette.successStrong,
-  successSoft: palette.tealSoft,
+  successStrong: palette.tealProgress,
+  successSoft: palette.tealSoftDark,
   warning: palette.gold,
-  warningSoft: palette.goldSoft,
+  warningSoft: palette.goldSoftDark,
 
   // Text
   text: palette.textPrimary,
@@ -169,22 +176,22 @@ export const lightTheme = {
   // Primary
   primary: palette.violet,
   primaryHover: palette.violetHover,
-  primaryLabel: palette.violetLabel,
+  primaryLabel: palette.violetLabelLight,
   primaryMuted: palette.violetMuted,
   primarySoft: palette.primarySoftLight,
 
   // Semantic colors
-  xp: palette.teal,
-  xpProgress: palette.tealProgress,
-  achievement: palette.gold,
+  xp: palette.tealDeep,
+  xpProgress: palette.tealProgressLight,
+  achievement: palette.goldDeep,
   achievementGlow: palette.goldGlow,
   combo: palette.orange,
   comboSecondary: palette.orangeSecondary,
   danger: palette.danger,
-  success: palette.teal,
+  success: palette.tealDeep,
   successStrong: palette.successStrong,
   successSoft: palette.tealSoft,
-  warning: palette.gold,
+  warning: palette.goldDeep,
   warningSoft: palette.goldSoft,
 
   // Text
@@ -271,46 +278,6 @@ export const fontSize = {
   display: 36,
 } as const;
 
-export const exerciseStyle = {
-  lifting: {
-    backgroundColor: "#E0F2FE", // Soft Blue
-    color: "#0369A1", // Dark Blue Text
-    borderColor: "#BAE6FD", // Subtle Blue Border
-  },
-  cardio: {
-    backgroundColor: "#FFE4E6", // Soft Pink/Red
-    color: "#E11D48", // Dark Red Text
-    borderColor: "#FECDD3", // Subtle Pink Border
-  },
-  flexibility: {
-    backgroundColor: "#F3E8FF", // Soft Purple
-    color: "#6B21A8", // Dark Purple Text
-    borderColor: "#E9D5FF", // Subtle Purple Border
-  },
-  thinking: {
-    backgroundColor: "#E0E7FF", // Soft Indigo
-    color: "#4338CA", // Dark Indigo Text
-    borderColor: "#C7D2FE", // Subtle Indigo Border
-  },
-};
-
-export const difficultyStyle = {
-  easy: {
-    backgroundColor: "#DCFCE7", // Soft Green
-    color: "#15803D", // Dark Green Text
-    borderColor: "#BBF7D0", // Subtle Green Border
-  },
-  medium: {
-    backgroundColor: "#FEF3C7", // Soft Amber/Orange
-    color: "#B45309", // Dark Amber Text
-    borderColor: "#FDE68A", // Subtle Amber Border
-  },
-  hard: {
-    backgroundColor: "#FEE2E2", // Soft Crimson/Red
-    color: "#B91C1C", // Dark Crimson Text
-    borderColor: "#FCA5A5", // Subtle Crimson Border
-  },
-};
 export const fontWeight = {
   regular: "400" as const,
   medium: "500" as const,

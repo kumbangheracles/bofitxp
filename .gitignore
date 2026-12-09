@@ -1,7 +1,7 @@
 .vercel
 .env.local
 # AI Agent Skills
-.agents/
-.github/instructions/
-.github/prompts/
-.github/copilot-instructions.md
+# .agents/
+# .github/instructions/
+# .github/prompts/
+# .github/copilot-instructions.md

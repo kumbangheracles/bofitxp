@@ -1,16 +1,13 @@
-import { fontSize, fontWeight } from "@/constants/theme";
+import { Fonts, fontSize, fontWeight, spacing } from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import Checkbox from "expo-checkbox";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSharedValue, withTiming } from "react-native-reanimated";
 import { useFocusEffect } from "expo-router";
 import { showSuccess, showError } from "@/utils/toast";
 import QuestCard from "../QuestCard";
 import useUserQuests from "@/hooks/use-user-quests";
 import { QuestCategory, QuestsProperties } from "@/types/quests.type";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Loader from "../ui/loaders";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -23,18 +20,10 @@ import {
 import { UserService } from "@/services/user.service";
 import { useTranslation } from "@/hooks/use-translation";
 
-const getExerciseLabel = (exerciseId: string) =>
-  exerciseId
-    .split("-")
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-
 const ListTodayQuests = () => {
   const theme = useAppTheme();
   const { t } = useTranslation();
   const { authUser, setAuthUser, login } = useAuth();
-  const [checked, _] = useState<boolean>(false);
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
   const [hasHydrated, setHasHydrated] = useState(false);
@@ -45,30 +34,11 @@ const ListTodayQuests = () => {
   const userService = new UserService();
   const {
     data: dataQuests,
-    isError,
     isFetched,
     isPending,
     refetch,
-    error,
   } = useUserQuests({ questCategory: QuestCategory?.DAILY });
 
-  // useEffect(() => {
-  //   console.log("Data quests: ", dataQuests);
-  // }, [dataQuests]);
-  const progress = useSharedValue(0);
-  useEffect(() => {
-    progress.value = withTiming(checked ? 1 : 0, {
-      duration: 50,
-    });
-  }, [checked]);
-
-  // useEffect(() => {
-  //   Toast.show({
-  //     type: "error",
-  //     text1: "Error get data quests",
-  //     text2: error?.message,
-  //   });
-  // }, [error?.message !== undefined]);
   useFocusEffect(
     useCallback(() => {
       const readStoredRoutines = async () => {
@@ -197,294 +167,73 @@ const ListTodayQuests = () => {
     );
   };
 
+  const total = dataQuests?.length ?? 0;
+  const done =
+    dataQuests?.filter((q: QuestsProperties) => q.is_finished).length ?? 0;
+
   return (
-    <ScrollView style={{ width: "100%" }}>
+    <View
+      style={{
+        paddingTop: spacing.md,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderColor: theme.border,
+      }}
+    >
+      {/* Header */}
       <View
         style={{
-          marginBlock: 10,
           flexDirection: "row",
+          alignItems: "baseline",
           justifyContent: "space-between",
+          marginBottom: spacing.sm,
         }}
       >
         <Text
           style={{
-            fontSize: fontSize.lg,
-            fontWeight: fontWeight.bold,
+            fontSize: fontSize.md,
+            fontWeight: fontWeight.semibold,
             color: theme.text,
           }}
         >
           {t("home.todaysQuests")}
         </Text>
-        {/* <Text
-          style={{
-            fontSize: fontSize.md,
-            color: theme.primaryLabel,
-            fontWeight: fontWeight.medium,
-          }}
-        >
-          View All {">"}
-        </Text> */}
+        {total > 0 ? (
+          <Text
+            style={{
+              fontFamily: Fonts.mono,
+              fontSize: fontSize.sm,
+              fontVariant: ["tabular-nums"],
+              color: theme.textHint,
+            }}
+          >
+            {done}/{total}
+          </Text>
+        ) : null}
       </View>
+
       {/* Loading */}
       {isPending && (
-        <View
-          style={{
-            padding: 20,
-            borderRadius: 16,
-            backgroundColor: theme.background,
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
+        <View style={{ paddingVertical: spacing.lg, alignItems: "center" }}>
           <Loader />
         </View>
       )}
 
-      {activeRoutine && (
-        <View
+      {/* Empty */}
+      {isFetched && !isPending && total === 0 && !activeRoutine && (
+        <Text
           style={{
-            marginBottom: 12,
-            padding: 16,
-            borderRadius: 18,
-            backgroundColor: theme.surface,
-            borderWidth: 1,
-            borderColor: theme.primary,
+            paddingVertical: spacing.lg,
+            textAlign: "center",
+            fontSize: fontSize.sm,
+            color: theme.textHint,
           }}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 8,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: fontWeight.bold,
-                color: theme.primaryLabel,
-              }}
-            >
-              {t("quests.customDaily")}
-            </Text>
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: fontWeight.bold,
-                color: theme.xp,
-              }}
-            >
-              +{activeRoutine.xpReward} XP
-            </Text>
-          </View>
-
-          <Text
-            style={{
-              fontSize: 18,
-              fontWeight: fontWeight.bold,
-              color: theme.text,
-            }}
-          >
-            {activeRoutine.name}
-          </Text>
-
-          <Text style={{ marginTop: 8, color: theme.textSecondary }}>
-            {t("quests.exerciseCount", {
-              count: activeRoutine.exercises.length,
-            })}
-          </Text>
-
-          <View style={{ marginTop: 12, gap: 8 }}>
-            {activeRoutine.exercises.map((exerciseId) => {
-              const isChecked = !!routineExerciseChecks[exerciseId];
-
-              return (
-                <Pressable
-                  key={`${activeRoutine.id}-${exerciseId}`}
-                  onPress={
-                    activeRoutine?.completedAt
-                      ? undefined
-                      : () => toggleRoutineExercise(exerciseId)
-                  }
-                  style={{
-                    gap: 8,
-                    position: "relative",
-                  }}
-                >
-                  <View
-                    style={{
-                      padding: 16,
-                      backgroundColor: theme.surface,
-                      borderRadius: 16,
-                      marginTop: 2,
-                      borderWidth: 1,
-                      borderColor: isChecked ? theme.xpProgress : theme.border,
-                      flexDirection: "row",
-                      gap: 8,
-                    }}
-                  >
-                    <Checkbox
-                      style={{
-                        borderRadius: 12,
-                        borderColor: theme.textHint,
-                      }}
-                      value={isChecked}
-                      onValueChange={
-                        activeRoutine?.completedAt
-                          ? undefined
-                          : () => toggleRoutineExercise(exerciseId)
-                      }
-                      color={theme.xpProgress}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={{
-                          fontSize: 15,
-                          color: theme.text,
-                          textDecorationLine: isChecked
-                            ? "line-through"
-                            : "none",
-                          fontWeight: fontWeight.semibold,
-                        }}
-                      >
-                        {getExerciseLabel(exerciseId)}
-                      </Text>
-
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          gap: 8,
-                          alignItems: "center",
-                          marginTop: 8,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <View
-                          style={{
-                            paddingHorizontal: 8,
-                            paddingVertical: 4,
-                            borderRadius: 16,
-                            borderColor: theme.primary,
-                            backgroundColor: theme.primarySoft,
-                            borderWidth: 1,
-                          }}
-                        >
-                          <Text
-                            style={{ fontSize: 11, color: theme.primaryLabel }}
-                          >
-                            Custom
-                          </Text>
-                        </View>
-
-                        <View
-                          style={{
-                            paddingHorizontal: 8,
-                            paddingVertical: 4,
-                            borderRadius: 16,
-                            backgroundColor: theme.successSoft,
-                            borderColor: theme.xpProgress,
-                            borderWidth: 1,
-                          }}
-                        >
-                          <Text
-                            style={{ fontSize: 11, color: theme.successStrong }}
-                          >
-                            +
-                            {Math.max(
-                              10,
-                              Math.round(
-                                activeRoutine.xpReward /
-                                  Math.max(activeRoutine.exercises.length, 1),
-                              ),
-                            )}
-                            XP
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <Pressable
-            disabled={
-              isCompleting ||
-              !allExercisesChecked ||
-              !!activeRoutine?.completedAt
-            }
-            onPress={() => {
-              if (activeRoutine?.completedAt) return;
-              void handleCompleteCustomRoutine();
-            }}
-            style={{
-              marginTop: 12,
-              paddingVertical: 10,
-              borderRadius: 12,
-              backgroundColor:
-                activeRoutine.completedAt ||
-                isCompleting ||
-                !allExercisesChecked
-                  ? theme.background
-                  : theme.primary,
-              alignItems: "center",
-              opacity:
-                isCompleting || !allExercisesChecked || !!activeRoutine?.completedAt
-                  ? 0.6
-                  : 1,
-            }}
-          >
-            <Text
-              style={{
-                color:
-                  activeRoutine.completedAt ||
-                  isCompleting ||
-                  !allExercisesChecked
-                    ? theme.textHint
-                    : theme.surface,
-                fontWeight: fontWeight.bold,
-              }}
-            >
-              {isCompleting
-                ? "Memproses..."
-                : activeRoutine.completedAt
-                  ? "Custom routine sudah selesai"
-                  : "Selesaikan custom routine"}
-            </Text>
-          </Pressable>
-        </View>
+          {t("home.noQuests")}
+        </Text>
       )}
 
-      {/* Empty */}
-      {isFetched &&
-        !isPending &&
-        dataQuests?.length === 0 &&
-        !activeRoutine && (
-          <View
-            style={{
-              padding: 20,
-              borderRadius: 16,
-              // borderColor: theme.textHint,
-              borderWidth: 1,
-              backgroundColor: theme.background,
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            <MaterialCommunityIcons
-              color={theme.textHint}
-              name="database-off"
-              size={24}
-            />
-            <Text style={{ color: theme.textHint }}>No quests available</Text>
-          </View>
-        )}
       {/* Quest List */}
-      <View style={{ paddingBottom: 12 }}>
+      <View style={{ paddingBottom: spacing.sm }}>
         {dataQuests?.map((item: QuestsProperties, index: number) => (
           <QuestCard
             refetch={refetch}
@@ -495,7 +244,7 @@ const ListTodayQuests = () => {
           />
         ))}
       </View>
-    </ScrollView>
+    </View>
   );
 };
 

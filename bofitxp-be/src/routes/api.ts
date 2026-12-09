@@ -11,6 +11,7 @@ import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
 import workoutController from "../controllers/workout.controller";
 import streakController from "../controllers/streak.controller";
+import summaryController from "../controllers/summary.controller";
 const router = exporess.Router();
 
 /**
@@ -121,7 +122,7 @@ router.post(
 router.patch(
   "/user/:id",
   authMiddleware,
-  aclMiddleware(["ADMIN"]),
+  aclMiddleware(["ADMIN", "MEMBER"]),
   userController.updateUserById,
 );
 
@@ -533,6 +534,28 @@ router.get(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   streakController.getStatus,
+);
+
+/**
+ * #swagger.tags = ['Summary']
+ * #swagger.summary = 'Ambil ringkasan mingguan'
+ * #swagger.description = 'Mengembalikan ringkasan aktivitas mingguan (Senin–Minggu) dalam timezone user, termasuk perbandingan dengan minggu sebelumnya.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{
+   name: 'weekStart',
+   in: 'query',
+   required: true,
+   type: 'string',
+   description: 'Awal minggu dalam format YYYY-MM-DD (Senin), tidak boleh di masa depan'
+ }]
+ * #swagger.responses[200] = { description: 'Ringkasan mingguan berhasil diambil' }
+ * #swagger.responses[400] = { description: 'weekStart tidak valid atau di masa depan' }
+ */
+router.get(
+  "/summary/weekly",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  summaryController.getWeekly,
 );
 
 export default router;

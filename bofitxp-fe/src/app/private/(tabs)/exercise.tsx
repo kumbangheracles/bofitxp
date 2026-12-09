@@ -1,13 +1,18 @@
-import { AppTheme } from "@/constants/theme";
+import {
+  AppTheme,
+  Fonts,
+  fontSize,
+  fontWeight,
+  radius,
+  spacing,
+} from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -261,6 +266,7 @@ export default function ExerciseScreen() {
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const [tab, setTab] = useState<"katalog" | "routine" | "riwayat">("katalog");
 
   const activeWorkout = useActiveWorkout();
 
@@ -384,330 +390,51 @@ export default function ExerciseScreen() {
     0,
   );
 
+  const goTo = (href: string) => (router.push as (href: string) => void)(href);
+
+  const tabs = [
+    { key: "katalog", label: t("exercise.tabKatalog") },
+    { key: "routine", label: t("exercise.tabRoutine") },
+    { key: "riwayat", label: t("exercise.tabRiwayat") },
+  ] as const;
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <LinearGradient
-          colors={[theme.primary, theme.primaryHover]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroCard}
-        >
-          <View style={styles.heroHeader}>
-            <View style={styles.iconWrap}>
-              <MaterialCommunityIcons
-                name="dumbbell"
-                size={26}
-                color={theme.surface}
-              />
-            </View>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Header */}
+      <View>
+        <Text style={styles.title}>{t("exercise.title")}</Text>
+        <Text style={styles.hint}>{t("exercise.subtitle")}</Text>
+      </View>
 
-            <View style={styles.heroTextWrap}>
-              <Text style={styles.heroTitle}>{t("exercise.title")}</Text>
-              <Text style={styles.heroSubtitle}>{t("exercise.subtitle")}</Text>
-            </View>
-          </View>
-
-          <View style={styles.rewardSummary}>
-            <Text style={styles.rewardLabel}>
-              {t("exercise.aiRewardActive")}
-            </Text>
-            <Text style={styles.rewardValue}>{totalReward} XP</Text>
-          </View>
-        </LinearGradient>
-
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>{t("exercise.category")}</Text>
-          <View style={styles.filterRow}>
-            {(["all", "equipment", "bodyweight"] as const).map((option) => (
-              <Pressable
-                key={option}
-                onPress={() => setSelectedCategory(option)}
-                style={[
-                  styles.filterChip,
-                  selectedCategory === option && styles.filterChipActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.filterChipText,
-                    selectedCategory === option && styles.filterChipTextActive,
-                  ]}
-                >
-                  {categoryLabels[option]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>{t("exercise.targetMuscle")}</Text>
-          <View style={styles.filterRowWrap}>
-            {muscleGroups.map((muscle) => {
-              const active = selectedMuscle === muscle;
-              return (
-                <Pressable
-                  key={muscle}
-                  onPress={() => setSelectedMuscle(muscle)}
-                  style={[styles.filterPill, active && styles.filterPillActive]}
-                >
-                  <Text
-                    style={[
-                      styles.filterPillText,
-                      active && styles.filterPillTextActive,
-                    ]}
-                  >
-                    {muscle === "all"
-                      ? t("exercise.all")
-                      : muscleGroupLabels[muscle]}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>{t("exercise.exerciseList")}</Text>
-
-          {filteredExercises.map((exercise) => {
-            const reward = getAiReward(exercise);
-            const isSelected = selectedForCustom.includes(exercise.id);
-
-            return (
-              <View key={exercise.id} style={styles.card}>
-                <View style={styles.cardHeader}>
-                  <View style={styles.cardTitleWrap}>
-                    <Text style={styles.exerciseName}>{exercise.name}</Text>
-                    <Text style={styles.exerciseType}>
-                      {categoryLabels[exercise.category]}
-                    </Text>
-                  </View>
-
-                  <Pressable
-                    onPress={() => handleToggleCustomExercise(exercise.id)}
-                    style={[
-                      styles.toggleButton,
-                      isSelected && styles.toggleButtonActive,
-                    ]}
-                  >
-                    <Text style={styles.toggleButtonText}>
-                      {isSelected ? t("exercise.selected") : t("exercise.add")}
-                    </Text>
-                  </Pressable>
-                </View>
-
-                <Text style={styles.exerciseDescription}>
-                  {exercise.description}
-                </Text>
-
-                <View style={styles.muscleRow}>
-                  {exercise.muscleGroups.map((muscle) => (
-                    <View
-                      key={`${exercise.id}-${muscle}`}
-                      style={styles.muscleChip}
-                    >
-                      <Text style={styles.muscleChipText}>{muscle}</Text>
-                    </View>
-                  ))}
-                </View>
-
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaText}>
-                    {t("exercise.level")}:{" "}
-                    {difficultyLabels[exercise.difficulty]}
-                  </Text>
-                  <Text style={styles.metaText}>
-                    {exercise.defaultSets} {t("exercise.sets")} ·{" "}
-                    {exercise.defaultReps}
-                  </Text>
-                </View>
-
-                <View style={styles.rewardRow}>
-                  <Text style={styles.rewardChipText}>
-                    {t("exercise.aiReward")}
-                  </Text>
-                  <Text style={styles.rewardChipValue}>{reward.label}</Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
-
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>{t("exercise.customWorkout")}</Text>
-
-          <TextInput
-            value={customName}
-            onChangeText={setCustomName}
-            placeholder={t("exercise.customWorkoutName")}
-            placeholderTextColor={theme.textHint}
-            style={styles.input}
-          />
-
-          <View style={styles.customSelection}>
-            {selectedForCustom.length ? (
-              selectedForCustom.map((id) => {
-                const item = exerciseCatalog.find(
-                  (exercise) => exercise.id === id,
-                );
-
-                if (!item) return null;
-
-                return (
-                  <View key={id} style={styles.customTag}>
-                    <Text style={styles.customTagText}>{item.name}</Text>
-                  </View>
-                );
-              })
-            ) : (
-              <Text style={styles.emptyText}>
-                {t("exercise.selectExercise")}
-              </Text>
-            )}
-          </View>
-
-          <Pressable
-            onPress={handleCreateCustomRoutine}
-            style={styles.primaryButton}
-          >
-            <Text style={styles.primaryButtonText}>
-              {t("exercise.createCustomRoutine")}
-            </Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>{t("exercise.savedRoutines")}</Text>
-          {customRoutines.length === 0 ? (
-            <>
-              {" "}
-              <View
-                style={{
-                  padding: 20,
-                  borderRadius: 16,
-                  // borderColor: theme.textHint,
-                  borderWidth: 1,
-                  backgroundColor: theme.background,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <MaterialCommunityIcons
-                  color={theme.textHint}
-                  name="inbox-outline"
-                  size={24}
-                />
-                <Text style={{ color: theme.textHint }}>
-                  {t("exercise.noCustomQuestAvailble")}
-                </Text>
-              </View>
-            </>
-          ) : (
-            <>
-              {" "}
-              {customRoutines.map((routine) => {
-                const isActive = activeRoutineId === routine.id;
-                const routineReward = routine.exercises.reduce(
-                  (sum, exerciseId) => {
-                    const item = exerciseCatalog.find(
-                      (exercise) => exercise.id === exerciseId,
-                    );
-                    if (!item) return sum;
-                    return sum + getAiReward(item).xp;
-                  },
-                  0,
-                );
-
-                return (
-                  <View key={routine.id} style={styles.routineCard}>
-                    <View style={styles.routineHeader}>
-                      <Text style={styles.routineTitle}>{routine.name}</Text>
-                      <Text style={styles.routineXp}>+{routineReward} XP</Text>
-                      <MaterialCommunityIcons
-                        name="delete"
-                        size={18}
-                        color={theme.textHint}
-                        onPress={(e: any) => {
-                          e.stopPropagation();
-                          handleDeleteCustomRoutine(routine.id);
-                        }}
-                      />
-                    </View>
-
-                    <View style={styles.muscleRow}>
-                      {routine.exercises.map((exerciseId) => {
-                        const item = exerciseCatalog.find(
-                          (exercise) => exercise.id === exerciseId,
-                        );
-
-                        if (!item) return null;
-
-                        return (
-                          <View
-                            key={`${routine.id}-${exerciseId}`}
-                            style={styles.muscleChip}
-                          >
-                            <Text style={styles.muscleChipText}>
-                              {item.name}
-                            </Text>
-                          </View>
-                        );
-                      })}
-                    </View>
-
-                    <Pressable
-                      disabled={!!routine.completedAt}
-                      onPress={() => handleToggleDailyRoutine(routine.id)}
-                      style={[
-                        styles.secondaryButton,
-                        isActive && styles.secondaryButtonActive,
-                        routine.completedAt && styles.secondaryButtonDisabled,
-                      ]}
-                    >
-                      <Text style={styles.secondaryButtonText}>
-                        {routine.completedAt ? (
-                          <> {t("quests.customCompleted")}</>
-                        ) : isActive ? (
-                          <> {t("exercise.dailyActive")}</>
-                        ) : (
-                          <> {t("exercise.useAsDaily")}</>
-                        )}
-                      </Text>
-                    </Pressable>
-                  </View>
-                );
-              })}
-            </>
-          )}
-        </View>
-
+      {/* Aksi utama: mulai workout */}
+      <View style={styles.startBlock}>
         {activeWorkout.draft ? (
           <Pressable
-            onPress={() =>
-              (router.push as (href: string) => void)("/private/workout/active")
-            }
-            style={[styles.primaryButton, { marginBottom: 12 }]}
+            onPress={() => goTo("/private/workout/active")}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              { opacity: pressed ? 0.7 : 1 },
+            ]}
           >
             <Text style={styles.primaryButtonText}>
               {t("exercise.continueWorkout")}
             </Text>
           </Pressable>
         ) : (
-          <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+          <View style={{ flexDirection: "row", gap: spacing.sm }}>
             <Pressable
               onPress={() => {
                 activeWorkout.start(null);
-                (router.push as (href: string) => void)(
-                  "/private/workout/active",
-                );
+                goTo("/private/workout/active");
               }}
-              style={[styles.primaryButton, { flex: 1 }]}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                { flex: 1, opacity: pressed ? 0.7 : 1 },
+              ]}
             >
               <Text style={styles.primaryButtonText}>
                 {t("exercise.startEmptyWorkout")}
@@ -732,11 +459,12 @@ export default function ExerciseScreen() {
                     })) ?? [];
 
                 activeWorkout.start(routine?.id ?? null, initialEntries);
-                (router.push as (href: string) => void)(
-                  "/private/workout/active",
-                );
+                goTo("/private/workout/active");
               }}
-              style={[styles.secondaryButton, { flex: 1 }]}
+              style={({ pressed }) => [
+                styles.secondaryButton,
+                { flex: 1, opacity: pressed ? 0.7 : 1 },
+              ]}
             >
               <Text style={styles.secondaryButtonText}>
                 {t("exercise.startFromRoutine")}
@@ -744,336 +472,563 @@ export default function ExerciseScreen() {
             </Pressable>
           </View>
         )}
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+
+      {/* Tabs */}
+      <View style={styles.tabs}>
+        {tabs.map(({ key, label }) => {
+          const isActive = tab === key;
+          return (
+            <Pressable
+              key={key}
+              onPress={() => setTab(key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              style={[styles.tab, isActive && styles.tabActive]}
+            >
+              <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* ───────── KATALOG ───────── */}
+      {tab === "katalog" && (
+        <>
+          <View style={styles.filterBlock}>
+            <Text style={styles.eyebrow}>{t("exercise.category")}</Text>
+            <View style={styles.chipRow}>
+              {(["all", "equipment", "bodyweight"] as const).map((option) => {
+                const active = selectedCategory === option;
+                return (
+                  <Pressable
+                    key={option}
+                    onPress={() => setSelectedCategory(option)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text
+                      style={[styles.chipText, active && styles.chipTextActive]}
+                    >
+                      {categoryLabels[option]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={styles.filterBlock}>
+            <Text style={styles.eyebrow}>{t("exercise.targetMuscle")}</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ marginHorizontal: -spacing.md }}
+              contentContainerStyle={[
+                styles.chipRow,
+                { paddingHorizontal: spacing.md },
+              ]}
+            >
+              {muscleGroups.map((muscle) => {
+                const active = selectedMuscle === muscle;
+                return (
+                  <Pressable
+                    key={muscle}
+                    onPress={() => setSelectedMuscle(muscle)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text
+                      style={[styles.chipText, active && styles.chipTextActive]}
+                    >
+                      {muscle === "all"
+                        ? t("exercise.all")
+                        : muscleGroupLabels[muscle]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          <View style={styles.section}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.sectionTitle}>
+                {t("exercise.exerciseList")}
+              </Text>
+              <Text style={styles.mono}>{totalReward} XP</Text>
+            </View>
+
+            {filteredExercises.map((exercise, index) => {
+              const reward = getAiReward(exercise);
+              const isSelected = selectedForCustom.includes(exercise.id);
+
+              return (
+                <View
+                  key={exercise.id}
+                  style={[styles.row, index > 0 && styles.rowDivider]}
+                >
+                  <View style={styles.rowBetween}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.exerciseName}>{exercise.name}</Text>
+                      <Text style={styles.eyebrow}>
+                        {categoryLabels[exercise.category]} ·{" "}
+                        {difficultyLabels[exercise.difficulty]}
+                      </Text>
+                    </View>
+                    <Text style={styles.mono}>{reward.label}</Text>
+                  </View>
+
+                  <Text style={styles.description}>{exercise.description}</Text>
+
+                  <Text style={[styles.eyebrow, { marginTop: spacing.sm }]}>
+                    {exercise.muscleGroups
+                      .map((muscle) => muscleGroupLabels[muscle])
+                      .join(" · ")}
+                  </Text>
+                  <Text style={styles.eyebrow}>
+                    {exercise.defaultSets} {t("exercise.sets")} ·{" "}
+                    {exercise.defaultReps}
+                  </Text>
+
+                  <View style={[styles.rowBetween, { marginTop: spacing.sm }]}>
+                    <Pressable
+                      onPress={() => handleToggleCustomExercise(exercise.id)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      style={[
+                        styles.smallButton,
+                        isSelected && styles.smallButtonActive,
+                      ]}
+                    >
+                      <MaterialCommunityIcons
+                        name={isSelected ? "check" : "plus"}
+                        size={14}
+                        color={isSelected ? theme.textInverse : theme.text}
+                      />
+                      <Text
+                        style={[
+                          styles.smallButtonText,
+                          isSelected && { color: theme.textInverse },
+                        ]}
+                      >
+                        {isSelected
+                          ? t("exercise.selected")
+                          : t("exercise.add")}
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t("exercise.progress")}
+                      onPress={() =>
+                        goTo(
+                          `/private/workout/progress/${exercise.id}?name=${encodeURIComponent(exercise.name)}`,
+                        )
+                      }
+                      style={styles.iconButton}
+                    >
+                      <MaterialCommunityIcons
+                        name="chart-line"
+                        size={20}
+                        color={theme.textSecondary}
+                      />
+                    </Pressable>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      )}
+
+      {/* ───────── ROUTINE ───────── */}
+      {tab === "routine" && (
+        <>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              {t("exercise.customWorkout")}
+            </Text>
+
+            <TextInput
+              value={customName}
+              onChangeText={setCustomName}
+              placeholder={t("exercise.customWorkoutName")}
+              placeholderTextColor={theme.textHint}
+              style={styles.input}
+            />
+
+            <View style={styles.chipRow}>
+              {selectedForCustom.length ? (
+                selectedForCustom.map((id) => {
+                  const item = exerciseCatalog.find(
+                    (exercise) => exercise.id === id,
+                  );
+                  if (!item) return null;
+
+                  return (
+                    <View key={id} style={styles.tag}>
+                      <Text style={styles.tagText}>{item.name}</Text>
+                    </View>
+                  );
+                })
+              ) : (
+                <Text style={styles.hint}>{t("exercise.selectExercise")}</Text>
+              )}
+            </View>
+
+            <Pressable
+              onPress={handleCreateCustomRoutine}
+              disabled={!selectedForCustom.length}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                {
+                  marginTop: spacing.md,
+                  opacity: !selectedForCustom.length ? 0.4 : pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              <Text style={styles.primaryButtonText}>
+                {t("exercise.createCustomRoutine")}
+              </Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              {t("exercise.savedRoutines")}
+            </Text>
+
+            {customRoutines.length === 0 ? (
+              <Text style={[styles.hint, styles.empty]}>
+                {t("exercise.noCustomQuestAvailble")}
+              </Text>
+            ) : (
+              customRoutines.map((routine, index) => {
+                const isActive = activeRoutineId === routine.id;
+                const routineReward = routine.exercises.reduce(
+                  (sum, exerciseId) => {
+                    const item = exerciseCatalog.find(
+                      (exercise) => exercise.id === exerciseId,
+                    );
+                    if (!item) return sum;
+                    return sum + getAiReward(item).xp;
+                  },
+                  0,
+                );
+                const names = routine.exercises
+                  .map(
+                    (exerciseId) =>
+                      exerciseCatalog.find(
+                        (exercise) => exercise.id === exerciseId,
+                      )?.name,
+                  )
+                  .filter(Boolean)
+                  .join(" · ");
+
+                return (
+                  <View
+                    key={routine.id}
+                    style={[styles.row, index > 0 && styles.rowDivider]}
+                  >
+                    <View style={styles.rowBetween}>
+                      <Text style={[styles.exerciseName, { flex: 1 }]}>
+                        {routine.name}
+                      </Text>
+                      <Text style={styles.mono}>+{routineReward} XP</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t("exercise.delete")}
+                        onPress={() => handleDeleteCustomRoutine(routine.id)}
+                        style={styles.iconButton}
+                      >
+                        <MaterialCommunityIcons
+                          name="trash-can-outline"
+                          size={20}
+                          color={theme.textHint}
+                        />
+                      </Pressable>
+                    </View>
+
+                    <Text style={styles.description}>{names}</Text>
+
+                    <Pressable
+                      disabled={!!routine.completedAt}
+                      onPress={() => handleToggleDailyRoutine(routine.id)}
+                      style={[
+                        styles.secondaryButton,
+                        { marginTop: spacing.sm },
+                        isActive && styles.secondaryButtonActive,
+                        !!routine.completedAt && { opacity: 0.4 },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.secondaryButtonText,
+                          isActive && { color: theme.textInverse },
+                        ]}
+                      >
+                        {routine.completedAt
+                          ? t("quests.customCompleted")
+                          : isActive
+                            ? t("exercise.dailyActive")
+                            : t("exercise.useAsDaily")}
+                      </Text>
+                    </Pressable>
+                  </View>
+                );
+              })
+            )}
+          </View>
+        </>
+      )}
+
+      {/* ───────── RIWAYAT ───────── */}
+      {tab === "riwayat" && (
+        <View style={styles.section}>
+          <Pressable
+            onPress={() => goTo("/private/workout/history")}
+            style={({ pressed }) => [
+              styles.linkRow,
+              { opacity: pressed ? 0.6 : 1 },
+            ]}
+          >
+            <MaterialCommunityIcons
+              name="history"
+              size={20}
+              color={theme.textSecondary}
+            />
+            <Text style={styles.linkRowText}>{t("exercise.viewHistory")}</Text>
+            <MaterialCommunityIcons
+              name="chevron-right"
+              size={18}
+              color={theme.textHint}
+            />
+          </Pressable>
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
 const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
-    safeArea: {
+    screen: {
       flex: 1,
       backgroundColor: theme.background,
     },
     content: {
-      paddingHorizontal: 16,
-      paddingVertical: 16,
+      paddingTop: 50,
+      paddingHorizontal: spacing.md,
       paddingBottom: 100,
     },
-    heroCard: {
-      borderRadius: 24,
-      padding: 18,
-      marginBottom: 18,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.18,
-      shadowRadius: 18,
-      elevation: 6,
-    },
-    heroHeader: {
+    rowBetween: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 12,
-    },
-    iconWrap: {
-      width: 52,
-      height: 52,
-      borderRadius: 16,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "rgba(255,255,255,0.18)",
-    },
-    heroTextWrap: {
-      flex: 1,
-    },
-    heroTitle: {
-      fontSize: 28,
-      fontWeight: "700",
-      color: theme.surface,
-    },
-    heroSubtitle: {
-      marginTop: 4,
-      fontSize: 13,
-      color: "rgba(255,255,255,0.8)",
-    },
-    rewardSummary: {
-      marginTop: 18,
-      flexDirection: "row",
       justifyContent: "space-between",
-      alignItems: "center",
-      padding: 12,
-      borderRadius: 14,
-      backgroundColor: "rgba(255,255,255,0.14)",
+      gap: spacing.sm,
     },
-    rewardLabel: {
-      fontSize: 12,
-      color: "rgba(255,255,255,0.8)",
-      fontWeight: "600",
-    },
-    rewardValue: {
-      fontSize: 18,
-      fontWeight: "700",
-      color: theme.surface,
-    },
-    sectionWrap: {
-      marginBottom: 18,
-    },
-    sectionTitle: {
-      fontSize: 16,
-      fontWeight: "700",
+    title: {
       color: theme.text,
-      marginBottom: 10,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.semibold,
     },
-    filterRow: {
-      flexDirection: "row",
-      gap: 10,
+    hint: {
+      color: theme.textHint,
+      fontSize: fontSize.sm,
     },
-    filterChip: {
-      paddingVertical: 10,
-      paddingHorizontal: 10,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: theme.surfaceAlt,
-      borderWidth: 1,
-      borderColor: theme.border,
+    eyebrow: {
+      color: theme.textHint,
+      fontSize: fontSize.xs,
     },
-    filterChipActive: {
-      backgroundColor: theme.primarySoft,
-      borderColor: theme.primary,
-    },
-    filterChipText: {
-      fontSize: 12,
-      fontWeight: "600",
+    mono: {
       color: theme.textSecondary,
+      fontFamily: Fonts.mono,
+      fontSize: fontSize.sm,
+      fontVariant: ["tabular-nums"],
     },
-    filterChipTextActive: {
-      color: theme.primary,
-    },
-    filterRowWrap: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 8,
-    },
-    filterPill: {
-      paddingVertical: 8,
-      paddingHorizontal: 10,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.surfaceAlt,
-    },
-    filterPillActive: {
-      backgroundColor: theme.primarySoft,
-      borderColor: theme.primary,
-    },
-    filterPillText: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: theme.textSecondary,
-    },
-    filterPillTextActive: {
-      color: theme.primary,
-    },
-    card: {
-      backgroundColor: theme.surfaceAlt,
-      borderRadius: 18,
-      padding: 16,
-      borderWidth: 1,
-      borderColor: theme.border,
-      marginBottom: 12,
-    },
-    cardHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      gap: 12,
-    },
-    cardTitleWrap: {
-      flex: 1,
-    },
-    exerciseName: {
-      fontSize: 18,
-      fontWeight: "700",
-      color: theme.text,
-      marginBottom: 4,
-    },
-    exerciseType: {
-      fontSize: 11,
-      color: theme.textHint,
-      fontWeight: "600",
-    },
-    toggleButton: {
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderRadius: 10,
-      backgroundColor: theme.elevated,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    toggleButtonActive: {
-      backgroundColor: theme.primarySoft,
-      borderColor: theme.primary,
-    },
-    toggleButtonText: {
-      fontSize: 11,
-      fontWeight: "700",
-      color: theme.text,
-    },
-    exerciseDescription: {
-      fontSize: 13,
-      color: theme.textSecondary,
-      marginTop: 10,
-      lineHeight: 18,
-    },
-    muscleRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 8,
-      marginTop: 12,
-    },
-    muscleChip: {
-      backgroundColor: theme.primarySoft,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: theme.primary,
-    },
-    muscleChipText: {
-      fontSize: 10,
-      fontWeight: "700",
-      color: theme.primaryLabel,
-    },
-    metaRow: {
-      marginTop: 14,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      gap: 10,
-    },
-    metaText: {
-      fontSize: 11,
-      color: theme.textHint,
-      fontWeight: "600",
-    },
-    rewardRow: {
-      marginTop: 16,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingVertical: 10,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      backgroundColor: theme.background,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    rewardChipText: {
-      fontSize: 11,
-      color: theme.textHint,
-      fontWeight: "700",
-    },
-    rewardChipValue: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: theme.xp,
-    },
-    input: {
-      backgroundColor: theme.surfaceAlt,
-      borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      color: theme.text,
-      fontSize: 14,
-      marginBottom: 12,
-    },
-    customSelection: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 8,
-      minHeight: 34,
-      marginBottom: 12,
-    },
-    customTag: {
-      backgroundColor: theme.primarySoft,
-      paddingHorizontal: 10,
-      paddingVertical: 7,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: theme.primary,
-    },
-    customTagText: {
-      fontSize: 11,
-      fontWeight: "600",
-      color: theme.primaryLabel,
-    },
-    emptyText: {
-      fontSize: 12,
-      color: theme.textHint,
-      fontStyle: "italic",
+
+    startBlock: {
+      marginTop: spacing.lg,
     },
     primaryButton: {
-      backgroundColor: theme.primary,
-      borderRadius: 12,
-      paddingVertical: 12,
+      height: 48,
+      borderRadius: radius.md,
       alignItems: "center",
       justifyContent: "center",
+      backgroundColor: theme.text,
     },
     primaryButtonText: {
-      color: theme.surface,
-      fontSize: 14,
-      fontWeight: "700",
-    },
-    routineCard: {
-      backgroundColor: theme.surfaceAlt,
-      borderRadius: 16,
-      padding: 14,
-      borderWidth: 1,
-      borderColor: theme.border,
-      marginBottom: 10,
-    },
-    routineHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      gap: 10,
-      marginBottom: 8,
-    },
-    routineTitle: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: theme.text,
-      flex: 1,
-    },
-    routineXp: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: theme.xp,
+      color: theme.textInverse,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
     },
     secondaryButton: {
-      marginTop: 12,
-      borderRadius: 10,
-      paddingVertical: 10,
+      height: 48,
+      borderRadius: radius.md,
       alignItems: "center",
-      backgroundColor: theme.elevated,
+      justifyContent: "center",
       borderWidth: 1,
       borderColor: theme.border,
     },
     secondaryButtonActive: {
-      backgroundColor: theme.primarySoft,
-      borderColor: theme.primary,
+      backgroundColor: theme.text,
+      borderColor: theme.text,
     },
     secondaryButtonText: {
-      fontSize: 12,
-      fontWeight: "700",
+      color: theme.text,
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.semibold,
+    },
+
+    tabs: {
+      flexDirection: "row",
+      marginTop: spacing.lg,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    tab: {
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: spacing.sm + 2,
+      marginBottom: -StyleSheet.hairlineWidth,
+      borderBottomWidth: 2,
+      borderColor: "transparent",
+    },
+    tabActive: {
+      borderColor: theme.text,
+    },
+    tabText: {
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.regular,
+      color: theme.textHint,
+    },
+    tabTextActive: {
+      fontWeight: fontWeight.semibold,
       color: theme.text,
     },
-    secondaryButtonDisabled: {
-      backgroundColor: theme.background,
+
+    filterBlock: {
+      marginTop: spacing.md,
+    },
+    chipRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: spacing.sm,
+      marginTop: spacing.xs + 2,
+    },
+    chip: {
+      height: 32,
+      paddingHorizontal: spacing.md - 4,
+      borderRadius: radius.full,
+      borderWidth: 1,
       borderColor: theme.border,
-      opacity: 0.5,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    chipActive: {
+      borderColor: theme.text,
+    },
+    chipText: {
+      fontSize: fontSize.sm,
+      color: theme.textSecondary,
+    },
+    chipTextActive: {
+      color: theme.text,
+      fontWeight: fontWeight.semibold,
+    },
+
+    section: {
+      marginTop: spacing.lg,
+    },
+    sectionTitle: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
+    },
+
+    row: {
+      paddingVertical: spacing.md,
+    },
+    rowDivider: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    exerciseName: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
+    },
+    description: {
+      marginTop: spacing.xs + 2,
+      color: theme.textSecondary,
+      fontSize: fontSize.sm,
+      lineHeight: 18,
+    },
+    smallButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.xs,
+      height: 32,
+      paddingHorizontal: spacing.md - 4,
+      borderRadius: radius.full,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    smallButtonActive: {
+      backgroundColor: theme.text,
+      borderColor: theme.text,
+    },
+    smallButtonText: {
+      color: theme.text,
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.medium,
+    },
+    iconButton: {
+      width: 44,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    input: {
+      marginTop: spacing.sm,
+      height: 48,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      paddingHorizontal: spacing.md,
+      color: theme.text,
+      fontSize: fontSize.md,
+    },
+    tag: {
+      paddingVertical: 4,
+      paddingHorizontal: spacing.sm + 2,
+      borderRadius: radius.full,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    tagText: {
+      color: theme.textSecondary,
+      fontSize: fontSize.xs,
+    },
+    empty: {
+      paddingVertical: spacing.lg,
+      textAlign: "center",
+    },
+
+    linkRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      minHeight: 56,
+    },
+    linkRowText: {
+      flex: 1,
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.medium,
     },
   });

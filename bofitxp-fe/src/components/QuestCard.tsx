@@ -1,13 +1,13 @@
 import {
-  spacing,
-  fontWeight,
   fontSize,
-  exerciseStyle,
-  difficultyStyle,
+  fontWeight,
+  Fonts,
+  palette,
+  radius,
+  spacing,
 } from "@/constants/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import Checkbox from "expo-checkbox";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -15,7 +15,13 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { Pressable, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useFadeInLeft } from "@/hooks/use-fadein-left";
 import { QuestsProperties } from "@/types/quests.type";
 import useFinishedQuest from "@/hooks/use-finished-quest";
@@ -28,7 +34,17 @@ interface QuestCardProps {
   refetch?: () => void;
 }
 
-const QuestCard = ({ item, index = 0, trigger, refetch }: QuestCardProps) => {
+const CHECK_SIZE = 24;
+
+const DIFFICULTY_LEVEL: Record<string, number> = {
+  easy: 1,
+  medium: 2,
+  hard: 3,
+};
+
+const BAR_HEIGHTS = [5, 8, 11] as const;
+
+const QuestCard = ({ item, index = 0, trigger }: QuestCardProps) => {
   const theme = useAppTheme();
   const progress = useSharedValue(0);
 
@@ -39,160 +55,175 @@ const QuestCard = ({ item, index = 0, trigger, refetch }: QuestCardProps) => {
     setChecked,
   } = useFinishedQuest();
   const { fadeInLeftStyle } = useFadeInLeft(trigger, index);
+
   useEffect(() => {
-    progress.value = withTiming(checked ? 1 : 0, { duration: 50 });
+    progress.value = withTiming(checked ? 1 : 0, { duration: 150 });
   }, [checked]);
+
   useEffect(() => {
     setChecked(!!item?.is_finished);
   }, [item?.is_finished]);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      borderColor: interpolateColor(
-        progress.value,
-        [0, 1],
-        [theme.elevated, theme.xpProgress],
-      ),
-    };
-  });
+  const ringStyle = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      [theme.textHint, theme.xpProgress],
+    ),
+  }));
 
-  const quest = item;
-  const questType = quest?.quest?.quest_type as keyof typeof exerciseStyle;
-  const difficulty = quest?.quest?.difficulty as keyof typeof difficultyStyle;
+  const fillStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: 0.6 + progress.value * 0.4 }],
+  }));
 
-  const exStyle = exerciseStyle[questType] ?? exerciseStyle.thinking;
-  const difStyle = difficultyStyle[difficulty] ?? difficultyStyle.medium;
+  const quest = item?.quest;
+  const difficulty = String(quest?.difficulty ?? "").toLowerCase();
+  const level = DIFFICULTY_LEVEL[difficulty] ?? 0;
+  const difficultyColor = level === 3 ? theme.danger : theme.textSecondary;
 
   return (
     <Animated.View style={fadeInLeftStyle}>
       <Pressable
-        key={quest?.questId}
-        onPress={() => {
-          handleFinishedQuest(item?.id, item?.questId, item?.quest?.xp_reward);
-          // showToast?.();
-        }}
+        onPress={() =>
+          handleFinishedQuest(item?.id, item?.questId, quest?.xp_reward)
+        }
         disabled={loadingFinished || checked}
-        style={{ gap: 8, position: "relative" }}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked, busy: loadingFinished }}
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.md,
+            minHeight: 56,
+            paddingVertical: spacing.sm + 2,
+          },
+          index > 0 && {
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderColor: theme.border,
+          },
+        ]}
       >
-        {loadingFinished && (
-          <View style={{ position: "absolute", left: 20 }}>
-            <MaterialCommunityIcons name="loading" size={14} />
-          </View>
-        )}
+        {/* Check */}
         <Animated.View
           style={[
             {
-              padding: spacing.md,
-              backgroundColor: theme.surface,
-              borderRadius: 16,
-              marginTop: 12,
-              opacity: loadingFinished ? 0.5 : 1,
-              borderWidth: 1,
-              flexDirection: "row",
-              gap: 8,
+              width: CHECK_SIZE,
+              height: CHECK_SIZE,
+              borderRadius: radius.full,
+              borderWidth: 1.5,
+              alignItems: "center",
+              justifyContent: "center",
             },
-            animatedStyle,
+            ringStyle,
           ]}
         >
-          <Checkbox
-            style={{
-              borderRadius: 16,
-              padding: 10,
-              borderColor: theme.textHint,
-            }}
-            value={checked}
-            color={theme.xpProgress}
-          />
-          <View>
-            <Text
-              style={{
-                fontSize: spacing.md,
-                color: theme.text,
-                textDecorationLine: checked ? "line-through" : "none",
-                fontWeight: fontWeight.semibold,
-              }}
-            >
-              {quest?.quest?.title}
-            </Text>
-            <View
-              style={{
-                flexDirection: "row",
-                gap: 8,
+          <Animated.View
+            style={[
+              {
+                ...StyleSheet.absoluteFill,
+                borderRadius: radius.full,
+                backgroundColor: theme.xpProgress,
                 alignItems: "center",
-                marginTop: 8,
-              }}
-            >
-              {/* Quest type badge */}
-              <View
-                style={{
-                  paddingBlock: 4,
-                  paddingInline: 8,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 4,
-                  borderRadius: 16,
-                  borderColor: exStyle.borderColor,
-                  backgroundColor: exStyle.backgroundColor,
-                  borderWidth: 1,
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="fire"
-                  color={exStyle.color}
-                  size={fontSize.sm}
-                />
-                <Text style={{ fontSize: fontSize.xs, color: exStyle.color }}>
-                  {questType}
-                </Text>
-              </View>
+                justifyContent: "center",
+              },
+              fillStyle,
+            ]}
+          >
+            <MaterialCommunityIcons
+              name="check"
+              size={16}
+              color={palette.textInverse}
+            />
+          </Animated.View>
+          {loadingFinished ? (
+            <ActivityIndicator size="small" color={theme.textHint} />
+          ) : null}
+        </Animated.View>
 
-              {/* Difficulty badge */}
+        {/* Title + meta */}
+        <View style={{ flex: 1, opacity: loadingFinished ? 0.5 : 1 }}>
+          <Text
+            numberOfLines={2}
+            style={{
+              fontSize: fontSize.md,
+              fontWeight: fontWeight.medium,
+              color: checked ? theme.textHint : theme.text,
+              textDecorationLine: checked ? "line-through" : "none",
+            }}
+          >
+            {quest?.title}
+          </Text>
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.sm,
+              marginTop: spacing.xs,
+            }}
+          >
+            {quest?.quest_type ? (
+              <Text style={{ fontSize: fontSize.xs, color: theme.textHint }}>
+                {quest.quest_type}
+              </Text>
+            ) : null}
+
+            {difficulty ? (
               <View
                 style={{
-                  paddingBlock: 4,
-                  paddingInline: 8,
                   flexDirection: "row",
                   alignItems: "center",
-                  gap: 4,
-                  borderRadius: 16,
-                  borderColor: difStyle.borderColor,
-                  backgroundColor: difStyle.backgroundColor,
+                  gap: 6,
+                  paddingVertical: 2,
+                  paddingHorizontal: spacing.sm - 2,
+                  borderRadius: radius.full,
                   borderWidth: 1,
+                  borderColor: theme.border,
+                  opacity: checked ? 0.5 : 1,
                 }}
               >
-                <Text style={{ fontSize: fontSize.xs, color: difStyle.color }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "flex-end",
+                    gap: 2,
+                    height: BAR_HEIGHTS[2],
+                  }}
+                >
+                  {BAR_HEIGHTS.map((height, i) => (
+                    <View
+                      key={height}
+                      style={{
+                        width: 3,
+                        height,
+                        borderRadius: 1,
+                        backgroundColor:
+                          i < level ? difficultyColor : theme.border,
+                      }}
+                    />
+                  ))}
+                </View>
+                <Text style={{ fontSize: fontSize.xs, color: difficultyColor }}>
                   {difficulty}
                 </Text>
               </View>
-
-              {/* XP badge */}
-              <View
-                style={{
-                  paddingBlock: 4,
-                  paddingInline: 8,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 4,
-                  borderRadius: 16,
-                  backgroundColor: theme.successSoft,
-                  borderColor: theme.xpProgress,
-                  borderWidth: 1,
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="lightning-bolt-outline"
-                  color={theme.successStrong}
-                  size={fontSize.sm}
-                />
-                <Text
-                  style={{ fontSize: fontSize.xs, color: theme.successStrong }}
-                >
-                  +{quest?.quest?.xp_reward}XP
-                </Text>
-              </View>
-            </View>
+            ) : null}
           </View>
-        </Animated.View>
+        </View>
+
+        {/* XP */}
+        <Text
+          style={{
+            fontFamily: Fonts.mono,
+            fontSize: fontSize.sm,
+            fontVariant: ["tabular-nums"],
+            color: checked ? theme.textHint : theme.textSecondary,
+          }}
+        >
+          +{quest?.xp_reward} XP
+        </Text>
       </Pressable>
     </Animated.View>
   );

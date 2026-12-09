@@ -3,6 +3,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import {
   loginValidateSchema,
   loginWithDeviceSchema,
+  TDevice,
   TLogin,
   TLoginWithDevice,
 } from "@/utils/validation/user.validation";
@@ -12,7 +13,7 @@ import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
 import Toast from "react-native-toast-message";
 import i18n from "@/i18n";
-import { deviceInfo } from "@/helpers/deviceInfo";
+import { getDeviceInfo } from "@/helpers/deviceInfo";
 const useLogin = () => {
   const authServices = new AuthService();
   const { login: loginSaveToken } = useAuth();
@@ -22,8 +23,8 @@ const useLogin = () => {
     formState: { errors },
     reset,
     setError,
-  } = useForm<TLoginWithDevice>({
-    resolver: yupResolver(loginWithDeviceSchema),
+  } = useForm<TLogin>({
+    resolver: yupResolver(loginValidateSchema),
   });
 
   const { mutate: mutateLogin, isPending: isPendingLogin } = useMutation({
@@ -55,12 +56,12 @@ const useLogin = () => {
   });
 
   const handleLogin = async (data: TLogin) => {
+    const deviceInfo = await getDeviceInfo();
+
     const timezone =
       Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
-    mutateLogin({ ...data, deviceInfo, timezone });
+    mutateLogin({ ...data, deviceInfo: deviceInfo as TDevice, timezone });
   };
-
-  console.log("Login check ==========: ", handleLogin);
 
   return { handleLogin, handleSubmit, control, isPendingLogin, errors };
 };

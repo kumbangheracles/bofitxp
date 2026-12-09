@@ -103,6 +103,25 @@ Do not introduce duplicate or contradictory documentation.
 - Never overwrite or discard unrelated work.
 - Do not install dependencies, modify database schemas, perform unrelated refactoring, or create commits unless explicitly requested.
 
+## Agent Skills
+
+Project skills are stored in `.agents/skills/`. Each skill lives in its own folder with a `SKILL.md` as the entry point.
+
+Before starting a task:
+
+1. List the folders in `.agents/skills/` and read the `name` and `description` of each `SKILL.md` (frontmatter or first lines only).
+2. Decide which skills are relevant to the task. If none are relevant, continue without loading any.
+3. Read the full `SKILL.md` of every relevant skill before making changes, and follow its instructions. Read supporting files in the skill folder (templates, scripts, references) only when the skill points to them.
+
+Rules:
+
+- Do not load every skill. Load only what the task needs.
+- If a skill conflicts with this file, the actual source code, or the user's explicit request, stop and report the conflict instead of picking silently. The user's explicit request takes precedence.
+- Skills are guidance, not an unquestionable source of truth. Verify against the implementation, same as `docs/ai-context/`.
+- Do not run scripts bundled in a skill unless the task requires it and the script has been inspected first.
+- If `.agents/skills/` does not exist or is empty, continue normally and do not invent skills.
+- Mention which skills were used in the Final Response.
+
 ## Final Response
 
 After completing a task, report:
@@ -112,4 +131,5 @@ After completing a task, report:
 3. Verification performed and actual results.
 4. Known limitations and risks.
 5. Documentation updates.
-6. Remaining work or unresolved questions.
+6. Skills used from `.agents/skills/` (if any).
+7. Remaining work or unresolved questions.

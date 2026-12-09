@@ -105,6 +105,7 @@ export default {
     generateQuestHint: "Harian berbasis AI",
     openAiCoach: "Buka AI Coach",
     getAdvice: "Dapatkan saran",
+    noQuests: "Belum ada quest hari ini",
   },
 
   quests: {
@@ -209,6 +210,11 @@ export default {
     selectExercise: "Pilih latihan untuk dibangun jadi routine.",
     workoutNumber: "Latihan {{n}}",
     myWorkout: "Latihan Saya",
+    tabKatalog: "Katalog",
+    tabRoutine: "Routine",
+    tabRiwayat: "Riwayat",
+    viewHistory: "Lihat riwayat",
+    progress: "Progres",
   },
 
   aiCoach: {
@@ -374,6 +380,7 @@ export default {
     completedSetRequired: "Selesaikan minimal satu set.",
     saveFailed: "Latihan gagal disimpan. Draft tetap tersimpan.",
     saved: "Latihan berhasil disimpan.",
+    levelUp: "Naik level",
     continueWorkout: "Lanjutkan Latihan",
     startEmptyWorkout: "Mulai Latihan Kosong",
     startFromRoutine: "Mulai dari Routine Saya",
@@ -381,6 +388,21 @@ export default {
     historyEmpty: "Belum ada riwayat latihan.",
     delete: "Hapus Sesi",
     deleteConfirm: "Hapus sesi latihan ini?",
+    restTimer: "Timer istirahat",
+    skip: "Lewati",
+    progress: {
+      title: "Progres Latihan",
+      range30d: "30H",
+      range90d: "90H",
+      rangeAll: "Semua",
+      bestWeight: "Beban terbaik",
+      bestE1rm: "Perkiraan 1RM",
+      bestVolume: "Volume terbaik",
+      noData: "Belum ada sesi untuk latihan ini.",
+      loading: "Memuat...",
+      error: "Gagal memuat progres",
+      chartTitle: "Tren perkiraan 1RM",
+    },
   },
 
   streak: {
@@ -390,5 +412,26 @@ export default {
       "Streak {{current}} hari · Terpanjang {{longest}} hari · {{freezes}} freeze",
     rules:
       "Aktivitas harian berurutan menambah streak. Freeze dapat menutup satu hari bolos.",
+  },
+
+  summary: {
+    cardTitle: "Ringkasan Mingguan",
+    weekOf: "Minggu {{start}} - {{end}}",
+    sessionsCount: "Sesi",
+    activeDays: "Hari Aktif",
+    volume: "Volume",
+    quests: "Quest",
+    xpEarned: "XP Diterima",
+    vsLastWeek: "vs Minggu Lalu",
+    sessions: "sesi",
+    noPreviousData: "Tidak ada data sebelumnya",
+    currentStreak: "Streak Saat Ini",
+    days: "hari",
+    newPRs: "PR Baru",
+    emptyTitle: "Tidak ada aktivitas minggu ini",
+    emptySubtitle: "Mulai latihan untuk melihat progres mingguanmu",
+    startWorkout: "Mulai Latihan",
+    loading: "Memuat...",
+    error: "Gagal memuat ringkasan",
   },
 } as const;

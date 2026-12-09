@@ -1,20 +1,16 @@
-import AppGradButton from "@/components/app-gradient-btn";
-import QuestCard from "@/components/QuestCard";
-import AnimatedTabButton from "@/components/Quests/AnimatedTabButton";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { Text } from "react-native";
-import Loader from "@/components/ui/loaders";
 import {
-  difficultyStyle,
-  exerciseStyle,
+  fontSize,
   fontWeight,
+  Fonts,
+  radius,
   spacing,
 } from "@/constants/theme";
+import QuestCard from "@/components/QuestCard";
+import Loader from "@/components/ui/loaders";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { useFadeInLeft } from "@/hooks/use-fadein-left";
 import useGenerateUserQuest from "@/hooks/use-generate-user-quests";
 import useUserQuests from "@/hooks/use-user-quests";
+import { useTranslation } from "@/hooks/use-translation";
 import {
   QuestCategory,
   QuestCategoryType,
@@ -22,17 +18,23 @@ import {
 } from "@/types/quests.type";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ComponentProps, useEffect, useState } from "react";
-import { View, ScrollView } from "react-native";
-import { useTranslation } from "@/hooks/use-translation";
+import { ComponentProps } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
+// Tetap di-export: mungkin masih di-import komponen lain
 export interface QuestCategoryTab {
   id: number;
   key: string;
   title: string;
   iconName: ComponentProps<typeof MaterialCommunityIcons>["name"];
 }
-
 
 const QuestsPage = () => {
   const theme = useAppTheme();
@@ -46,405 +48,194 @@ const QuestsPage = () => {
       : params.tab === QuestCategory.SPECIAL
         ? QuestCategory.SPECIAL
         : QuestCategory.DAILY;
-  const questCat: QuestCategoryTab[] = [
-    { id: 1, key: QuestCategory.DAILY, title: t("quests.daily"), iconName: "calendar" },
-    { id: 2, key: QuestCategory.WEEKLY, title: t("quests.weekly"), iconName: "recycle" },
-    { id: 3, key: QuestCategory.SPECIAL, title: t("quests.special"), iconName: "trophy" },
+
+  const tabs = [
+    { key: QuestCategory.DAILY, title: t("quests.daily") },
+    { key: QuestCategory.WEEKLY, title: t("quests.weekly") },
+    { key: QuestCategory.SPECIAL, title: t("quests.special") },
   ];
 
-
-
-
-  const {
-    handleGenerateUserQuests,
-    isLoading: loadingGenerate,
-    setLoading: setLoadingGenerate,
-  } = useGenerateUserQuest();
+  const { handleGenerateUserQuests, isLoading: loadingGenerate } =
+    useGenerateUserQuest();
 
   const {
     data: listQuests,
     isPending,
     isFetched,
     refetch,
-    error,
-  } = useUserQuests({
-    questCategory: activeTab,
-  });
+  } = useUserQuests({ questCategory: activeTab });
 
-  const mockQuestsDaily = [
-    {
-      id: 1,
-      title: "Complete 3 sets of bench press",
-      exercise: "Lifting",
-      difficulity: "Medium",
-      exp: 80,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 2,
-      title: "Run 3 kilometers",
-      exercise: "Cardio",
-      difficulity: "Hard",
-      exp: 150,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 3,
-      title: "Complete 20 push-ups",
-      exercise: "Lifting",
-      difficulity: "Easy",
-      exp: 60,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["easy"],
-    },
-    {
-      id: 4,
-      title: "Morning walk for 30 minutes",
-      exercise: "Cardio",
-      difficulity: "Easy",
-      exp: 70,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["easy"],
-    },
-    {
-      id: 5,
-      title: "Read a book for 30 minutes",
-      exercise: "Thinking",
-      difficulity: "Easy",
-      exp: 50,
-      exStyle: exerciseStyle["thinking"],
-      difStyle: difficultyStyle["easy"],
-    },
-    {
-      id: 6,
-      title: "Complete 4 sets of squats",
-      exercise: "Lifting",
-      difficulity: "Hard",
-      exp: 180,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 7,
-      title: "Cycle for 45 minutes",
-      exercise: "Cardio",
-      difficulity: "Medium",
-      exp: 110,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 8,
-      title: "Solve 5 logic puzzles",
-      exercise: "Thinking",
-      difficulity: "Medium",
-      exp: 100,
-      exStyle: exerciseStyle["thinking"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 9,
-      title: "Complete 3 sets of shoulder press",
-      exercise: "Lifting",
-      difficulity: "Medium",
-      exp: 90,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 10,
-      title: "Meditate for 20 minutes",
-      exercise: "Thinking",
-      difficulity: "Easy",
-      exp: 65,
-      exStyle: exerciseStyle["thinking"],
-      difStyle: difficultyStyle["easy"],
-    },
-  ];
-
-  const mockQuestWeekly = [
-    {
-      id: 1,
-      title: "Complete 5 workout sessions",
-      exercise: "Lifting",
-      difficulity: "Medium",
-      exp: 300,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 2,
-      title: "Run a total of 15 kilometers",
-      exercise: "Cardio",
-      difficulity: "Hard",
-      exp: 450,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 3,
-      title: "Complete 100 push-ups",
-      exercise: "Lifting",
-      difficulity: "Hard",
-      exp: 400,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 4,
-      title: "Walk for 3 hours this week",
-      exercise: "Cardio",
-      difficulity: "Medium",
-      exp: 250,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 5,
-      title: "Read for 3 hours this week",
-      exercise: "Thinking",
-      difficulity: "Easy",
-      exp: 200,
-      exStyle: exerciseStyle["thinking"],
-      difStyle: difficultyStyle["easy"],
-    },
-    {
-      id: 6,
-      title: "Complete 50 squats",
-      exercise: "Lifting",
-      difficulity: "Easy",
-      exp: 180,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["easy"],
-    },
-    {
-      id: 7,
-      title: "Cycle for 2 hours this week",
-      exercise: "Cardio",
-      difficulity: "Medium",
-      exp: 280,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["medium"],
-    },
-  ];
-
-  const mockQuestSpecial = [
-    {
-      id: 1,
-      title: "Complete a full body workout",
-      exercise: "Lifting",
-      difficulity: "Hard",
-      exp: 500,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 2,
-      title: "Run 10 kilometers in one session",
-      exercise: "Cardio",
-      difficulity: "Hard",
-      exp: 600,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 3,
-      title: "Complete 200 push-ups",
-      exercise: "Lifting",
-      difficulity: "Hard",
-      exp: 550,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 4,
-      title: "Finish a 60-minute cycling session",
-      exercise: "Cardio",
-      difficulity: "Medium",
-      exp: 350,
-      exStyle: exerciseStyle["cardio"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 5,
-      title: "Read an entire book",
-      exercise: "Thinking",
-      difficulity: "Hard",
-      exp: 500,
-      exStyle: exerciseStyle["thinking"],
-      difStyle: difficultyStyle["hard"],
-    },
-    {
-      id: 6,
-      title: "Meditate for 60 minutes",
-      exercise: "Thinking",
-      difficulity: "Medium",
-      exp: 300,
-      exStyle: exerciseStyle["thinking"],
-      difStyle: difficultyStyle["medium"],
-    },
-    {
-      id: 7,
-      title: "Complete 100 squats",
-      exercise: "Lifting",
-      difficulity: "Medium",
-      exp: 350,
-      exStyle: exerciseStyle["lifting"],
-      difStyle: difficultyStyle["medium"],
-    },
-  ];
-
+  const total = listQuests?.length ?? 0;
+  const done =
+    listQuests?.filter((q: QuestsProperties) => q.is_finished).length ?? 0;
 
   return (
-    <ScrollView>
-      <ThemedView
-        style={{
-          paddingInline: spacing.md,
-          paddingTop: 50,
-          paddingBottom: 20,
-          backgroundColor: theme.elevated,
-        }}
-      >
-        <View>
-          <ThemedText>{t("quests.hub")}</ThemedText>
-          <ThemedText style={{ fontWeight: 300, color: theme.textHint }}>
-            {t("quests.dailyChallenges")}
-          </ThemedText>
+    <ScrollView
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={{
+        paddingTop: 50,
+        paddingBottom: spacing.xl,
+        paddingHorizontal: spacing.md,
+      }}
+    >
+      {/* Header */}
+      <View>
+        <Text
+          style={{
+            color: theme.text,
+            fontSize: fontSize.xl,
+            fontWeight: fontWeight.semibold,
+          }}
+        >
+          {t("quests.hub")}
+        </Text>
+        <Text style={{ color: theme.textHint, fontSize: fontSize.sm }}>
+          {t("quests.dailyChallenges")}
+        </Text>
+      </View>
 
-          <ThemedView
-            style={{
-              flexDirection: "row",
-              gap: spacing.sm,
-              width: "100%",
-              justifyContent: "center",
-              alignItems: "center",
-              marginTop: 20,
-              paddingInline: 5,
-              backgroundColor: theme.elevated,
-            }}
-          >
-            {questCat?.map((item) => {
-              const isActive = activeTab === item.key;
-
-              return (
-                <AnimatedTabButton
-                  key={item.id}
-                  item={item}
-                  isActive={isActive}
-                  theme={theme}
-                  spacing={spacing}
-                  onPress={() => {
-                    router.setParams({ tab: item.key });
-                  }}
-                />
-              );
-            })}
-          </ThemedView>
-        </View>
-      </ThemedView>
-
+      {/* Tabs */}
       <View
         style={{
-          justifyContent: "center",
-          width: "100%",
-          alignItems: "center",
-          marginTop: 10,
+          flexDirection: "row",
+          marginTop: spacing.lg,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderColor: theme.border,
         }}
       >
-        <AppGradButton
-          isGrad
-          icon={
-            <MaterialCommunityIcons size={13} name="star" color={theme.text} />
-          }
-          isLoading={loadingGenerate}
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              onPress={() => router.setParams({ tab: tab.key })}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                paddingVertical: spacing.sm + 2,
+                marginBottom: -StyleSheet.hairlineWidth,
+                borderBottomWidth: 2,
+                borderColor: isActive ? theme.text : "transparent",
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: fontSize.md,
+                  fontWeight: isActive
+                    ? fontWeight.semibold
+                    : fontWeight.regular,
+                  color: isActive ? theme.text : theme.textHint,
+                }}
+              >
+                {tab.title}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* Generate */}
+      <View style={{ marginTop: spacing.lg }}>
+        <Pressable
+          disabled={loadingGenerate}
           onPress={async () => {
             const success = await handleGenerateUserQuests(activeTab);
             if (success) refetch();
           }}
-          variantGrad="primary"
-          viewStyle={{ width: 310, padding: 16 }}
-          label={t("quests.generateAi")}
-          title={""}
-        />
-
-        <ThemedText style={{ fontSize: 10, color: theme.textHint }}>
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: spacing.sm,
+            height: 48,
+            borderRadius: radius.md,
+            backgroundColor: theme.text,
+            opacity: pressed || loadingGenerate ? 0.7 : 1,
+          })}
+        >
+          {loadingGenerate ? (
+            <ActivityIndicator size="small" color={theme.textInverse} />
+          ) : (
+            <MaterialCommunityIcons
+              name="star-outline"
+              size={16}
+              color={theme.textInverse}
+            />
+          )}
+          <Text
+            style={{
+              color: theme.textInverse,
+              fontSize: fontSize.md,
+              fontWeight: fontWeight.semibold,
+            }}
+          >
+            {t("quests.generateAi")}
+          </Text>
+        </Pressable>
+        <Text
+          style={{
+            marginTop: spacing.xs + 2,
+            textAlign: "center",
+            fontSize: fontSize.xs,
+            color: theme.textHint,
+          }}
+        >
           {t("quests.generateHint")}
-        </ThemedText>
+        </Text>
       </View>
 
-        {/* <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <ThemedText style={{ fontSize: 14 }}>
-            This Week's Challenges
-          </ThemedText>
-          <ThemedText
+      {/* List header */}
+      {total > 0 ? (
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            marginTop: spacing.lg,
+          }}
+        >
+          <Text
             style={{
-              fontSize: 14,
-              fontWeight: fontWeight.regular,
+              fontFamily: Fonts.mono,
+              fontSize: fontSize.sm,
+              fontVariant: ["tabular-nums"],
               color: theme.textHint,
             }}
           >
-            0/2 Completed
-          </ThemedText>
-        </View> */}
+            {done}/{total}
+          </Text>
+        </View>
+      ) : null}
 
-        {/* Loading */}
-        {isPending && (
-          <View
-            style={{
-              padding: 20,
-              borderRadius: 16,
-              backgroundColor: theme.background,
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            <Loader />
-          </View>
-        )}
+      {/* Loading */}
+      {isPending && (
+        <View style={{ paddingVertical: spacing.xl, alignItems: "center" }}>
+          <Loader />
+        </View>
+      )}
 
-        {/* Empty */}
-        {isFetched && !isPending && listQuests?.length === 0 && (
-          <View
-            style={{
-              padding: 20,
-              borderRadius: 16,
-              // borderColor: theme.textHint,
-              borderWidth: 1,
-              backgroundColor: theme.background,
-              justifyContent: "center",
-              alignItems: "center",
-              marginBlock: 20,
-              gap: 4,
-            }}
-          >
-            <MaterialCommunityIcons
-              color={theme.textHint}
-              name="database-off"
-              size={24}
-            />
-            <Text style={{ color: theme.textHint }}>{t("quests.empty")}</Text>
-          </View>
-        )}
+      {/* Empty */}
+      {isFetched && !isPending && total === 0 && (
+        <Text
+          style={{
+            paddingVertical: spacing.xl,
+            textAlign: "center",
+            fontSize: fontSize.sm,
+            color: theme.textHint,
+          }}
+        >
+          {t("quests.empty")}
+        </Text>
+      )}
 
-        {/* List Quests */}
-
-        {activeTab === "daily" &&
-          listQuests?.map((item: QuestsProperties, index: number) => {
-            return <QuestCard key={item.id} item={item} index={index} />;
-          })}
-
-        {activeTab === "weekly" &&
-          listQuests?.map((item: QuestsProperties, index: number) => {
-            return <QuestCard key={item.id} item={item} index={index} />;
-          })}
-
-        {activeTab === "special" &&
-          listQuests?.map((item: QuestsProperties, index: number) => {
-            return <QuestCard key={item.id} item={item} index={index} />;
-          })}
+      {/* List */}
+      <View>
+        {listQuests?.map((item: QuestsProperties, index: number) => (
+          <QuestCard key={item.id} item={item} index={index} />
+        ))}
+      </View>
     </ScrollView>
   );
 };

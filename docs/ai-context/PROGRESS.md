@@ -630,6 +630,136 @@ Verifikasi:
 - `npx tsc --noEmit` frontend: exit 0
 - `npx tsc --noEmit` backend: exit 0
 
+### Perubahan terbaru yang sudah diverifikasi (2026-12-09): Fase C — Weekly Summary
+
+Fitur ringkasan mingguan telah diimplementasi secara menyeluruh dari backend sampai frontend:
+
+**Backend (baru):**
+- `bofitxp-be/src/types/summary.type.ts` — type `WeeklySummary` dengan nested comparison/PR
+- `bofitxp-be/src/validation/summary.validation.ts` — validasi `weekStart` (format YYYY-MM-DD, valid date, tidak boleh masa depan)
+- `bofitxp-be/src/services/summary.service.ts` — hitung sesi, hari aktif, volume, durasi, quest selesai, XP, PR baru, current streak, dan perbandingan minggu lalu (`sessionsDelta`, `volumeDeltaPct` null jika minggu lalu kosong)
+- `bofitxp-be/src/controllers/summary.controller.ts` — handler `GET /summary/weekly`
+- `bofitxp-be/src/tests/summary.test.ts` — test rentang tanggal Senin–Minggu, timezone offset, addDays lintas bulan, startOfDayUtc, dan diffDateKeys
+
+**Backend (ubah):**
+- `bofitxp-be/src/routes/api.ts` — route `GET /summary/weekly` dengan Swagger docs + ACL (ADMIN/MEMBER)
+- `bofitxp-be/src/docs/swagger.ts` — tag "Summary" ditambahkan, logika penugasan tag untuk route `/summary`
+
+**Frontend (baru):**
+- `bofitxp-fe/src/types/summary.type.ts` — type `WeeklySummary` frontend
+- `bofitxp-fe/src/services/summary.service.ts` — axios `GET /summary/weekly`
+- `bofitxp-fe/src/hooks/use-weekly-summary.ts` — TanStack Query `useWeeklySummary(weekStart)`
+- `bofitxp-fe/src/app/private/summary/weekly.tsx` — layar detail navigasi minggu (prev/next, batasi minggu berjalan), statistik, tren vs minggu lalu, daftar PR baru, streak, empty state dengan CTA "Mulai Latihan"
+
+**Frontend (ubah):**
+- `bofitxp-fe/src/app/private/(tabs)/home.tsx` — kartu "Ringkasan Minggu Ini" (sesi, hari aktif, volume, XP, tren vs minggu lalu) dengan navigasi ke layar detail
+- `bofitxp-fe/src/locales/en/index.ts` + `bofitxp-fe/src/locales/id/index.ts` — section `summary` dengan semua teks EN/ID
+
+**Verifikasi:**
+- `npm test -- --runInBand` di `bofitxp-be`: summary.test.ts semua lulus (6/6). user.test.ts gagal pre-existing, tidak terkait Fase C.
+- `npx tsc --noEmit` di `bofitxp-be` dan `bofitxp-fe`: exit 0, tidak ada error TypeScript.
+- `swagger-docs.test.ts`: lulus.
+- `npm run build` / `prisma generate` di `bofitxp-be`: terhalang EPERM rename query_engine di Windows (masalah lingkungan, bukan kode).
+
+**Bukti utama:**
+- `bofitxp-be/src/routes/api.ts`
+- `bofitxp-be/src/services/summary.service.ts`
+- `bofitxp-be/src/controllers/summary.controller.ts`
+- `bofitxp-be/src/types/summary.type.ts`
+- `bofitxp-be/src/validation/summary.validation.ts`
+- `bofitxp-be/src/tests/summary.test.ts`
+- `bofitxp-be/src/docs/swagger.ts`
+- `bofitxp-fe/src/app/private/summary/weekly.tsx`
+- `bofitxp-fe/src/app/private/(tabs)/home.tsx`
+- `bofitxp-fe/src/hooks/use-weekly-summary.ts`
+- `bofitxp-fe/src/services/summary.service.ts`
+- `bofitxp-fe/src/types/summary.type.ts`
+- `bofitxp-fe/src/locales/en/index.ts`
+- `bofitxp-fe/src/locales/id/index.ts`
+
+Status: Fase C implementation selesai, menunggu verifikasi runtime manual di device/simulator dan regenerasi `swagger_output.json` di environment non-Windows.
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-09): Fase B — Penyelesaian sisa verifikasi streak
+
+Sisa pekerjaan Fase B (verifikasi) telah diimplementasikan dan diuji:
+
+**Baru:**
+- `bofitxp-be/src/services/streakBackfill.service.ts` — logika `computeStreakBackfill` (samakan `longestStreak` dengan `streak`, isi `streakFreezes=0` dan `timezone="Asia/Jakarta"` bila kosong) + runner `backfillStreaks` dengan `dryRun` default dan pagination.
+- `bofitxp-be/src/scripts/backfill-streak.ts` — CLI backfill; aman secara default (dry-run), aktif menulis hanya jika `BACKFILL_APPLY=1`. Didaftarkan sebagai `npm run db:backfill-streak`.
+- `bofitxp-be/src/tests/streak-status.test.ts` — test effective streak: hari kemarin tetap, streak expired menjadi 0, freeze melindungi satu hari terlewat, today-done, tanpa aktivitas, dan batas tengah malam UTC→lokal.
+- `bofitxp-be/src/tests/streak-reminder.test.ts` — test dedup reminder `streak_warning` per hari (dibuat sekali, tidak duplikat, skip bila tidak at-risk).
+- `bofitxp-be/src/tests/streak-backfill.test.ts` — test logika backfill.
+- `bofitxp-be/src/tests/streak.db.test.ts` — integration test Prisma/MongoDB opt-in via `TEST_DATABASE_URL` (transaksi, hari berurutan, same-day, freeze, midnight lokal). Otomatis di-skip bila env tidak diset. Dijalankan terhadap database runtime: 4/4 lulus (test user dibuat dan dibersihkan di `afterAll`).
+
+**Ubah:**
+- `bofitxp-be/src/services/streak.service.ts` — `getStatus(userId, now = new Date())` menerima clock opsional agar perilaku expiry dapat diuji deterministik; controller tetap kompatibel.
+- `bofitxp-be/package.json` — script `db:backfill-streak`.
+
+**Verifikasi:**
+- `npx jest` suite streak unit: 21 lulus; suite DB (dengan `TEST_DATABASE_URL`): 4/4 lulus.
+- `npx tsc --noEmit` backend: exit 0.
+- Dry-run backfill pada database runtime: 10 user dipindai, 0 perlu backfill.
+- Full suite: 61 lulus; 1 gagal pre-existing di `user.test.ts` (tidak terkait streak).
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-09): Fase A — Penyelesaian sisa fitur workout
+
+Sisa fitur Fase A diselesaikan (kecuali black-box manual di device):
+
+**Baru:**
+- `bofitxp-fe/src/components/workout/progress-chart.tsx` — grafik garis `react-native-svg` untuk tren `bestE1rm`, dengan grid, area fill, titik, dan label min/max serta tanggal pertama/terakhir.
+- `bofitxp-fe/src/app/private/workout/progress/[exerciseId].tsx` — layar progres per exercise: pilihan rentang `30D/90D/All`, kartu PR (`maxWeight`, `maxE1rm`, `maxVolume`), state loading/error/empty, dan chart.
+
+**Ubah:**
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx` — melengkapi segmented `Katalog | Routine | Riwayat` (tipe tab `as const` + style `segmentedRow`/`segmentedChip*`), dan menambahkan tombol ikon `chart-line` pada kartu exercise untuk membuka layar progres.
+- `bofitxp-fe/src/app/private/workout/detail/[id].tsx` — nama exercise pada detail sesi dapat diketuk untuk membuka layar progres.
+- `bofitxp-fe/src/app/private/workout/active.tsx` — overlay rest timer 90 detik dipindah dari dalam `ScrollView` ke level `SafeAreaView` agar menutup layar penuh dan tetap bisa di-skip.
+- `bofitxp-fe/src/locales/en/index.ts` + `bofitxp-fe/src/locales/id/index.ts` — key tab, riwayat, progres, dan `workout.progress.*`.
+
+**Catatan verifikasi prefill & rest timer:**
+- Prefill set sudah menggunakan `resolveLastSet` (`GET /exercises/:exerciseId/last-performance`) di `use-active-workout.ts`, dipakai saat `start()` dengan routine dan saat `addExercise()`.
+- Rest timer otomatis 90 detik dengan tombol skip sudah ada di `active.tsx`.
+
+**Verifikasi:**
+- `npx tsc --noEmit` frontend: exit 0.
+- Black-box di simulator/device belum dijalankan pada sesi ini (tetap item manual di TODO).
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-09): Konsistensi desain UI fitur terbaru
+
+Menyelaraskan layar fitur terbaru dengan pola desain `bofitxp-fe/src/constants/theme.ts` (token `useAppTheme()`, `fontSize`/`fontWeight`/`spacing`/`radius`, tidak ada warna hardcoded untuk permukaan/teks).
+
+**Ubah:**
+- `bofitxp-fe/src/app/private/summary/weekly.tsx` — ditulis ulang memakai `SafeAreaView` + `ScrollView`, `theme.*` untuk semua warna (light/dark), token `spacing`/`radius`/`fontSize`/`fontWeight`, dan `ActivityIndicator` untuk loading. Sebelumnya memakai warna putih/`rgba` hardcoded dan `color: "inherit"`.
+- `bofitxp-fe/src/app/private/(tabs)/home.tsx` — kartu Weekly Summary memakai `theme.border` (bukan `theme.elevated`) untuk border konsisten, stats dirender lewat map, dan shimmer tren memakai glyph ASCII.
+- `bofitxp-fe/src/app/private/workout/summary.tsx` — memakai `ThemedText`, token spacing/radius/fontSize/fontWeight, dan key `workout.levelUp`.
+- `bofitxp-fe/src/app/private/workout/progress/[exerciseId].tsx` — dirapikan ke `StyleSheet` + token (menggantikan angka inline), teks on-primary memakai `theme.primaryLabel`.
+- `bofitxp-fe/src/app/private/workout/active.tsx` — overlay rest timer memakai `theme.overlay` (bukan `rgba(0,0,0,0.7)`), kartu modal memakai border/shadow + token, tombol skip tinggi minimum 44.
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx` — teks segmented aktif memakai `theme.primaryLabel`.
+- `bofitxp-fe/src/locales/en/index.ts` + `bofitxp-fe/src/locales/id/index.ts` — key `workout.levelUp`; memperbaiki karakter `weekOf` yang rusak menjadi `{{start}} - {{end}}`.
+
+**Verifikasi:**
+- `npx tsc --noEmit` frontend: exit 0.
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-09): Unslop pass fitur terbaru
+
+Menerapkan skill `unslop` (`.agents/skills/unslop`) pada layar fitur terbaru sesuai arah desain: precise, energetic, quietly competitive; world gym; moment = chart ringkasan mingguan & progres per exercise; signature = angka tabular mono + countdown rest melingkar.
+
+**Pass yang diterapkan (Spacing → Color → Icons → Copy → Type → Layout → Details → Visuals → Motion):**
+- `workout/summary.tsx` — ikon `check-circle`/`arrow-up-bold-circle`, angka XP/durasi/volume tabular, bobot 600, tag `PR` mono; locale `workout.levelUp` tanpa tanda seru.
+- `workout/progress/[exerciseId].tsx` — header pakai `chevron-left`, kartu PR tabular, chip rentang bobot 600, teks on-primary `theme.primaryLabel`.
+- `components/workout/progress-chart.tsx` — satu aksen (`theme.primary`) untuk garis/titik/area (sebelumnya campur `xp`+`primary`), grid hairline muted, label sumbu mono, tanpa dashes.
+- `workout/active.tsx` — header `chevron-left`, jam mono tabular, input set tabular dengan placeholder, toggle set pakai ikon `check`/`close` (bukan glyph), footer dengan hairline, overlay rest pakai `theme.overlay`.
+- `workout/history.tsx` — header ikon, baris seragam, meta tabular, chevron kanan.
+- `workout/detail/[id].tsx` — header ikon, nama exercise + chevron ke progres, baris set tabular, aksi hapus jadi tombol outline danger.
+- `summary/weekly.tsx` — header ikon, angka statistik/info/PR tabular, judul bobot 600.
+- `(tabs)/home.tsx` — kartu streak pakai `theme.surface`/hairline (bukan `theme.border`), freeze pakai ikon `snowflake` (hapus emoji ❄), angka tabular; kartu weekly bobot 600 + tabular; ringkasan streak modal bobot medium.
+- `(tabs)/exercise.tsx` — teks segmented bobot 600, aktif `theme.primaryLabel`.
+- `components/custom-animated-toast.tsx` — toast streak/combo ditulis ulang: kartu tenang (`theme.surface` + hairline), satu elemen terang (badge ikon aksen), motion satu-kali (fade+rise, pop spring badge) menggantikan loop bounce/rotate `Math.sin`, tanpa gradient hue, glow teks, bobot 900, atau tracking. `components/CustomToastManager.tsx` pakai satu ikon + aksen dari theme (danger/warning/combo).
+- `bofitxp-be/src/services/userQuest.service.ts` — judul/subtitle toast combo & challenge dibersihkan dari emoji/karakter rusak menjadi `Combo Streak x2`, `Challenge Boost x3`, dan teks subtitle rapi (`·`); assertion `quest.test.ts` disesuaikan.
+- Locale EN/ID — perbaiki karakter bullet rusak pada `streak.summary` menjadi `·`, `weekOf` memakai `-`.
+
+**Verifikasi:**
+- `npx tsc --noEmit` frontend: exit 0.
+
 ## Kesimpulan
 
 Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.

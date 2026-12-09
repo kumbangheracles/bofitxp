@@ -1,643 +1,424 @@
 import {
-  Animated,
+  Appearance,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  Dimensions,
-  ScrollView,
-  Pressable,
-  Appearance,
   useColorScheme,
+  View,
 } from "react-native";
-
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { fontSize, fontWeight, spacing } from "@/constants/theme";
+import { useState } from "react";
+import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+
+import {
+  AppTheme,
+  Fonts,
+  fontSize,
+  fontWeight,
+  radius,
+  spacing,
+} from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
-import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useMemo, useRef, useState } from "react";
-import ListTodayQuests from "@/components/Home/ListTodayQuests";
-import { router } from "expo-router";
-import { usePressScale } from "@/hooks/use-press-scale";
 import { useAuth } from "@/context/AuthContext";
+import { useCustomToast } from "@/context/CostumToastProvider";
 import useUserQuests from "@/hooks/use-user-quests";
+import { useStreak } from "@/hooks/use-streak";
+import { useWeeklySummary } from "@/hooks/use-weekly-summary";
 import { QuestCategory, QuestsProperties } from "@/types/quests.type";
 import { getLevelThreshold } from "@/helpers/xp";
-import { useCustomToast } from "@/context/CostumToastProvider";
-import { useStreak } from "@/hooks/use-streak";
+import ListTodayQuests from "@/components/Home/ListTodayQuests";
 import AppModal from "@/components/app-modal";
-const { width } = Dimensions.get("window");
-export default function index() {
+
+const DAY_MS = 86400000;
+
+// Senin-Minggu minggu ini, berdasarkan timezone device
+function getWeek() {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const get = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  const today = `${get("year")}-${get("month")}-${get("day")}`;
+  const todayUtc = Date.UTC(
+    Number(get("year")),
+    Number(get("month")) - 1,
+    Number(get("day")),
+  );
+  const dow = new Date(todayUtc).getUTCDay();
+  const mondayUtc = todayUtc + (dow === 0 ? -6 : 1 - dow) * DAY_MS;
+
+  const weekdayFmt = new Intl.DateTimeFormat(undefined, {
+    weekday: "narrow",
+    timeZone: "UTC",
+  });
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(mondayUtc + i * DAY_MS);
+    return { key: d.toISOString().slice(0, 10), label: weekdayFmt.format(d) };
+  });
+
+  return { today, days };
+}
+
+type IconButtonProps = {
+  name: keyof typeof MaterialCommunityIcons.glyphMap;
+  label: string;
+  color: string;
+  onPress: () => void;
+};
+
+function IconButton({ name, label, color, onPress }: IconButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.5 : 1,
+      })}
+    >
+      <MaterialCommunityIcons name={name} size={22} color={color} />
+    </Pressable>
+  );
+}
+
+export default function HomeScreen() {
   const { authUser } = useAuth();
   const theme = useAppTheme();
+  const styles = makeStyles(theme);
   const { t } = useTranslation();
-  const colorScheme = useColorScheme();
-  const isDarkMode = colorScheme === "dark";
   const { showToast } = useCustomToast();
-  const translateX = useRef(new Animated.Value(-width)).current;
-  const toggleKnob = useRef(new Animated.Value(isDarkMode ? 30 : 0)).current;
+  const isDarkMode = useColorScheme() === "dark";
+  const [streakModalVisible, setStreakModalVisible] = useState(false);
+
   const { data: listDailyQuest } = useUserQuests({
     questCategory: QuestCategory?.DAILY,
   });
   const { data: streakStatus } = useStreak();
+
+  const { today, days } = getWeek();
+  const { data: weeklySummary } = useWeeklySummary(days[0].key);
+
+  // Level & XP
   const level = authUser?.level ?? 0;
   const xp = authUser?.xp ?? 0;
-
   const currentLevelXp = getLevelThreshold(level);
   const nextLevelXp = getLevelThreshold(level + 1);
+  const span = nextLevelXp - currentLevelXp;
+  const progress =
+    span > 0 ? Math.min(1, Math.max(0, (xp - currentLevelXp) / span)) : 0;
+  const xpLeft = Math.max(0, nextLevelXp - xp);
 
-  const progress = Math.min(
-    1,
-    Math.max(0, (xp - currentLevelXp) / (nextLevelXp - currentLevelXp)),
-  );
-  console.log({
-    level,
-    xp,
-    currentLevelXp,
-    nextLevelXp,
-    progress,
-    percentage: `${progress * 100}%`,
-  });
-  const scaleQuest = usePressScale();
-  const scaleCoach = usePressScale();
-  const completedQuests = listDailyQuest?.filter(
-    (item: QuestsProperties) => item.is_finished === true,
-  );
-  const dailyProgress = useMemo(() => {
-    const total = listDailyQuest?.length ?? 0;
-    const completed = completedQuests?.length ?? 0;
+  // Daily quest
+  const dailyTotal = listDailyQuest?.length ?? 0;
+  const dailyDone =
+    listDailyQuest?.filter((q: QuestsProperties) => q.is_finished === true)
+      .length ?? 0;
+  const dailyPct =
+    dailyTotal === 0 ? 0 : Math.round((dailyDone / dailyTotal) * 100);
 
-    if (total === 0) {
-      return {
-        total: 0,
-        completed: 0,
-        percentage: 0,
-      };
-    }
+  // Weekly summary
+  const delta = weeklySummary?.vsPreviousWeek;
+  const deltaText = delta
+    ? `${delta.sessionsDelta > 0 ? "+" : ""}${delta.sessionsDelta} ${t("summary.sessions")}` +
+      (delta.volumeDeltaPct != null
+        ? ` · ${delta.volumeDeltaPct > 0 ? "+" : ""}${delta.volumeDeltaPct.toFixed(0)}% ${t("summary.volume")}`
+        : ` · ${t("summary.noPreviousData")}`)
+    : "";
 
-    return {
-      total,
-      completed,
-      percentage: Math.round((completed / total) * 100),
-    };
-  }, [listDailyQuest, completedQuests]);
-  useEffect(() => {
-    Animated.loop(
-      Animated.timing(translateX, {
-        toValue: width,
-        duration: 2500,
-        useNativeDriver: true,
-      }),
-    ).start();
-  }, [translateX]);
-
-  useEffect(() => {
-    Animated.spring(toggleKnob, {
-      toValue: isDarkMode ? 30 : 0,
-      friction: 8,
-      tension: 50,
-      useNativeDriver: true,
-    }).start();
-  }, [isDarkMode, toggleKnob]);
-  const streak_list = [
+  const actions = [
     {
-      id: 1,
-      title: t("quests.streak"),
-      label: t("common.days", { count: streakStatus?.current ?? 0 }),
-      icon: (
-        <MaterialCommunityIcons name="fire" size={13} color={theme.combo} />
-      ),
+      key: "quest",
+      icon: "generator-mobile",
+      title: t("home.generateQuest"),
+      hint: t("home.generateQuestHint"),
+      href: "/private/quests",
     },
     {
-      id: 2,
-      title: t("home.totalXP"),
-      label: authUser?.xp?.toLocaleString("id-ID"),
-      icon: (
-        <MaterialCommunityIcons
-          name="lightning-bolt"
-          size={13}
-          color={theme.xp}
-        />
-      ),
+      key: "coach",
+      icon: "badge-account-horizontal",
+      title: t("home.openAiCoach"),
+      hint: t("home.getAdvice"),
+      href: "/private/ai-coach",
     },
-    {
-      id: 3,
-      title: t("home.currentLevel"),
-      label: authUser?.level,
-      icon: (
-        <MaterialCommunityIcons
-          name="trophy"
-          size={13}
-          color={theme.achievement}
-        />
-      ),
-    },
-  ];
-  const [streakModalVisible, setStreakModalVisible] = useState(false);
+  ] as const;
+
   return (
     <>
-      <ScrollView>
-        <ThemedView
-          style={{
-            paddingInline: spacing.md,
-            paddingTop: 50,
-            paddingBottom: 30,
-            backgroundColor: theme.elevated,
-          }}
-        >
-          {/* <SafeAreaView style={styles.safeArea}>
-        <> */}
-          <ThemedView
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              backgroundColor: theme.elevated,
-            }}
-          >
-            <ThemedView style={{ backgroundColor: theme.elevated }}>
-              <ThemedText>{t("home.welcomeBack")}</ThemedText>
-              <ThemedText style={{ fontWeight: 300, color: theme.textHint }}>
-                {t("home.readyToLevelUp")}
-              </ThemedText>
-            </ThemedView>
-            <ThemedView
-              style={{
-                flexDirection: "row",
-                gap: 10,
-                backgroundColor: theme.elevated,
-              }}
-            >
-              <Pressable
-                onPress={() =>
-                  Appearance.setColorScheme(isDarkMode ? "light" : "dark")
-                }
-                accessibilityLabel={
-                  isDarkMode
-                    ? t("account.switchToLight")
-                    : t("account.switchToDark")
-                }
-                style={{
-                  width: 64,
-                  height: 34,
-                  borderRadius: 999,
-                  paddingHorizontal: 4,
-                  justifyContent: "center",
-                  backgroundColor: isDarkMode
-                    ? theme.primarySoft
-                    : theme.border,
-                  borderWidth: 1,
-                  borderColor: isDarkMode ? theme.primaryLabel : theme.border,
-                }}
-              >
-                <Animated.View
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 12,
-                    backgroundColor: theme.surface,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    shadowColor: "#000",
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.2,
-                    shadowRadius: 3,
-                    elevation: 3,
-                    transform: [{ translateX: toggleKnob }],
-                  }}
-                >
-                  <MaterialCommunityIcons
-                    style={{
-                      color: isDarkMode ? theme.achievement : theme.primary,
-                    }}
-                    name={isDarkMode ? "weather-sunny" : "weather-night"}
-                    size={14}
-                  />
-                </Animated.View>
-              </Pressable>
-              <Pressable
-                onPress={() =>
-                  showToast(t("home.greatJob"), t("home.keepItUp"), "success")
-                }
-                style={{
-                  padding: 10,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "50%",
-                  width: 37,
-                  height: 37,
-                  backgroundColor: theme.border,
-                }}
-              >
-                <MaterialCommunityIcons
-                  style={{
-                    color: theme.text,
-                  }}
-                  name="bell"
-                  size={16}
-                />
-              </Pressable>
-              <Pressable
-                onPress={() => router.push("/private/(tabs)/account")}
-                style={{
-                  padding: 10,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "50%",
-                  width: 37,
-                  height: 37,
-                  backgroundColor: theme.border,
-                }}
-              >
-                <MaterialCommunityIcons
-                  style={{
-                    color: theme.text,
-                  }}
-                  name="cog"
-                  size={16}
-                />
-              </Pressable>
-            </ThemedView>
-          </ThemedView>
-
-          {/* Card Section */}
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "center",
-              gap: 20,
-              marginTop: 20,
-            }}
-          >
-            {/* Streak Card */}
-            {streak_list.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => item.id === 1 && setStreakModalVisible(true)}
-                style={{
-                  backgroundColor: theme.border,
-                  padding: 12,
-                  borderColor:
-                    item.id === 1 && streakStatus?.atRisk
-                      ? theme.danger
-                      : theme.textHint,
-                  borderWidth: 1,
-                  borderRadius: 16,
-                  width: "100%",
-                  maxWidth: 100,
-                }}
-              >
-                <View
-                  style={{ flexDirection: "row", gap: 4, alignItems: "center" }}
-                >
-                  <View>{item.icon}</View>
-                  <Text
-                    style={{
-                      color: theme.textSecondary,
-                      fontSize: fontSize.xs,
-                    }}
-                  >
-                    {item.title}
-                  </Text>
-                </View>
-                <Text
-                  style={{ color: theme.text, fontWeight: 700, fontSize: 17 }}
-                >
-                  {item.label}
-                </Text>
-                {item.id === 1 ? (
-                  <>
-                    <Text
-                      style={{
-                        color: theme.primary,
-                        fontSize: fontSize.xs,
-                        marginTop: 4,
-                      }}
-                    >
-                      ❄ {streakStatus?.freezes ?? 0}
-                    </Text>
-                    {streakStatus?.atRisk ? (
-                      <Text
-                        style={{
-                          color: theme.danger,
-                          fontSize: fontSize.xs,
-                          marginTop: 4,
-                        }}
-                      >
-                        {t("streak.atRiskToday")}
-                      </Text>
-                    ) : null}
-                  </>
-                ) : null}
-              </Pressable>
-            ))}
+      <ScrollView
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={styles.content}
+      >
+        {/* Top bar */}
+        <View style={styles.topBar}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.greeting}>{t("home.welcomeBack")}</Text>
+            <Text style={styles.hint}>{t("home.readyToLevelUp")}</Text>
           </View>
-          {/* </> */}
-
-          {/* Level Progress Section */}
-
-          <View
-            style={{
-              padding: spacing.md,
-              backgroundColor: theme.border,
-              borderColor: theme.textHint,
-              borderWidth: 1,
-              borderRadius: 16,
-              marginInline: 8,
-              marginTop: 16,
-            }}
-          >
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-between" }}
-            >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
-              >
-                <View
-                  style={{
-                    padding: 4,
-                    borderRadius: 12,
-                    height: 33,
-                    width: 33,
-                    backgroundColor: theme.primaryLabel,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <MaterialCommunityIcons
-                    size={20}
-                    name="lightning-bolt-outline"
-                    style={{ color: theme.text }}
-                  />
-                </View>
-                <View>
-                  <Text
-                    style={{
-                      color: theme.textSecondary,
-                      fontSize: fontSize.xs,
-                    }}
-                  >
-                    {t("home.currentLevel")} {authUser?.level}
-                  </Text>
-                  <Text style={{ color: theme.text }}>
-                    {authUser?.xp} / {nextLevelXp} XP
-                  </Text>
-                </View>
-              </View>
-
-              <View style={{ alignItems: "flex-end" }}>
-                <Text
-                  style={{ color: theme.textSecondary, fontSize: fontSize.xs }}
-                >
-                  {t("home.toNextLevel")}
-                </Text>
-                <Text
-                  style={{
-                    color: theme.primaryLabel,
-                    fontWeight: fontWeight.bold,
-                  }}
-                >
-                  {nextLevelXp - (authUser?.xp ?? 0)} XP
-                </Text>
-              </View>
-            </View>
-
-            <View
-              style={{
-                marginTop: 10,
-                position: "relative",
-                height: 8,
-                overflow: "hidden",
-                borderRadius: 16,
-              }}
-            >
-              {/* Background */}
-              <View
-                style={{
-                  ...StyleSheet.absoluteFill,
-                  backgroundColor: theme.surface,
-                }}
-              />
-
-              {/* Progress */}
-              <View
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: `${progress * 100}%`,
-                  backgroundColor: theme.primaryMuted,
-                  borderRadius: 12,
-                }}
-              />
-
-              {/* Shine */}
-              <Animated.View
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  bottom: 0,
-                  width: "100%",
-                  transform: [{ translateX }],
-                }}
-              >
-                <LinearGradient
-                  colors={[
-                    "transparent",
-                    "rgba(255, 255, 255, 0.4)",
-                    "transparent",
-                  ]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={StyleSheet.absoluteFill}
-                />
-              </Animated.View>
-            </View>
+          <View style={{ flexDirection: "row" }}>
+            <IconButton
+              name={isDarkMode ? "weather-sunny" : "weather-night"}
+              label={
+                isDarkMode
+                  ? t("account.switchToLight")
+                  : t("account.switchToDark")
+              }
+              color={theme.textSecondary}
+              onPress={() =>
+                Appearance.setColorScheme(isDarkMode ? "light" : "dark")
+              }
+            />
+            <IconButton
+              name="bell-outline"
+              label="Notifications"
+              color={theme.textSecondary}
+              onPress={() =>
+                showToast(t("home.greatJob"), t("home.keepItUp"), "success")
+              }
+            />
+            <IconButton
+              name="cog-outline"
+              label="Settings"
+              color={theme.textSecondary}
+              onPress={() => router.push("/private/(tabs)/account")}
+            />
           </View>
-          {/* {Platform.OS === "web" && <WebBadge />}
-      </SafeAreaView> */}
+        </View>
 
-          {/* Progress, generate & AI COACH */}
-        </ThemedView>
-
-        <View
-          style={{
-            padding: spacing.md,
-            backgroundColor: theme.surface,
-            borderRadius: 16,
-            marginInline: 12,
-            marginTop: 12,
-            borderWidth: 1,
-            borderColor: theme.elevated,
-          }}
-        >
-          <View
-            style={{
-              justifyContent: "space-between",
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
+        {/* Level: angka besar, tanpa kartu */}
+        <View style={styles.levelBlock}>
+          <View style={styles.rowBetween}>
             <View>
-              <Text
-                style={{
-                  fontSize: fontSize.md,
-                  fontWeight: fontWeight.medium,
-                  color: theme.text,
-                }}
-              >
-                {t("home.dailyProgress")}
+              <Text style={styles.eyebrow}>{t("home.currentLevel")}</Text>
+              <Text style={styles.levelNumber}>{level}</Text>
+            </View>
+            <View style={{ alignItems: "flex-end" }}>
+              <Text style={styles.xpText}>
+                {xp.toLocaleString("id-ID")} /{" "}
+                {nextLevelXp.toLocaleString("id-ID")} XP
               </Text>
-              <Text style={{ fontSize: fontSize.sm, color: theme.textHint }}>
+              <Text style={styles.hint}>
+                {t("home.toNextLevel")} {xpLeft.toLocaleString("id-ID")} XP
+              </Text>
+            </View>
+          </View>
+          <View style={styles.track}>
+            <View
+              style={[
+                styles.fill,
+                {
+                  width: `${progress * 100}%`,
+                  backgroundColor: theme.xpProgress,
+                },
+              ]}
+            />
+          </View>
+        </View>
+
+        {/* Streak + strip 7 hari */}
+        <Pressable
+          onPress={() => setStreakModalVisible(true)}
+          style={styles.section}
+        >
+          <View style={styles.rowBetween}>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              <MaterialCommunityIcons
+                name="fire"
+                size={22}
+                color={theme.combo}
+              />
+              <View>
+                <Text style={styles.eyebrow}>{t("quests.streak")}</Text>
+                <Text style={styles.statValue}>
+                  {t("common.days", { count: streakStatus?.current ?? 0 })}
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+            >
+              <MaterialCommunityIcons
+                name="snowflake"
+                size={14}
+                color={theme.textHint}
+              />
+              <Text style={styles.xpText}>{streakStatus?.freezes ?? 0}</Text>
+            </View>
+          </View>
+
+          <View style={[styles.rowBetween, { marginTop: spacing.md }]}>
+            {days.map(({ key, label }) => {
+              const active = streakStatus?.activeDates.includes(key) ?? false;
+              const isToday = key === today;
+              return (
+                <View key={key} style={{ alignItems: "center", gap: 6 }}>
+                  <Text style={styles.dayLabel}>{label}</Text>
+                  <View
+                    style={[
+                      styles.dot,
+                      active && { backgroundColor: theme.combo },
+                      isToday && {
+                        borderWidth: 2,
+                        borderColor: theme.textSecondary,
+                      },
+                    ]}
+                  >
+                    {active ? (
+                      <MaterialCommunityIcons
+                        name="check"
+                        size={14}
+                        color={theme.textInverse}
+                      />
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+
+          {streakStatus?.atRisk ? (
+            <Text style={[styles.hint, { color: theme.danger, marginTop: 12 }]}>
+              {t("streak.atRiskToday")}
+            </Text>
+          ) : null}
+        </Pressable>
+
+        {/* Weekly summary: baris data, bukan kartu */}
+        {weeklySummary ? (
+          <Pressable
+            onPress={() => router.push("/private/summary/weekly")}
+            style={styles.section}
+          >
+            <View style={styles.rowBetween}>
+              <View>
+                <Text style={styles.sectionTitle}>
+                  {t("summary.cardTitle")}
+                </Text>
+                <Text style={styles.hint}>
+                  {weeklySummary.weekStart} - {weeklySummary.weekEnd}
+                </Text>
+              </View>
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={20}
+                color={theme.textHint}
+              />
+            </View>
+            <View style={[styles.rowBetween, { marginTop: spacing.md }]}>
+              {[
+                {
+                  label: t("summary.sessionsCount"),
+                  value: String(weeklySummary.sessions),
+                },
+                {
+                  label: t("summary.activeDays"),
+                  value: String(weeklySummary.activeDays),
+                },
+                {
+                  label: t("summary.volume"),
+                  value: `${weeklySummary.totalVolumeKg.toFixed(0)} kg`,
+                },
+                {
+                  label: t("summary.xpEarned"),
+                  value: String(weeklySummary.xpEarned),
+                },
+              ].map((item) => (
+                <View key={item.label} style={{ flex: 1 }}>
+                  <Text style={styles.eyebrow} numberOfLines={1}>
+                    {item.label}
+                  </Text>
+                  <Text style={styles.statValue}>{item.value}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={[styles.hint, { marginTop: spacing.sm }]}>
+              {deltaText}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {/* Daily progress */}
+        <View style={styles.section}>
+          <View style={styles.rowBetween}>
+            <View>
+              <Text style={styles.sectionTitle}>{t("home.dailyProgress")}</Text>
+              <Text style={styles.hint}>
                 {t("home.questsCompleted", {
-                  completed: dailyProgress.completed,
-                  total: dailyProgress.total,
+                  completed: dailyDone,
+                  total: dailyTotal,
                 })}
               </Text>
             </View>
+            <Text style={styles.statValue}>{dailyPct}%</Text>
+          </View>
+          <View style={styles.track}>
+            <View
+              style={[
+                styles.fill,
+                {
+                  width: `${dailyPct}%`,
+                  backgroundColor: theme.textSecondary,
+                },
+              ]}
+            />
+          </View>
+        </View>
 
-            <Text
-              style={{
-                fontSize: fontSize.xl,
-                color: theme.xpProgress,
-                fontWeight: fontWeight.extrabold,
-              }}
+        {/* Aksi: baris daftar, bukan dua kartu */}
+        <View style={styles.section}>
+          {actions.map((item, index) => (
+            <Pressable
+              key={item.key}
+              onPress={() => router.push(item.href)}
+              style={({ pressed }) => [
+                styles.actionRow,
+                index > 0 && {
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderColor: theme.border,
+                },
+                { opacity: pressed ? 0.6 : 1 },
+              ]}
             >
-              {dailyProgress?.percentage}%
-            </Text>
-          </View>
-
-          <View
-            style={{
-              marginTop: 10,
-              position: "relative",
-              height: 8,
-              overflow: "hidden",
-              borderRadius: 16,
-            }}
-          >
-            <View
-              style={{
-                ...StyleSheet.absoluteFill,
-                backgroundColor: theme.xpProgress,
-                borderRadius: 12,
-                zIndex: 10,
-                width: `${dailyProgress.percentage}%`,
-              }}
-            />
-
-            <View
-              style={{
-                ...StyleSheet.absoluteFill,
-                width: "100%",
-                backgroundColor: theme.border,
-                borderRadius: 12,
-              }}
-            />
-          </View>
-        </View>
-
-        <View
-          style={{
-            padding: 10,
-            flexDirection: "row",
-            gap: 12,
-            justifyContent: "center",
-          }}
-        >
-          <Pressable
-            onPress={() => router.push("/private/quests")}
-            onPressIn={scaleQuest.onPressIn}
-            onPressOut={scaleQuest.onPressOut}
-          >
-            <Animated.View style={scaleQuest.pressScaleStyle}>
-              <View
-                style={{
-                  padding: spacing.md,
-                  borderRadius: 16,
-                  backgroundColor: theme.primaryLabel,
-                  minWidth: 160,
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="generator-mobile"
-                  size={16}
-                  color={theme.text}
-                />
-
-                <Text
-                  style={{
-                    color: theme.text,
-                    fontWeight: fontWeight.bold,
-                    fontSize: fontSize.md,
-                  }}
-                >
-                  {t("home.generateQuest")}
+              <MaterialCommunityIcons
+                name={item.icon}
+                size={20}
+                color={theme.textSecondary}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.actionTitle} numberOfLines={1}>
+                  {item.title}
                 </Text>
-
-                <Text
-                  style={{
-                    color: theme.text,
-
-                    fontSize: fontSize.xs,
-                  }}
-                >
-                  {t("home.generateQuestHint")}
+                <Text style={styles.hint} numberOfLines={2}>
+                  {item.hint}
                 </Text>
               </View>
-            </Animated.View>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push("/private/ai-coach")}
-            onPressIn={scaleCoach.onPressIn}
-            onPressOut={scaleCoach.onPressOut}
-          >
-            <Animated.View style={scaleCoach.pressScaleStyle}>
-              <View
-                style={{
-                  padding: spacing.md,
-                  borderRadius: 16,
-                  backgroundColor: theme.xp,
-                  minWidth: 160,
-                }}
-              >
-                <MaterialCommunityIcons
-                  name="badge-account-horizontal"
-                  size={16}
-                  color={theme.text}
-                />
-                <Text
-                  style={{
-                    color: theme.text,
-                    fontWeight: fontWeight.bold,
-                    fontSize: fontSize.md,
-                  }}
-                >
-                  {t("home.openAiCoach")}
-                </Text>
-                <Text
-                  style={{
-                    color: theme.text,
-
-                    fontSize: fontSize.xs,
-                  }}
-                >
-                  {t("home.getAdvice")}
-                </Text>
-              </View>
-            </Animated.View>
-          </Pressable>
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={18}
+                color={theme.textHint}
+              />
+            </Pressable>
+          ))}
         </View>
 
-        {/* List Quests */}
-        <View style={{ marginInline: 16 }}>
+        {/* List Quests (tidak diubah) */}
+        <View style={{ marginTop: spacing.lg }}>
           <ListTodayQuests />
         </View>
       </ScrollView>
+
       <AppModal
         visible={streakModalVisible}
         onClose={() => setStreakModalVisible(false)}
@@ -645,7 +426,14 @@ export default function index() {
         showCloseIcon
       >
         <View style={{ gap: 12 }}>
-          <Text style={{ color: theme.text, fontWeight: "800", fontSize: 18 }}>
+          <Text
+            style={{
+              color: theme.textSecondary,
+              fontWeight: fontWeight.medium,
+              fontSize: fontSize.md,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
             {t("streak.summary", {
               current: streakStatus?.current ?? 0,
               longest: streakStatus?.longest ?? 0,
@@ -696,3 +484,104 @@ export default function index() {
     </>
   );
 }
+
+const makeStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    content: {
+      paddingTop: 50,
+      paddingBottom: spacing.xl,
+      paddingHorizontal: spacing.md,
+    },
+    topBar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    rowBetween: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    greeting: {
+      color: theme.text,
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
+    },
+    hint: {
+      color: theme.textHint,
+      fontSize: fontSize.sm,
+    },
+    eyebrow: {
+      color: theme.textHint,
+      fontSize: fontSize.xs,
+    },
+    levelBlock: {
+      marginTop: spacing.lg,
+    },
+    levelNumber: {
+      color: theme.text,
+      fontFamily: Fonts.mono,
+      fontSize: fontSize.display,
+      fontWeight: fontWeight.semibold,
+      fontVariant: ["tabular-nums"],
+      lineHeight: 42,
+    },
+    xpText: {
+      color: theme.textSecondary,
+      fontFamily: Fonts.mono,
+      fontSize: fontSize.sm,
+      fontVariant: ["tabular-nums"],
+    },
+    track: {
+      marginTop: spacing.sm,
+      height: 4,
+      borderRadius: radius.full,
+      overflow: "hidden",
+      backgroundColor: theme.backgroundSelected,
+    },
+    fill: {
+      height: "100%",
+      borderRadius: radius.full,
+    },
+    section: {
+      marginTop: spacing.lg,
+      paddingTop: spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    sectionTitle: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
+    },
+    statValue: {
+      color: theme.text,
+      fontFamily: Fonts.mono,
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
+      fontVariant: ["tabular-nums"],
+    },
+    dayLabel: {
+      color: theme.textHint,
+      fontSize: fontSize.xs,
+    },
+    dot: {
+      width: 30,
+      height: 30,
+      borderRadius: radius.full,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: theme.backgroundSelected,
+    },
+    actionRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      paddingVertical: spacing.sm + 2,
+    },
+    actionTitle: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.medium,
+    },
+  });

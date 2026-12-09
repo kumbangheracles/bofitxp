@@ -5,7 +5,14 @@ import {
   useAiCoachSessions,
   useAiCoachActions,
 } from "@/hooks/use-ai-coach";
-import type { AppTheme } from "@/constants/theme";
+import {
+  Fonts,
+  fontSize,
+  fontWeight,
+  radius,
+  spacing,
+  type AppTheme,
+} from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -370,7 +377,6 @@ export default function AiCoachScreen() {
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { authUser } = useAuth();
-  const insets = useSafeAreaInsets();
 
   const { data: sessionsData, isLoading: isLoadingSessions } =
     useAiCoachSessions();
@@ -557,7 +563,7 @@ export default function AiCoachScreen() {
             )}
             {isOptimistic && (
               <View style={styles.optimisticIndicator}>
-                <ActivityIndicator size="small" color={theme.text} />
+                <ActivityIndicator size="small" color={theme.textHint} />
               </View>
             )}
           </View>
@@ -582,6 +588,8 @@ export default function AiCoachScreen() {
     scrollToBottom();
   }, [displayMessages.length, typewriterText, scrollToBottom]);
 
+  const canSend = !!draft.trim() && !!selectedSessionId && !isSendingMessage;
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
@@ -589,78 +597,51 @@ export default function AiCoachScreen() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
       >
-        <LinearGradient
-          colors={[theme.primary, theme.primaryHover]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.heroCard, { marginTop: insets.top + 8 }]}
-        >
-          <View style={styles.heroRow}>
-            <View style={styles.avatarWrap}>
-              <MaterialCommunityIcons
-                name="robot"
-                size={24}
-                color={theme.surface}
-              />
-            </View>
-
-            <View style={styles.heroTextWrap}>
-              <Text style={styles.heroTitle}>AI Coach</Text>
-            </View>
-          </View>
-
-          <View style={styles.statusRow}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Online and ready to coach</Text>
-          </View>
-        </LinearGradient>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>AI Coach</Text>
+          <Text style={styles.hint}>{t("home.getAdvice")}</Text>
+        </View>
 
         {isLoadingSessions || isLoadingMessages ? (
           <View style={styles.loadingWrap}>
-            <ActivityIndicator size="large" color={theme.primary} />
+            <ActivityIndicator size="small" color={theme.textHint} />
           </View>
         ) : (
-          <>
-            <FlatList
-              ref={flatListRef}
-              data={displayMessages}
-              keyExtractor={(item) => item.id}
-              contentContainerStyle={styles.chatList}
-              keyboardShouldPersistTaps="handled"
-              renderItem={renderMessage}
-              ListEmptyComponent={
-                <View style={styles.emptyState}>
-                  <MaterialCommunityIcons
-                    name="message-text-outline"
-                    size={40}
-                    color={theme.textHint}
-                  />
-                  <Text style={styles.emptyText}>
-                    Mulai chat dengan AI Coach
-                  </Text>
-                </View>
-              }
-              ListFooterComponent={() => (
-                <TypingFooter
-                  isSending={isSendingMessage}
-                  styles={{
-                    messageRowLeft: styles.messageRowLeft,
-                    bubble: styles.bubble,
-                    aiBubble: styles.aiBubble,
-                    typingBubble: styles.typingBubble,
-                    typingIndicator: styles.typingIndicator,
-                    typingDot: styles.typingDot,
-                  }}
-                />
-              )}
-            />
-          </>
+          <FlatList
+            ref={flatListRef}
+            data={displayMessages}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.chatList}
+            keyboardShouldPersistTaps="handled"
+            renderItem={renderMessage}
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyText}>Mulai chat dengan AI Coach</Text>
+              </View>
+            }
+            ListFooterComponent={() => (
+              <TypingFooter
+                isSending={isSendingMessage}
+                styles={{
+                  messageRowLeft: styles.messageRowLeft,
+                  bubble: styles.bubble,
+                  aiBubble: styles.aiBubble,
+                  typingBubble: styles.typingBubble,
+                  typingIndicator: styles.typingIndicator,
+                  typingDot: styles.typingDot,
+                }}
+              />
+            )}
+          />
         )}
 
+        {/* Input */}
         <View style={styles.inputRow}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.templateScroll}
             contentContainerStyle={styles.templateMsgContainer}
           >
             {templateMessages.map((message, index) => (
@@ -669,13 +650,14 @@ export default function AiCoachScreen() {
                 onPress={() => handleClickTempMsg(message)}
                 style={({ pressed }) => [
                   styles.templateMsg,
-                  { opacity: pressed ? 0.3 : 1 },
+                  { opacity: pressed ? 0.6 : 1 },
                 ]}
               >
                 <Text style={styles.templateMsgText}>{message}</Text>
               </Pressable>
             ))}
           </ScrollView>
+
           <View style={styles.inputContainer}>
             <TextInput
               value={draft}
@@ -688,20 +670,18 @@ export default function AiCoachScreen() {
 
             <Pressable
               onPress={() => handleSend()}
-              disabled={!draft.trim() || !selectedSessionId || isSendingMessage}
-              style={[
-                styles.sendButton,
-                (!draft.trim() || !selectedSessionId || isSendingMessage) &&
-                  styles.sendButtonDisabled,
-              ]}
+              disabled={!canSend}
+              accessibilityRole="button"
+              accessibilityLabel="Kirim"
+              style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
             >
               {isSendingMessage ? (
-                <ActivityIndicator size="small" color={theme.surface} />
+                <ActivityIndicator size="small" color={theme.textInverse} />
               ) : (
                 <MaterialCommunityIcons
-                  name="send"
-                  size={18}
-                  color={theme.surface}
+                  name="arrow-up"
+                  size={20}
+                  color={theme.textInverse}
                 />
               )}
             </Pressable>
@@ -722,66 +702,32 @@ const createStyles = (theme: AppTheme) =>
       flex: 1,
       backgroundColor: theme.background,
     },
-    heroCard: {
-      marginHorizontal: 14,
-      marginTop: 0,
-      paddingHorizontal: 14,
-      paddingVertical: 14,
-      borderRadius: 24,
-      shadowColor: "#6C3FFF",
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.25,
-      shadowRadius: 20,
-      elevation: 8,
+
+    header: {
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
     },
-    heroRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
+    title: {
+      color: theme.text,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.semibold,
     },
-    avatarWrap: {
-      width: 46,
-      height: 46,
-      borderRadius: 16,
-      backgroundColor: "rgba(255,255,255,0.2)",
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: "rgba(255,255,255,0.35)",
+    hint: {
+      color: theme.textHint,
+      fontSize: fontSize.sm,
     },
-    heroTextWrap: {
-      flex: 1,
-    },
-    heroTitle: {
-      fontSize: 18,
-      fontWeight: "700",
-      color: theme.surface,
-    },
-    statusRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      marginTop: 12,
-    },
-    statusDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: "#7CFFB2",
-    },
-    statusText: {
-      color: "rgba(255,255,255,0.86)",
-      fontSize: 12,
-      fontWeight: "500",
-    },
+
     chatList: {
-      padding: 12,
-      paddingBottom: 18,
+      padding: spacing.md,
+      paddingBottom: spacing.lg,
       flexGrow: 1,
     },
     messageRow: {
       flexDirection: "row",
-      marginBottom: 10,
+      marginBottom: spacing.md,
     },
     messageRowLeft: {
       justifyContent: "flex-start",
@@ -790,52 +736,53 @@ const createStyles = (theme: AppTheme) =>
       justifyContent: "flex-end",
     },
     bubble: {
-      maxWidth: "78%",
-      borderRadius: 18,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      maxWidth: "85%",
     },
+    // Pesan AI: teks polos di atas background, tanpa bubble
     aiBubble: {
-      backgroundColor: theme.surface,
-      borderWidth: 1,
-      borderColor: theme.border,
+      maxWidth: "100%",
+      paddingVertical: spacing.xs,
     },
+    // Pesan user: satu-satunya bubble, netral
     userBubble: {
-      backgroundColor: theme.primary,
+      backgroundColor: theme.elevated,
+      borderRadius: radius.lg,
+      paddingHorizontal: spacing.md - 2,
+      paddingVertical: spacing.sm + 2,
     },
     optimisticRow: {
-      opacity: 0.75,
+      opacity: 0.6,
     },
     optimisticBubble: {
-      borderColor: theme.border,
+      borderWidth: 1,
       borderStyle: "dashed",
+      borderColor: theme.border,
     },
     optimisticIndicator: {
       position: "absolute",
-      right: -22,
-      top: 10,
+      left: -26,
+      top: spacing.sm + 2,
     },
+
     bulletRow: {
       flexDirection: "row",
       alignItems: "flex-start",
-      marginBottom: 4,
+      marginBottom: spacing.xs,
     },
     bullet: {
       marginTop: 1,
       marginRight: 6,
     },
     markdownBullet: {
-      fontSize: 16,
+      fontSize: fontSize.md,
       lineHeight: 22,
-      color: theme.text,
-      fontWeight: "700",
+      color: theme.textSecondary,
+      fontWeight: fontWeight.bold,
     },
+
     typingBubble: {
-      maxWidth: "60%",
-      minHeight: 40,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      borderColor: theme.border,
+      minHeight: 28,
+      paddingVertical: spacing.sm,
     },
     typingIndicator: {
       flexDirection: "row",
@@ -843,25 +790,26 @@ const createStyles = (theme: AppTheme) =>
       alignItems: "center",
     },
     typingDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
+      width: 6,
+      height: 6,
+      borderRadius: radius.full,
       backgroundColor: theme.textHint,
     },
+
     messageText: {
-      fontSize: 14,
+      fontSize: fontSize.md,
       lineHeight: 22,
       color: theme.text,
       textAlign: "left",
     },
     markdownParagraph: {
-      fontSize: 14,
+      fontSize: fontSize.md,
       lineHeight: 22,
       color: theme.text,
-      marginBottom: 4,
+      marginBottom: spacing.xs,
     },
     markdownBold: {
-      fontWeight: "700",
+      fontWeight: fontWeight.bold,
       color: theme.text,
     },
     markdownItalic: {
@@ -870,88 +818,91 @@ const createStyles = (theme: AppTheme) =>
     },
     markdownCode: {
       backgroundColor: theme.elevated,
-      borderRadius: 6,
+      borderRadius: radius.xs,
       paddingHorizontal: 4,
       paddingVertical: 2,
-      fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
-      color: theme.primary,
+      fontFamily: Fonts.mono,
+      color: theme.text,
     },
     userText: {
-      color: theme.surface,
+      color: theme.text,
     },
 
+    inputRow: {
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.md,
+      gap: spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.border,
+      backgroundColor: theme.background,
+    },
+    templateScroll: {
+      marginHorizontal: -spacing.md,
+    },
     templateMsgContainer: {
       flexDirection: "row",
-      gap: 4,
+      gap: spacing.sm,
       alignItems: "center",
+      paddingHorizontal: spacing.md,
     },
     templateMsg: {
-      paddingVertical: 6,
-      paddingHorizontal: 12,
-      borderColor: theme.border,
-      backgroundColor: theme.elevated,
-      borderRadius: 12,
+      height: 32,
+      paddingHorizontal: spacing.md - 4,
+      borderRadius: radius.full,
       borderWidth: 1,
+      borderColor: theme.border,
+      alignItems: "center",
+      justifyContent: "center",
     },
-
     templateMsgText: {
-      color: theme.textHint,
+      color: theme.textSecondary,
+      fontSize: fontSize.sm,
     },
     inputContainer: {
       flexDirection: "row",
       alignItems: "flex-end",
-      gap: 10,
-    },
-    inputRow: {
-      flexDirection: "column",
-      alignItems: "flex-end",
-      gap: 10,
-      paddingHorizontal: 12,
-      paddingTop: 12,
-      paddingBottom: 12,
-      borderTopWidth: 1,
-      borderTopColor: theme.border,
-      backgroundColor: theme.surface,
+      gap: spacing.sm,
     },
     input: {
       flex: 1,
-      minHeight: 46,
+      minHeight: 44,
       maxHeight: 120,
-      borderRadius: 16,
+      borderRadius: radius.xl,
       borderWidth: 1,
       borderColor: theme.border,
-      backgroundColor: theme.elevated,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      backgroundColor: theme.surface,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm + 2,
       color: theme.text,
-      fontSize: 14,
+      fontSize: fontSize.md,
     },
     sendButton: {
-      width: 48,
-      height: 48,
-      borderRadius: 16,
-      backgroundColor: theme.primary,
+      width: 44,
+      height: 44,
+      borderRadius: radius.full,
+      backgroundColor: theme.text,
       alignItems: "center",
       justifyContent: "center",
     },
     sendButtonDisabled: {
-      opacity: 0.5,
+      opacity: 0.3,
     },
+
     emptyState: {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      paddingVertical: 40,
+      paddingVertical: spacing.xxl,
     },
     emptyText: {
-      marginTop: 10,
       color: theme.textHint,
-      fontSize: 14,
+      fontSize: fontSize.sm,
     },
     loadingWrap: {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      paddingVertical: 24,
+      paddingVertical: spacing.lg,
     },
   });

@@ -1,16 +1,14 @@
 import React, { useEffect } from "react";
-import { StyleSheet, Text, View, ViewStyle, TextStyle } from "react-native";
+import { StyleSheet, View, ViewStyle, TextStyle } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
-  withRepeat,
-  withSequence,
-  withTiming,
   FadeInUp,
   FadeOutUp,
 } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
+import { fontSize, fontWeight, radius, spacing } from "@/constants/theme";
+import { useAppTheme } from "@/hooks/use-app-theme";
 
 export interface ToastProps {
   visible: boolean;
@@ -28,86 +26,74 @@ export const AnimatedToast: React.FC<ToastProps> = ({
   title,
   subtitle,
   icons = [],
-  colors = ["#FF7A00", "#FF3D00"] as const,
+  colors,
   containerStyle,
   titleStyle,
   subtitleStyle,
 }) => {
-  const bounceAnim = useSharedValue(1);
-  const rotateAnim = useSharedValue(0);
+  const theme = useAppTheme();
+  const accent = colors?.[0] ?? theme.combo;
+  const badgeScale = useSharedValue(0.7);
 
   useEffect(() => {
     if (visible) {
-      bounceAnim.value = withRepeat(
-        withSequence(
-          withTiming(1.08, { duration: 150 }),
-          withTiming(1, { duration: 150 }),
-        ),
-        -1,
-        true,
-      );
-
-      rotateAnim.value = withRepeat(
-        withSequence(
-          withTiming(-0.03, { duration: 100 }),
-          withTiming(0.03, { duration: 100 }),
-          withTiming(0, { duration: 100 }),
-        ),
-        -1,
-        true,
-      );
+      badgeScale.value = 0.7;
+      badgeScale.value = withSpring(1, { damping: 12, stiffness: 180 });
     } else {
-      bounceAnim.value = 1;
-      rotateAnim.value = 0;
+      badgeScale.value = 0.7;
     }
-  }, [visible]);
+  }, [visible, badgeScale]);
 
-  const animatedTextStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: bounceAnim.value },
-      { rotate: `${rotateAnim.value}rad` },
-    ],
-  }));
-
-  const animatedIconStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: bounceAnim.value * 1.1 },
-      { translateY: Math.sin(bounceAnim.value * 10) * 3 },
-    ],
+  const animatedBadgeStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: badgeScale.value }],
   }));
 
   if (!visible) return null;
 
   return (
     <Animated.View
-      entering={FadeInUp.springify().damping(12)}
-      exiting={FadeOutUp.duration(200)}
+      entering={FadeInUp.duration(260)}
+      exiting={FadeOutUp.duration(180)}
       style={[styles.wrapper, containerStyle]}
     >
-      {icons.length > 0 && (
-        <Animated.View style={[styles.iconContainer, animatedIconStyle]}>
-          {icons.map((icon, index) => (
-            <View key={index} style={styles.iconWrapper}>
-              {icon}
-            </View>
-          ))}
-        </Animated.View>
-      )}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        {icons.length > 0 && (
+          <Animated.View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: theme.backgroundElement,
+                borderColor: accent,
+              },
+              animatedBadgeStyle,
+            ]}
+          >
+            {icons[0]}
+          </Animated.View>
+        )}
 
-      <Animated.Text style={[styles.mainTitle, animatedTextStyle, titleStyle]}>
-        {title}
-      </Animated.Text>
-
-      {subtitle && (
-        <LinearGradient
-          colors={colors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.badgeContainer}
-        >
-          <Text style={[styles.badgeText, subtitleStyle]}>{subtitle}</Text>
-        </LinearGradient>
-      )}
+        <View style={styles.textCol}>
+          <Animated.Text
+            entering={FadeInUp.delay(60).duration(220)}
+            style={[styles.title, { color: theme.text }, titleStyle]}
+          >
+            {title}
+          </Animated.Text>
+          {subtitle ? (
+            <Animated.Text
+              entering={FadeInUp.delay(110).duration(220)}
+              style={[styles.subtitle, { color: theme.textSecondary }, subtitleStyle]}
+            >
+              {subtitle}
+            </Animated.Text>
+          ) : null}
+        </View>
+      </View>
     </Animated.View>
   );
 };
@@ -115,48 +101,43 @@ export const AnimatedToast: React.FC<ToastProps> = ({
 const styles = StyleSheet.create({
   wrapper: {
     position: "absolute",
-    top: "20%",
+    top: "18%",
     alignSelf: "center",
     alignItems: "center",
     zIndex: 9999,
     pointerEvents: "none",
+    paddingHorizontal: spacing.md,
   },
-  iconContainer: {
+  card: {
     flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    maxWidth: 340,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    elevation: 6,
+  },
+  badge: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    alignItems: "center",
     justifyContent: "center",
-    alignItems: "flex-end",
-    marginBottom: -8,
-    gap: 8,
   },
-  iconWrapper: {
-    padding: 4,
+  textCol: { flexShrink: 1, gap: 2 },
+  title: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
   },
-  mainTitle: {
-    fontSize: 36,
-    fontWeight: "900",
-    color: "#FF8800",
-    textAlign: "center",
-    textShadowColor: "rgba(255, 136, 0, 0.7)",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 15,
-    letterSpacing: 1.5,
-  },
-  badgeContainer: {
-    marginTop: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 24,
-    borderRadius: 20,
-    shadowColor: "#FF5722",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  badgeText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 18,
-    textAlign: "center",
-    letterSpacing: 0.5,
+  subtitle: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.regular,
   },
 });

@@ -128,7 +128,7 @@ export class StreakService {
     };
   }
 
-  async getStatus(userId: string) {
+  async getStatus(userId: string, now: Date = new Date()) {
     const user = await prisma.users.findUnique({
       where: { id: userId },
       select: {
@@ -142,7 +142,7 @@ export class StreakService {
     if (!user) throw new Error("User not found");
 
     const timezone = user.timezone || "Asia/Jakarta";
-    const today = formatDateInTimezone(new Date(), timezone);
+    const today = formatDateInTimezone(now, timezone);
     const todayDone = user.lastActiveDate === today;
     const diff = user.lastActiveDate
       ? diffDateKeys(user.lastActiveDate, today)

@@ -5,6 +5,7 @@ import {
   SetLog,
   WorkoutSessionInput,
 } from "@/types/workout.type";
+import { workoutService } from "@/services/workout.service";
 
 const ACTIVE_WORKOUT_KEY = "bofitxp_active_workout";
 
@@ -43,36 +44,71 @@ export function useActiveWorkout() {
   }, [draft, hydrated]);
 
   const persist = (next: ActiveWorkoutDraft | null) => setDraft(next);
+  const resolveLastSet = async (
+    exerciseId: string,
+  ): Promise<{ reps: number; weightKg: number }> => {
+    try {
+      const last = await workoutService.getLastPerformance(exerciseId);
+      const entry = last?.entry;
+      if (!entry) return { reps: 8, weightKg: 0 };
+      const completedSets = entry.sets.filter((s) => s.completed);
+      if (completedSets.length > 0) {
+        const best = completedSets.reduce((prev, cur) =>
+          cur.reps * cur.weightKg > prev.reps * prev.weightKg ? cur : prev,
+        );
+        return { reps: best.reps, weightKg: best.weightKg };
+      }
+      const lastSet = entry.sets[entry.sets.length - 1];
+      if (lastSet) return { reps: lastSet.reps, weightKg: lastSet.weightKg };
+    } catch {
+      // ignore; gunakan default
+    }
+    return { reps: 8, weightKg: 0 };
+  };
+
+  const buildEntry = async (
+    exerciseId: string,
+    exerciseName: string,
+    order: number,
+  ): Promise<ExerciseEntry> => {
+    const { reps, weightKg } = await resolveLastSet(exerciseId);
+    return {
+      exerciseId,
+      exerciseName,
+      order,
+      sets: [{ setNumber: 1, reps, weightKg, completed: false }],
+    };
+  };
+
   const start = (
     routineId?: string | null,
     initialEntries: Array<{ exerciseId: string; exerciseName: string }> = [],
-  ) =>
-    persist({
-      clientId: createClientId(),
-      routineId: routineId ?? null,
-      startedAt: new Date().toISOString(),
-      entries: initialEntries.map((item, order) => ({
-        ...item,
-        order,
-        sets: [{ setNumber: 1, reps: 8, weightKg: 0, completed: false }],
-      })),
+  ) => {
+    void Promise.all(
+      initialEntries.map((item, order) =>
+        buildEntry(item.exerciseId, item.exerciseName, order),
+      ),
+    ).then((entries) => {
+      persist({
+        clientId: createClientId(),
+        routineId: routineId ?? null,
+        startedAt: new Date().toISOString(),
+        entries,
+      });
     });
+  };
 
   const addExercise = (exerciseId: string, exerciseName: string) => {
     if (!draft) return;
     if (draft.entries.some((entry) => entry.exerciseId === exerciseId)) return;
-    persist({
-      ...draft,
-      entries: [
-        ...draft.entries,
-        {
-          exerciseId,
-          exerciseName,
-          order: draft.entries.length,
-          sets: [{ setNumber: 1, reps: 8, weightKg: 0, completed: false }],
-        },
-      ],
-    });
+    void buildEntry(exerciseId, exerciseName, draft.entries.length).then(
+      (entry) => {
+        persist({
+          ...draft,
+          entries: [...draft.entries, entry],
+        });
+      },
+    );
   };
 
   const addSet = (exerciseId: string) => {

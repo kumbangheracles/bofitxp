@@ -1,9 +1,18 @@
-import { Pressable, SafeAreaView, ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import {
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { fontSize, fontWeight, radius, spacing } from "@/constants/theme";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import AppModal from "@/components/app-modal";
-import { useState } from "react";
 import { useDeleteWorkout, useWorkoutSession } from "@/hooks/use-workouts";
 
 export default function WorkoutDetailScreen() {
@@ -20,68 +29,82 @@ export default function WorkoutDetailScreen() {
     );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 100 }}>
-        <Pressable
-          onPress={() => router.back()}
-          style={{ minHeight: 44, justifyContent: "center" }}
-        >
-          <Text style={{ color: theme.text }}>‹</Text>
-        </Pressable>
-        <Text
-          style={{
-            color: theme.text,
-            fontSize: 24,
-            fontWeight: "900",
-            marginBottom: 12,
-          }}
-        >
-          {new Date(session.data.endedAt).toLocaleString()}
-        </Text>
-        {session.data.entries.map((entry) => (
-          <View
-            key={entry.exerciseId}
-            style={{
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
-              borderWidth: 1,
-              borderRadius: 16,
-              padding: 14,
-              marginBottom: 10,
-            }}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+    >
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <Pressable
+            accessibilityLabel={t("common.back")}
+            onPress={() => router.back()}
+            style={styles.iconButton}
           >
-            <Text style={{ color: theme.text, fontWeight: "800" }}>
-              {entry.exerciseName}
-            </Text>
-            {entry.sets.map((set) => (
-              <Text
-                key={set.setNumber}
-                style={{
-                  color: set.completed ? theme.text : theme.textHint,
-                  marginTop: 6,
-                }}
+            <MaterialCommunityIcons
+              name="chevron-left"
+              size={26}
+              color={theme.text}
+            />
+          </Pressable>
+          <Text style={[styles.title, { color: theme.text }]}>
+            {new Date(session.data.endedAt).toLocaleString()}
+          </Text>
+        </View>
+
+        <View style={styles.entries}>
+          {session.data.entries.map((entry) => (
+            <View
+              key={entry.exerciseId}
+              style={[
+                styles.card,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Pressable
+                onPress={() =>
+                  (router.push as (href: string) => void)(
+                    `/private/workout/progress/${entry.exerciseId}?name=${encodeURIComponent(entry.exerciseName)}`,
+                  )
+                }
+                style={styles.entryHeader}
               >
-                {set.setNumber} · {set.reps} reps · {set.weightKg} kg
-              </Text>
-            ))}
-          </View>
-        ))}
+                <Text style={[styles.entryName, { color: theme.text }]}>
+                  {entry.exerciseName}
+                </Text>
+                <MaterialCommunityIcons
+                  name="chevron-right"
+                  size={18}
+                  color={theme.textHint}
+                />
+              </Pressable>
+              {entry.sets.map((set) => (
+                <Text
+                  key={set.setNumber}
+                  style={[
+                    styles.setLine,
+                    {
+                      color: set.completed
+                        ? theme.textSecondary
+                        : theme.textHint,
+                    },
+                  ]}
+                >
+                  {set.setNumber} · {set.reps} reps · {set.weightKg} kg
+                </Text>
+              ))}
+            </View>
+          ))}
+        </View>
+
         <Pressable
           onPress={() => setConfirm(true)}
-          style={{
-            minHeight: 44,
-            borderRadius: 12,
-            backgroundColor: theme.danger,
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: 12,
-          }}
+          style={[styles.dangerButton, { borderColor: theme.danger }]}
         >
-          <Text style={{ color: theme.textInverse, fontWeight: "800" }}>
+          <Text style={[styles.dangerText, { color: theme.danger }]}>
             {t("workout.delete")}
           </Text>
         </Pressable>
       </ScrollView>
+
       <AppModal
         visible={confirm}
         onClose={() => setConfirm(false)}
@@ -107,3 +130,47 @@ export default function WorkoutDetailScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1 },
+  content: { padding: spacing.md, paddingBottom: 100, gap: spacing.md },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingTop: 50,
+  },
+  iconButton: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: { flex: 1, fontSize: fontSize.xl, fontWeight: fontWeight.semibold },
+  entries: { gap: spacing.sm },
+  card: {
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  entryHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 32,
+  },
+  entryName: { fontSize: fontSize.md, fontWeight: fontWeight.semibold },
+  setLine: {
+    fontSize: fontSize.sm,
+    fontVariant: ["tabular-nums"],
+  },
+  dangerButton: {
+    minHeight: 44,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dangerText: { fontSize: fontSize.md, fontWeight: fontWeight.medium },
+});

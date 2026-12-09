@@ -465,15 +465,15 @@ Return only the requested JSON structure.
     const challengeMultiplier = challengeTriggered ? 3 : 1;
 
     const title = comboTriggered
-      ? "🔥 Combo Streak x2"
+      ? "Combo Streak x2"
       : challengeTriggered
-        ? "⚡ Challenge Boost x3"
+        ? "Challenge Boost x3"
         : "";
 
     const subtitle = comboTriggered
-      ? `3 quest daily berturut-turut aktif • bonus +${comboMultiplier}x`
+      ? `3 quest harian berturut-turut aktif · bonus +${comboMultiplier}x`
       : challengeTriggered
-        ? `Quest challenge aktif • bonus +${challengeMultiplier}x untuk quest berikutnya`
+        ? `Bonus +${challengeMultiplier}x untuk quest berikutnya`
         : "";
 
     const toast = title

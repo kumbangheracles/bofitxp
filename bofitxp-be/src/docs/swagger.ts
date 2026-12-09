@@ -25,6 +25,10 @@ const doc = {
       name: "Streak",
       description: "Status streak harian, freeze, dan aktivitas",
     },
+    {
+      name: "Summary",
+      description: "Ringkasan aktivitas mingguan",
+    },
   ],
   servers: [
     {
@@ -153,7 +157,9 @@ swaggerAutogen({ openapi: "3.0.0" })(outputFile, endpointsFiles, doc)
                 ? "Workout"
                 : route.startsWith("/exercise")
                   ? "Exercise"
-                  : "Default";
+                  : route.startsWith("/summary")
+                    ? "Summary"
+                    : "Default";
 
       Object.values(methods as Record<string, any>).forEach(
         (operation: any) => {

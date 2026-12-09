@@ -29,7 +29,7 @@ describe("UserQuestService streak and challenge evaluation", () => {
 
     expect(result.streak.triggered).toBe(true);
     expect(result.streak.multiplier).toBe(2);
-    expect(result.toast?.title).toBe("🔥 Combo Streak x2");
+    expect(result.toast?.title).toBe("Combo Streak x2");
   });
 
   test("mengaktifkan challenge x3 untuk special atau quest hard di atas kemampuan user", () => {
@@ -45,7 +45,7 @@ describe("UserQuestService streak and challenge evaluation", () => {
 
     expect(result.challenge.triggered).toBe(true);
     expect(result.challenge.multiplier).toBe(3);
-    expect(result.toast?.title).toBe("⚡ Challenge Boost x3");
+    expect(result.toast?.title).toBe("Challenge Boost x3");
   });
 
   test("harus merefresh daily quest saat hari baru dimulai", () => {
