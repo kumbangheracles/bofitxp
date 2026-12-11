@@ -760,6 +760,63 @@ Menerapkan skill `unslop` (`.agents/skills/unslop`) pada layar fitur terbaru ses
 **Verifikasi:**
 - `npx tsc --noEmit` frontend: exit 0.
 
+### Perubahan terbaru yang sudah diverifikasi (2026-12-11): Fix dan polish modal pemilih exercise
+
+**Masalah yang ditemukan:**
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx` rusak: katalog exercise terpotong di tengah objek (`description:` tanpa nilai), ada blok katalog duplikat yang menempel setelah blok `StyleSheet`, dan `styles` dibuat di module scope namun memakai `theme` yang tidak ada di scope sehingga gagal di-parse/di-render.
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`: `onPress={handleCreateCustomRoutine}` mengirim `GestureResponderEvent` sebagai argumen `exerciseIds` (type error) dan flow dari modal memanggil `handleCreateCustomRoutine()` setelah `setSelectedForCustom(...)`, sehingga membaca state lama dan routine tidak terbentuk dari pilihan modal.
+- Effect reset `activeRoutineId` memanggil `setState` sinkron di dalam effect (lint error `react-hooks/set-state-in-effect`), serta tersisa kode mati `handleToggleCustomExercise` dan variabel `isSelected` setelah tombol inline dihapus.
+- Modal pemilih exercise terasa sesak: tidak ada padding backdrop, chip/list menempel ke tepi, dan belum mengikuti arah desain `docs/ui.prompt.md`.
+
+**Perbaikan yang sudah dibuat:**
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx` ditulis ulang bersih: katalog 12 exercise lengkap (sama dengan katalog di screen), `createStyles(theme)` dipindah ke module-level factory, memakai `useMemo` untuk style per tema.
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`:
+  - `onPress={() => handleCreateCustomRoutine()}` agar event tidak dikirim sebagai `exerciseIds`.
+  - `handleRoutineFromModal` memanggil `handleCreateCustomRoutine(exerciseIds)` langsung, menghapus ketergantungan pada state async.
+  - Validasi `activeRoutineId` dipindah ke `loadPersistedData` (hanya set bila routine masih ada), lalu effect `setState` dihapus.
+  - Menghapus dead code `handleToggleCustomExercise` dan `isSelected`; `Array<T>` diganti `T[]`.
+- `bofitxp-fe/src/constants/theme.ts`: menambahkan token `onPrimary` (`#FFFFFF`) di `palette`, `darkTheme`, `lightTheme`, dan tipe `AppTheme`, sesuai aturan `docs/ui.prompt.md`.
+- Polish modal sesuai `docs/ui.prompt.md`:
+  - Padding: backdrop `spacing.lg`, header/footer/list memakai `spacing.lg` + border pemisah; kartu `radius.xl`, border, maxHeight 88%.
+  - Violet fungsional: chip aktif border `theme.primary` + teks `primaryLabel`; item terpilih border violet + ikon `primaryLabel`; hanya tombol **Simpan** yang violet solid dengan teks `onPrimary`; tombol Batal outline.
+  - Header dengan judul + subtitle jumlah terpilih, tombol close bulat, list item ber-border dengan ikon bulat, dua tombol full-width, shadow netral (`theme.overlay`), tanpa gradient/glow/emoji/warna hardcode.
+
+**Bukti utama:**
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`
+- `bofitxp-fe/src/constants/theme.ts`
+
+**Verifikasi:**
+- `npx tsc --noEmit` frontend: exit 0, tidak ada error TypeScript.
+- `npx eslint` untuk `CustomRoutineExercisePicker.tsx`, `exercise.tsx`, dan `theme.ts`: 0 error, 0 warning pada file yang disentuh.
+- Verifikasi visual runtime di simulator/device masih perlu dilakukan.
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-11): Fix routine tidak terbuat dari modal Save
+
+**Masalah yang ditemukan:**
+- Setelah menekan **Simpan** di modal pemilih exercise, custom routine tidak terbentuk. Penyebab utama: kartu modal adalah `Pressable` yang di-nest di dalam `Pressable` backdrop, sehingga press pada tombol Simpan/baris bisa tertelan oleh parent dan handler `onSelectExercises` tidak terpanggil.
+- Race hidrasi: `loadPersistedData` memanggil `setCustomRoutines(storedRoutines)` (bukan functional update), berpotensi menimpa routine baru bila user menyimpan sebelum proses baca SecureStore selesai.
+- Tidak ada feedback saat routine berhasil dibuat, dan pilihan modal tetap tersimpan saat modal dibuka lagi (bisa membuat aksi membingungkan).
+
+**Perbaikan yang sudah dibuat:**
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`:
+  - Backdrop diganti `View` dengan `Pressable` `StyleSheet.absoluteFill` sebagai layer tutup; kartu jadi `View` biasa sehingga tidak ada Pressable bersarang yang menelan press.
+  - `handleClose` dan `handleConfirm` eksplisit: konfirmasi memanggil `onSelectExercises(selectedIds)` lalu mereset pilihan; batal/close juga mereset pilihan (tanpa `setState` di dalam effect).
+  - Baris exercise, chip, tombol Batal, dan Simpan kini menerima press secara normal.
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`:
+  - `handleCreateCustomRoutine` memfilter id ke katalog valid, mengembalikan `boolean`, dan hanya menutup modal bila routine benar-benar dibuat.
+  - Hidrasi memakai functional update + merge by id agar tidak menimpa routine yang baru dibuat sebelum baca storage selesai.
+  - Menambahkan `showSuccess(t("workout.saved"))` sebagai konfirmasi visual setelah routine dibuat.
+
+**Bukti utama:**
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`
+
+**Verifikasi:**
+- `npx tsc --noEmit` frontend: exit 0.
+- `npx eslint` pada kedua file: 0 error, 0 warning.
+- Verifikasi runtime di device/simulator tetap disarankan untuk memastikan tombol Simpan dan flow buat routine berjalan end-to-end.
+
 ## Kesimpulan
 
 Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.

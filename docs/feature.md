@@ -278,8 +278,8 @@ Navigasi bottom tab dengan 5 layar utama:
 - Generate quest harian, mingguan, dan spesial melalui AI
 - Tandai quest sebagai selesai
 - Lihat daftar quest per kategori
-- Buat custom routine exercise dengan pilihan latihan
-- Simpan rutinitas latihan kustom
+- Buat custom routine exercise lewat modal pemilih latihan (filter kategori & target otot, pilih multi-latihan)
+- Simpan rutinitas latihan kustom dengan konfirmasi toast
 - Lihat riwayat rutinitas tersimpan
 
 #### Streak
@@ -439,3 +439,13 @@ Backend menyediakan sesi workout idempotent, riwayat, detail, penghapusan, perfo
 - Streak mendukung longest streak, streak freeze, milestone XP, effective streak, dan tanggal aktif 28 hari.
 - `GET /streak` mengembalikan status efektif, `todayDone`, dan `atRisk`.
 - AI Coach reminder job memproses tipe `streak_warning` menggunakan status at-risk yang sama.
+
+## Custom Routine Exercise Picker (UI)
+
+Modal pemilih latihan untuk membuat custom routine di layar Exercise:
+
+- Filter kategori (dengan/tanpa alat) dan target otot; daftar exercise multi-pilih dengan indikator pilihan serta hitungan latihan terpilih.
+- Aksi simpan membuat routine baru, menyimpannya ke SecureStore, menandainya sebagai daily routine aktif, dan menampilkan toast konfirmasi.
+- Backdrop absolute-fill (bukan Pressable bersarang) agar tombol Simpan dan baris latihan selalu menerima press.
+- Styling mengikuti `docs/ui.prompt.md`: padding konsisten, chip/baris terpilih memakai border violet, hanya satu tombol violet solid (Simpan) dengan teks `onPrimary`, tanpa gradient/glow/emoji.
+- Hidrasi routine dari SecureStore memakai merge by id agar routine baru tidak tertimpa saat proses baca storage belum selesai.

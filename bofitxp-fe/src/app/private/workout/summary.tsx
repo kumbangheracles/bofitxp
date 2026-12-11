@@ -249,7 +249,7 @@ const createStyles = (theme: AppTheme) =>
       backgroundColor: theme.primary,
     },
     primaryButtonText: {
-      color: theme.primary,
+      color: theme.text,
       fontSize: fontSize.md,
       fontWeight: fontWeight.semibold,
     },

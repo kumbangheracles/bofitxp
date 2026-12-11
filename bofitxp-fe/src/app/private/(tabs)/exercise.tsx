@@ -19,7 +19,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { showError } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast";
 import {
   CustomRoutine,
   getSelectedDailyRoutineId,
@@ -29,6 +29,7 @@ import {
 } from "@/utils/custom-routine";
 import { router } from "expo-router";
 import { useActiveWorkout } from "@/hooks/use-active-workout";
+import CustomRoutineExercisePicker from "@/components/CustomRoutineExercisePicker";
 
 type EquipmentType = "equipment" | "bodyweight";
 type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -216,7 +217,7 @@ export default function ExerciseScreen() {
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const muscleGroups: Array<"all" | MuscleGroup> = [
+  const muscleGroups: ("all" | MuscleGroup)[] = [
     "all",
     "Otot kaki",
     "Otot punggung",
@@ -259,14 +260,12 @@ export default function ExerciseScreen() {
     "all",
   );
   const [customName, setCustomName] = useState(t("exercise.myWorkout"));
-  const [selectedForCustom, setSelectedForCustom] = useState<string[]>([
-    "barbell-squat",
-    "plank",
-  ]);
+  const [selectedForCustom, setSelectedForCustom] = useState<string[]>([]);
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
   const [hasHydrated, setHasHydrated] = useState(false);
   const [tab, setTab] = useState<"katalog" | "routine" | "riwayat">("katalog");
+  const [showCreateRoutineModal, setShowCreateRoutineModal] = useState(false);
 
   const activeWorkout = useActiveWorkout();
 
@@ -275,8 +274,19 @@ export default function ExerciseScreen() {
       const storedRoutines = await getStoredCustomRoutines();
       const storedActiveId = await getSelectedDailyRoutineId();
 
-      setCustomRoutines(storedRoutines);
-      setActiveRoutineId(storedActiveId);
+      setCustomRoutines((current) => {
+        if (!current.length) return storedRoutines;
+        const existingIds = new Set(current.map((routine) => routine.id));
+        const missing = storedRoutines.filter(
+          (routine) => !existingIds.has(routine.id),
+        );
+        return missing.length ? [...current, ...missing] : current;
+      });
+      setActiveRoutineId(
+        storedRoutines.some((routine) => routine.id === storedActiveId)
+          ? storedActiveId
+          : null,
+      );
       setHasHydrated(true);
     };
 
@@ -292,14 +302,6 @@ export default function ExerciseScreen() {
     if (!hasHydrated) return;
     void setSelectedDailyRoutineId(activeRoutineId);
   }, [activeRoutineId, hasHydrated]);
-
-  useEffect(() => {
-    if (!activeRoutineId) return;
-
-    if (!customRoutines.some((routine) => routine.id === activeRoutineId)) {
-      setActiveRoutineId(null);
-    }
-  }, [activeRoutineId, customRoutines]);
 
   const handleToggleDailyRoutine = (routineId: string) => {
     const routine = customRoutines.find((r) => r.id === routineId);
@@ -347,22 +349,15 @@ export default function ExerciseScreen() {
     });
   }, [selectedCategory, selectedMuscle]);
 
-  const handleToggleCustomExercise = (exerciseId: string) => {
-    setSelectedForCustom((current) => {
-      if (current.includes(exerciseId)) {
-        return current.filter((item) => item !== exerciseId);
-      }
-
-      return [...current, exerciseId];
-    });
-  };
-
-  const handleCreateCustomRoutine = () => {
-    if (!selectedForCustom.length) {
-      return;
+  const handleCreateCustomRoutine = (exerciseIds?: string[]) => {
+    const ids = (exerciseIds ?? selectedForCustom).filter((id) =>
+      exerciseCatalog.some((exercise) => exercise.id === id),
+    );
+    if (!ids.length) {
+      return false;
     }
 
-    const routineReward = selectedForCustom.reduce((sum, id) => {
+    const routineReward = ids.reduce((sum, id) => {
       const exercise = exerciseCatalog.find((item) => item.id === id);
       if (!exercise) return sum;
       return sum + getAiReward(exercise).xp;
@@ -373,7 +368,7 @@ export default function ExerciseScreen() {
       name:
         customName.trim() ||
         t("exercise.workoutNumber", { n: customRoutines.length + 1 }),
-      exercises: selectedForCustom,
+      exercises: ids,
       xpReward: routineReward,
       createdAt: new Date().toISOString(),
       completedAt: null,
@@ -383,6 +378,14 @@ export default function ExerciseScreen() {
     setSelectedForCustom([]);
     setCustomName(t("exercise.myWorkout"));
     setActiveRoutineId(nextRoutine.id);
+    showSuccess(t("workout.saved"));
+    return true;
+  };
+
+  const handleRoutineFromModal = (exerciseIds: string[]) => {
+    if (handleCreateCustomRoutine(exerciseIds)) {
+      setShowCreateRoutineModal(false);
+    }
   };
 
   const totalReward = filteredExercises.reduce(
@@ -421,7 +424,7 @@ export default function ExerciseScreen() {
             ]}
           >
             <Text style={styles.primaryButtonText}>
-              {t("exercise.continueWorkout")}
+              {t("workout.continueWorkout")}
             </Text>
           </Pressable>
         ) : (
@@ -437,7 +440,7 @@ export default function ExerciseScreen() {
               ]}
             >
               <Text style={styles.primaryButtonText}>
-                {t("exercise.startEmptyWorkout")}
+                {t("workout.startEmptyWorkout")}
               </Text>
             </Pressable>
             <Pressable
@@ -467,7 +470,7 @@ export default function ExerciseScreen() {
               ]}
             >
               <Text style={styles.secondaryButtonText}>
-                {t("exercise.startFromRoutine")}
+                {t("workout.startFromRoutine")}
               </Text>
             </Pressable>
           </View>
@@ -561,7 +564,6 @@ export default function ExerciseScreen() {
 
             {filteredExercises.map((exercise, index) => {
               const reward = getAiReward(exercise);
-              const isSelected = selectedForCustom.includes(exercise.id);
 
               return (
                 <View
@@ -592,32 +594,6 @@ export default function ExerciseScreen() {
                   </Text>
 
                   <View style={[styles.rowBetween, { marginTop: spacing.sm }]}>
-                    <Pressable
-                      onPress={() => handleToggleCustomExercise(exercise.id)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                      style={[
-                        styles.smallButton,
-                        isSelected && styles.smallButtonActive,
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        name={isSelected ? "check" : "plus"}
-                        size={14}
-                        color={isSelected ? theme.textInverse : theme.text}
-                      />
-                      <Text
-                        style={[
-                          styles.smallButtonText,
-                          isSelected && { color: theme.textInverse },
-                        ]}
-                      >
-                        {isSelected
-                          ? t("exercise.selected")
-                          : t("exercise.add")}
-                      </Text>
-                    </Pressable>
-
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t("exercise.progress")}
@@ -650,6 +626,18 @@ export default function ExerciseScreen() {
               {t("exercise.customWorkout")}
             </Text>
 
+            <Pressable
+              onPress={() => setShowCreateRoutineModal(true)}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                { marginTop: spacing.sm, opacity: pressed ? 0.7 : 1 },
+              ]}
+            >
+              <Text style={styles.primaryButtonText}>
+                {t("exercise.createRoutine")}
+              </Text>
+            </Pressable>
+
             <TextInput
               value={customName}
               onChangeText={setCustomName}
@@ -678,7 +666,7 @@ export default function ExerciseScreen() {
             </View>
 
             <Pressable
-              onPress={handleCreateCustomRoutine}
+              onPress={() => handleCreateCustomRoutine()}
               disabled={!selectedForCustom.length}
               style={({ pressed }) => [
                 styles.primaryButton,
@@ -807,6 +795,11 @@ export default function ExerciseScreen() {
           </Pressable>
         </View>
       )}
+      <CustomRoutineExercisePicker
+        visible={showCreateRoutineModal}
+        onClose={() => setShowCreateRoutineModal(false)}
+        onSelectExercises={handleRoutineFromModal}
+      />
     </ScrollView>
   );
 }
@@ -1031,4 +1024,6 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fontSize.md,
       fontWeight: fontWeight.medium,
     },
+
+    /* Modal Styles */
   });

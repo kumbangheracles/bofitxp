@@ -114,6 +114,7 @@ export const palette = {
   overlayLight: "rgba(15, 23, 42, 0.18)",
   primarySoftDark: "#2B234C",
   primarySoftLight: "#F1E8FF",
+  onPrimary: "#FFFFFF",
   successStrong: "#15803D",
 } as const;
 
@@ -137,6 +138,7 @@ export const darkTheme = {
   primaryLabel: palette.violetLabel,
   primaryMuted: palette.violetMuted,
   primarySoft: palette.primarySoftDark,
+  onPrimary: palette.onPrimary,
 
   // Semantic colors
   xp: palette.teal,
@@ -179,6 +181,7 @@ export const lightTheme = {
   primaryLabel: palette.violetLabelLight,
   primaryMuted: palette.violetMuted,
   primarySoft: palette.primarySoftLight,
+  onPrimary: palette.onPrimary,
 
   // Semantic colors
   xp: palette.tealDeep,
@@ -218,6 +221,7 @@ export type AppTheme = {
   primaryLabel: string;
   primaryMuted: string;
   primarySoft: string;
+  onPrimary: string;
   xp: string;
   xpProgress: string;
   achievement: string;

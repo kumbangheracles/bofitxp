@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -15,14 +15,16 @@ import { useRouter } from "expo-router";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useAuth } from "@/context/AuthContext";
-import { ThemedView } from "@/components/themed-view";
-import { ThemedText } from "@/components/themed-text";
-import { spacing, radius, fontSize, fontWeight } from "@/constants/theme";
+import {
+  AppTheme,
+  Fonts,
+  fontSize,
+  fontWeight,
+  radius,
+  spacing,
+} from "@/constants/theme";
 import AppModal from "@/components/app-modal";
 import { useGlobalState } from "@/context/GlobalStateContext";
-import { Controller } from "react-hook-form";
-import AppInput from "@/components/app-input";
-import useUpdateUser from "@/hooks/use-update-user";
 import useUploadAvatar from "@/hooks/use-upload-avatar";
 import { getBmiCategory } from "@/helpers/bmi";
 import BmiClassificationCard from "@/components/BmiClassificationCard";
@@ -36,8 +38,11 @@ interface MenuItem {
   badge?: string;
 }
 
+const AVATAR_SIZE = 72;
+
 const AccountIndex = () => {
   const theme = useAppTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const { t, language, changeLanguage } = useTranslation();
   const scheme = useColorScheme();
   const router = useRouter();
@@ -51,14 +56,18 @@ const AccountIndex = () => {
   const [modalLogout, setModalLogout] = useState<boolean>(false);
   const isDarkMode = scheme === "dark";
 
-  const bmiCategory = getBmiCategory(authUser?.body_mass_index, theme);
+  const bmi = authUser?.body_mass_index;
+  const bmiCategory = getBmiCategory(bmi, theme);
+  const bmiValue =
+    bmi != null ? (Math.floor(bmi * 100) / 100).toFixed(1) : null;
 
-  console.log("BMI Category: ", bmiCategory);
+  const displayName =
+    authUser?.fullName ?? authUser?.username ?? "Fitness Warrior";
+
   const handleLogout = async () => {
     try {
       setLoggingOut(true);
       await logout();
-      //   router.replace("/login");
     } finally {
       setLoggingOut(false);
     }
@@ -81,13 +90,7 @@ const AccountIndex = () => {
       label: t("account.editBMI"),
       icon: "scale-bathroom",
       onPress: () => setIsOpenModalBmi(true),
-      badge: authUser?.body_mass_index
-        ? `${
-            authUser?.body_mass_index != null
-              ? Math.floor(authUser.body_mass_index * 100) / 100
-              : "—"
-          } BMI`
-        : undefined,
+      badge: bmiValue ? `${bmiValue} BMI` : undefined,
     },
   ];
 
@@ -104,13 +107,11 @@ const AccountIndex = () => {
       id: "settings",
       label: t("account.settings"),
       icon: "cog-outline",
-      //   onPress: () => router.push("/account/settings"),
     },
     {
       id: "faq",
       label: t("account.faq"),
       icon: "help-circle-outline",
-      //   onPress: () => router.push("/account/faq"),
     },
     {
       id: "language",
@@ -120,61 +121,32 @@ const AccountIndex = () => {
     },
   ];
 
-  const renderMenuItem = (item: MenuItem, isLast: boolean) => (
+  const renderMenuItem = (item: MenuItem, index: number) => (
     <Pressable
       key={item.id}
       onPress={item.onPress}
+      accessibilityRole="button"
       style={({ pressed }) => [
         styles.menuRow,
-        {
-          borderBottomWidth: isLast ? 0 : 1,
-          borderBottomColor: theme.border,
-          opacity: pressed ? 0.6 : 1,
-        },
+        index > 0 && styles.menuDivider,
+        { opacity: pressed ? 0.6 : 1 },
       ]}
     >
-      <View
-        style={[
-          styles.menuIconWrap,
-          {
-            backgroundColor: item.danger
-              ? `${theme.danger}1A`
-              : `${theme.primary}1A`,
-          },
-        ]}
-      >
-        <MaterialCommunityIcons
-          name={item.icon}
-          size={20}
-          color={item.danger ? theme.danger : theme.primary}
-        />
-      </View>
-
+      <MaterialCommunityIcons
+        name={item.icon}
+        size={20}
+        color={item.danger ? theme.danger : theme.textSecondary}
+      />
       <Text
-        style={[
-          styles.menuLabel,
-          { color: item.danger ? theme.danger : theme.text },
-        ]}
+        style={[styles.menuLabel, item.danger && { color: theme.danger }]}
+        numberOfLines={1}
       >
         {item.label}
       </Text>
-
-      {item.badge && (
-        <View
-          style={[
-            styles.badge,
-            { backgroundColor: theme.elevated, borderColor: theme.border },
-          ]}
-        >
-          <Text style={{ fontSize: fontSize.xs, color: theme.textSecondary }}>
-            {item.badge}
-          </Text>
-        </View>
-      )}
-
+      {item.badge ? <Text style={styles.badge}>{item.badge}</Text> : null}
       <MaterialCommunityIcons
         name="chevron-right"
-        size={20}
+        size={18}
         color={theme.textHint}
       />
     </Pressable>
@@ -183,287 +155,140 @@ const AccountIndex = () => {
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
-      contentContainerStyle={{ paddingBottom: spacing.xxl }}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Header / Hero */}
-      <View
-        style={{
-          paddingTop: 60,
-          paddingBottom: spacing.xl,
-          paddingHorizontal: spacing.md,
-          backgroundColor: theme.elevated,
-          borderBottomLeftRadius: radius.xl,
-          borderBottomRightRadius: radius.xl,
-        }}
-      >
-        <ThemedText
-          style={{ fontSize: fontSize.xl, fontWeight: fontWeight.bold }}
-        >
-          Account
-        </ThemedText>
+      {/* Header */}
+      <Text style={styles.pageTitle}>{t("account.pageTitle")}</Text>
 
-        <View style={{ alignItems: "center", marginTop: spacing.lg }}>
-          <View style={styles.avatarWrap}>
+      {/* Profil */}
+      <View style={styles.profileRow}>
+        <View>
+          {authUser?.avatarUrl ? (
+            <Image
+              source={{ uri: authUser.avatarUrl }}
+              style={[styles.avatar, isUploadingAvatar && { opacity: 0.4 }]}
+            />
+          ) : (
             <View
-              style={[styles.avatarRing, { borderColor: theme.xpProgress }]}
-            >
-              {authUser?.avatarUrl ? (
-                <Image
-                  source={{ uri: authUser.avatarUrl }}
-                  style={styles.avatar}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.avatar,
-                    {
-                      backgroundColor: theme.primary,
-                      justifyContent: "center",
-                      alignItems: "center",
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      fontSize: fontSize.xxl,
-                      fontWeight: fontWeight.bold,
-                      color: "#FFFFFF",
-                    }}
-                  >
-                    {(authUser?.fullName ?? authUser?.username ?? "U")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </Text>
-                </View>
-              )}
-            </View>
-
-            <Pressable
-              onPress={pickAndUpload}
-              disabled={isUploadingAvatar}
               style={[
-                styles.editAvatarBtn,
-                {
-                  backgroundColor: isUploadingAvatar
-                    ? `${theme.primary}80`
-                    : theme.primary,
-                  borderColor: theme.elevated,
-                },
+                styles.avatar,
+                styles.avatarFallback,
+                isUploadingAvatar && { opacity: 0.4 },
               ]}
             >
-              {isUploadingAvatar ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <MaterialCommunityIcons name="camera" size={14} color="#FFFFFF" />
-              )}
-            </Pressable>
-            {isUploadingAvatar && (
-              <View style={styles.uploadingOverlay}>
-                <ActivityIndicator size="small" color={theme.primary} />
-                <Text
-                  style={[
-                    styles.uploadingText,
-                    { color: theme.text },
-                  ]}
-                >
-                  {t("account.uploadingAvatar")}
-                </Text>
-              </View>
-            )}
-          </View>
+              <Text style={styles.avatarInitial}>
+                {displayName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+          )}
 
-          <Text
-            style={{
-              marginTop: spacing.sm,
-              fontSize: fontSize.lg,
-              fontWeight: fontWeight.semibold,
-              color: theme.text,
-            }}
+          {isUploadingAvatar ? (
+            <View style={styles.avatarSpinner}>
+              <ActivityIndicator size="small" color={theme.text} />
+            </View>
+          ) : null}
+
+          {/* Satu-satunya violet solid di layar ini */}
+          <Pressable
+            onPress={pickAndUpload}
+            disabled={isUploadingAvatar}
+            accessibilityRole="button"
+            accessibilityLabel={t("account.editProfile")}
+            style={[styles.cameraButton, isUploadingAvatar && { opacity: 0.5 }]}
           >
-            {authUser?.fullName ?? authUser?.username ?? "Fitness Warrior"}
+            <MaterialCommunityIcons
+              name="camera"
+              size={14}
+              color={theme.primary}
+            />
+          </Pressable>
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <Text style={styles.name} numberOfLines={1}>
+            {displayName}
           </Text>
-          <Text style={{ fontSize: fontSize.sm, color: theme.textHint }}>
+          <Text style={styles.hint} numberOfLines={1}>
             {authUser?.email ?? "—"}
           </Text>
-
-          {/* Level / XP strip */}
-          <View
-            style={[
-              styles.statsRow,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <View style={styles.statItem}>
-              <MaterialCommunityIcons
-                name="lightning-bolt"
-                size={16}
-                color={theme.xpProgress}
-              />
-              <Text style={[styles.statValue, { color: theme.text }]}>
-                {authUser?.xp ?? 0}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textHint }]}>
-                XP
-              </Text>
-            </View>
-
-            <View
-              style={[styles.statDivider, { backgroundColor: theme.border }]}
-            />
-
-            <View style={styles.statItem}>
-              <MaterialCommunityIcons
-                name="trophy"
-                size={16}
-                color={theme.achievement}
-              />
-              <Text style={[styles.statValue, { color: theme.text }]}>
-                {authUser?.level ?? 0}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textHint }]}>
-                Level
-              </Text>
-            </View>
-
-            <View
-              style={[styles.statDivider, { backgroundColor: theme.border }]}
-            />
-
-            <Pressable
-              onPress={() => setIsOpenBmiInfo(true)}
-              style={styles.statItem}
-            >
-              <MaterialCommunityIcons
-                name="scale-bathroom"
-                size={16}
-                color={theme.combo}
-              />
-              <View
-                style={[
-                  styles.bmiBadge,
-                  {
-                    backgroundColor: bmiCategory.backgroundColor,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.bmiBadgeText,
-                    {
-                      color: bmiCategory.color,
-                    },
-                  ]}
-                >
-                  {bmiCategory.key}
-                </Text>
-              </View>
-              <Text style={[styles.statLabel, { color: theme.textHint }]}>
-                BMI
-              </Text>
-            </Pressable>
-          </View>
+          {isUploadingAvatar ? (
+            <Text style={[styles.hint, { marginTop: spacing.xs }]}>
+              {t("account.uploadingAvatar")}
+            </Text>
+          ) : null}
         </View>
       </View>
 
-      {/* Account section */}
-      <View style={{ paddingHorizontal: spacing.md, marginTop: spacing.lg }}>
-        <Text
-          style={{
-            fontSize: fontSize.sm,
-            fontWeight: fontWeight.semibold,
-            color: theme.textHint,
-            marginBottom: spacing.xs,
-            marginLeft: spacing.xs,
-          }}
+      {/* Statistik: XP, level, BMI */}
+      <View style={styles.statsRow}>
+        <View style={styles.stat}>
+          <Text style={styles.eyebrow}>{t("home.totalXP")}</Text>
+          <Text style={[styles.statValue, { color: theme.xp }]}>
+            {(authUser?.xp ?? 0).toLocaleString("id-ID")}
+          </Text>
+        </View>
+
+        <View style={[styles.stat, styles.statDivider]}>
+          <Text style={styles.eyebrow}>{t("home.currentLevel")}</Text>
+          <Text style={styles.statValue}>{authUser?.level ?? 0}</Text>
+        </View>
+
+        <Pressable
+          onPress={() => setIsOpenBmiInfo(true)}
+          accessibilityRole="button"
+          style={[styles.stat, styles.statDivider]}
         >
-          ACCOUNT
-        </Text>
-        <ThemedView
-          style={[
-            styles.card,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ]}
-        >
-          {accountMenu.map((item, i) =>
-            renderMenuItem(item, i === accountMenu.length - 1),
-          )}
-        </ThemedView>
+          <Text style={styles.eyebrow}>BMI</Text>
+          <Text style={styles.statValue}>{bmiValue ?? "—"}</Text>
+          {bmiValue ? (
+            <View style={styles.bmiCategoryRow}>
+              <View
+                style={[styles.bmiDot, { backgroundColor: bmiCategory.color }]}
+              />
+              <Text style={styles.hint} numberOfLines={1}>
+                {bmiCategory.key}
+              </Text>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
 
-      {/* Support section */}
-      <View style={{ paddingHorizontal: spacing.md, marginTop: spacing.lg }}>
-        <Text
-          style={{
-            fontSize: fontSize.sm,
-            fontWeight: fontWeight.semibold,
-            color: theme.textHint,
-            marginBottom: spacing.xs,
-            marginLeft: spacing.xs,
-          }}
-        >
-          SUPPORT
-        </Text>
-        <ThemedView
-          style={[
-            styles.card,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ]}
-        >
-          {supportMenu.map((item, i) =>
-            renderMenuItem(item, i === supportMenu.length - 1),
-          )}
-        </ThemedView>
+      {/* Profil */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t("account.sectionProfile")}</Text>
+        {accountMenu.map(renderMenuItem)}
+      </View>
+
+      {/* Bantuan */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t("account.sectionSupport")}</Text>
+        {supportMenu.map(renderMenuItem)}
       </View>
 
       {/* Logout */}
-      <View style={{ paddingHorizontal: spacing.md, marginTop: spacing.lg }}>
-        <ThemedView
-          style={[
-            styles.card,
-            { backgroundColor: theme.surface, borderColor: theme.border },
+      <View style={styles.section}>
+        <Pressable
+          onPress={() => setModalLogout(true)}
+          disabled={loggingOut}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.menuRow,
+            { opacity: pressed || loggingOut ? 0.6 : 1 },
           ]}
         >
-          <Pressable
-            onPress={() => setModalLogout(true)}
-            disabled={loggingOut}
-            style={({ pressed }) => [
-              styles.menuRow,
-              {
-                borderBottomWidth: 0,
-                opacity: pressed || loggingOut ? 0.6 : 1,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.menuIconWrap,
-                { backgroundColor: `${theme.danger}1A` },
-              ]}
-            >
-              <MaterialCommunityIcons
-                name="logout"
-                size={20}
-                color={theme.danger}
-              />
-            </View>
-            <Text style={[styles.menuLabel, { color: theme.danger }]}>
-              {loggingOut ? t("account.loggingOut") : t("account.logout")}
-            </Text>
-          </Pressable>
-        </ThemedView>
+          <MaterialCommunityIcons
+            name="logout"
+            size={20}
+            color={theme.danger}
+          />
+          <Text style={[styles.menuLabel, { color: theme.danger }]}>
+            {loggingOut ? t("account.loggingOut") : t("account.logout")}
+          </Text>
+        </Pressable>
       </View>
 
-      <Text
-        style={{
-          textAlign: "center",
-          marginTop: spacing.xl,
-          fontSize: fontSize.xs,
-          color: theme.textHint,
-        }}
-      >
-        BofitXP v1.0.0
-      </Text>
+      <Text style={styles.version}>BofitXP v1.0.0</Text>
 
       <AppModal
         visible={isOpenBmiInfo}
@@ -487,16 +312,15 @@ const AccountIndex = () => {
             <Pressable
               key={item.code}
               onPress={() => handleSelectLanguage(item.code)}
+              accessibilityRole="button"
               style={styles.languageRow}
             >
-              <Text style={[styles.languageText, { color: theme.text }]}>
-                {item.label}
-              </Text>
+              <Text style={styles.languageText}>{item.label}</Text>
               {language === item.code && (
                 <MaterialCommunityIcons
                   name="check"
                   size={20}
-                  color={theme.primary}
+                  color={theme.primaryLabel}
                 />
               )}
             </Pressable>
@@ -516,7 +340,7 @@ const AccountIndex = () => {
         isCancelLoading={loggingOut}
         isConfirmLoading={loggingOut}
       >
-        <Text style={[styles.modalLogoutTitle, { color: theme.text }]}>
+        <Text style={styles.modalLogoutTitle}>
           {t("account.logoutConfirm")}
         </Text>
       </AppModal>
@@ -524,136 +348,166 @@ const AccountIndex = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  avatarWrap: {
-    position: "relative",
-  },
-  modalLogoutTitle: {
-    fontSize: fontSize.lg,
-  },
-  avatarRing: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 3,
-    padding: 3,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatar: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-  },
-  editAvatarBtn: {
-    position: "absolute",
-    bottom: 2,
-    right: 2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 2,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  uploadingOverlay: {
-    position: "absolute",
-    top: -30,
-    left: 0,
-    right: 0,
-    alignItems: "center",
-    gap: 6,
-  },
-  uploadingText: {
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.medium,
-  },
-  statsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: spacing.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    gap: spacing.md,
-  },
-  statItem: {
-    alignItems: "center",
-    gap: 2,
-    minWidth: 56,
-  },
-  statValue: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.bold,
-  },
-  statLabel: {
-    fontSize: 10,
-  },
-  bmiBadge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    content: {
+      paddingTop: 50,
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.xxl,
+    },
+    pageTitle: {
+      color: theme.text,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.semibold,
+    },
+    hint: {
+      color: theme.textHint,
+      fontSize: fontSize.sm,
+    },
+    eyebrow: {
+      color: theme.textHint,
+      fontSize: fontSize.xs,
+    },
 
-  bmiBadgeText: {
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  statDivider: {
-    width: 1,
-    height: 28,
-  },
-  card: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  menuRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: spacing.sm + 4,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  menuIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  menuLabel: {
-    flex: 1,
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.medium,
-  },
-  badge: {
-    paddingHorizontal: spacing.xs,
-    paddingVertical: 2,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    marginRight: spacing.xs,
-  },
-  languageList: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: 1,
-  },
-  languageRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
-  },
-  languageText: {
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.medium,
-  },
-});
+    profileRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+      marginTop: spacing.lg,
+    },
+    avatar: {
+      width: AVATAR_SIZE,
+      height: AVATAR_SIZE,
+      borderRadius: radius.full,
+    },
+    avatarFallback: {
+      backgroundColor: theme.elevated,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatarInitial: {
+      color: theme.text,
+      fontSize: fontSize.xxl,
+      fontWeight: fontWeight.semibold,
+    },
+    avatarSpinner: {
+      ...StyleSheet.absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    cameraButton: {
+      position: "absolute",
+      right: -2,
+      bottom: -2,
+      width: 28,
+      height: 28,
+      borderRadius: radius.full,
+      borderWidth: 2,
+      borderColor: theme.background,
+      backgroundColor: theme.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    name: {
+      color: theme.text,
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
+    },
+
+    statsRow: {
+      flexDirection: "row",
+      marginTop: spacing.lg,
+      paddingVertical: spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    stat: {
+      flex: 1,
+      alignItems: "center",
+      gap: 2,
+    },
+    statDivider: {
+      borderLeftWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    statValue: {
+      color: theme.text,
+      fontFamily: Fonts.mono,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.semibold,
+      fontVariant: ["tabular-nums"],
+    },
+    bmiCategoryRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    bmiDot: {
+      width: 6,
+      height: 6,
+      borderRadius: radius.full,
+    },
+
+    section: {
+      marginTop: spacing.lg,
+    },
+    sectionTitle: {
+      color: theme.textHint,
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.medium,
+      marginBottom: spacing.xs,
+    },
+    menuRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+      minHeight: 52,
+    },
+    menuDivider: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    menuLabel: {
+      flex: 1,
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.medium,
+    },
+    badge: {
+      color: theme.textSecondary,
+      fontFamily: Fonts.mono,
+      fontSize: fontSize.sm,
+      fontVariant: ["tabular-nums"],
+    },
+
+    version: {
+      textAlign: "center",
+      marginTop: spacing.xl,
+      fontSize: fontSize.xs,
+      color: theme.textHint,
+    },
+
+    modalLogoutTitle: {
+      color: theme.text,
+      fontSize: fontSize.lg,
+    },
+    languageList: {
+      paddingVertical: spacing.xs,
+    },
+    languageRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 48,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
+    },
+    languageText: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.medium,
+    },
+  });
 
 export default AccountIndex;

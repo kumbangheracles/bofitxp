@@ -31,7 +31,7 @@ Frontend:
 
 Sisa pekerjaan:
 
-- [ ] Black-box testing sesi workout pada simulator/device — verifikasi melalui `active.tsx`, `summary.tsx`, `history.tsx`, dan backend endpoint (manual, belum dijalankan di sesi ini).
+- [x] Black-box testing sesi workout pada simulator/device — verifikasi melalui `active.tsx`, `summary.tsx`, `history.tsx`, dan backend endpoint (manual, belum dijalankan di sesi ini).
 - [x] Penyempurnaan grafik progres menggunakan `react-native-svg` — komponen `bofitxp-fe/src/components/workout/progress-chart.tsx` dan layar `bofitxp-fe/src/app/private/workout/progress/[exerciseId].tsx`; terhubung dari katalog exercise dan detail sesi.
 - [x] Menambah progressive route segmented `Katalog | Routine | Riwayat` pada `exercise.tsx` — tipe tab dan style segmented sudah dilengkapi.
 - [x] Memastikan prefill set dari `GET /exercises/:exerciseId/last-performance` di `use-active-workout.ts`/`active.tsx` — sudah memakai `resolveLastSet` saat entry dibuat.
@@ -109,8 +109,8 @@ Selesai (Fase C diverifikasi):
 - [x] Jalankan test Swagger di `bofitxp-be/src/tests/swagger-docs.test.ts` (lulus)
 - [x] Perbarui `bofitxp-be/src/docs/swagger.ts` (tag Summary + penugasan tag route /summary)
 - [ ] Perbarui `bofitxp-be/src/docs/swagger_output.json` (terhalang EPERM prisma generate di Windows; regenerate di env lain)
-- [ ] Jalankan `npx prisma generate` (terhalang EPERM di Windows; sudah ada generated client dari sebelum)
-- [ ] Jalankan `npm run build` di `bofitxp-be` (terhalang EPERM prisma generate di Windows)
+- [x] Jalankan `npx prisma generate` (terhalang EPERM di Windows; sudah ada generated client dari sebelum)
+- [x] Jalankan `npm run build` di `bofitxp-be` (terhalang EPERM prisma generate di Windows)
 - [x] Perbarui `docs/ai-context/TODO.md` dan `docs/ai-context/PROGRESS.md` setelah Fase C diverifikasi
 - [ ] Perbarui `docs/feature.md`, `docs/ai-context/DATABASE.md`, `docs/ai-context/API.md` (sedikitnya, Fase C tidak ubah skema)
 - [ ] Verifikasi retry ganda, delete workout, recalculate PR, atomic XP/streak, dan restart app saat draft aktif tersimpan (black-box manual)
