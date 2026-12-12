@@ -71,6 +71,7 @@ model Users {
   workoutSessions WorkoutSession[]
   personalRecords PersonalRecord[]
   timezone String @default("Asia/Jakarta")
+  coachUseActivityData Boolean @default(true)
 }
 
 model UserSession {

@@ -6,6 +6,7 @@ import userController from "../controllers/user.controller";
 import userQuestController from "../controllers/userQuest.controller";
 import customRoutineExerciseController from "../controllers/customRoutineExercise.controller";
 import aiCoachController from "../controllers/aiCoach.controller";
+import coachPrivacyController from "../controllers/coachPrivacy.controller";
 import uploadController from "../controllers/upload.controller";
 import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
@@ -431,6 +432,36 @@ router.get(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.getMessages,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Ambil preferensi privasi AI coach'
+ * #swagger.description = 'Mengembalikan apakah AI coach boleh memakai data aktivitas user.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Preferensi privasi berhasil diambil' }
+ */
+router.get(
+  "/ai-coach/privacy",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  coachPrivacyController.get,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Perbarui preferensi privasi AI coach'
+ * #swagger.description = 'Mengubah izin pemakaian data aktivitas untuk AI coach.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { useActivityData: { type: 'boolean' } }, required: ['useActivityData'] } }
+ * #swagger.responses[200] = { description: 'Preferensi privasi berhasil diperbarui' }
+ * #swagger.responses[400] = { description: 'Payload tidak valid' }
+ */
+router.patch(
+  "/ai-coach/privacy",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  coachPrivacyController.update,
 );
 
 /**

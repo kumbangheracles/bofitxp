@@ -87,8 +87,13 @@ export interface CoachContextWorkouts {
   recentPRs: RecentPR[];
 }
 
+export interface CoachContextPrivacy {
+  useActivityData: boolean;
+}
+
 export interface CoachContext {
   generatedAt: string;
+  privacy: CoachContextPrivacy;
   profile: CoachContextProfile;
   progress: CoachContextProgress;
   streak: CoachContextStreak | null;
@@ -141,6 +146,7 @@ export class CoachContextService {
         target_final: true,
         level: true,
         xp: true,
+        coachUseActivityData: true,
       },
     });
 
@@ -164,26 +170,43 @@ export class CoachContextService {
       xp: user.xp ?? 0,
     };
 
-    let streak: CoachContextStreak | null = null;
-    try {
-      const status = await streakService.getStatus(userId, now);
-      streak = {
-        current: status.current,
-        longest: status.longest,
-        freezes: status.freezes,
-        todayDone: status.todayDone,
-        atRisk: status.atRisk,
-      };
-    } catch (error) {
-      logger.warn({ err: error, userId }, "Gagal mengambil status streak");
-    }
+    const useActivityData = user.coachUseActivityData !== false;
 
-    const last14Days = await this.buildLast14Days(userId, now, tz);
-    const workouts = await this.buildWorkoutStats(userId, now, tz);
-    const quests = await this.buildQuestContext(userId, now, tz);
+    let streak: CoachContextStreak | null = null;
+    let last14Days: DailyActivity[] = [];
+    let workouts: CoachContextWorkouts = {
+      last7d: { sessions: 0, volumeKg: 0, activeDays: 0 },
+      prev7d: { sessions: 0, volumeKg: 0, activeDays: 0 },
+      recentSessions: [],
+      recentPRs: [],
+    };
+    let quests: CoachContextQuests = {
+      active: [],
+      finishedRecent: [],
+    };
+
+    if (useActivityData) {
+      try {
+        const status = await streakService.getStatus(userId, now);
+        streak = {
+          current: status.current,
+          longest: status.longest,
+          freezes: status.freezes,
+          todayDone: status.todayDone,
+          atRisk: status.atRisk,
+        };
+      } catch (error) {
+        logger.warn({ err: error, userId }, "Gagal mengambil status streak");
+      }
+
+      last14Days = await this.buildLast14Days(userId, now, tz);
+      workouts = await this.buildWorkoutStats(userId, now, tz);
+      quests = await this.buildQuestContext(userId, now, tz);
+    }
 
     return {
       generatedAt: now.toISOString(),
+      privacy: { useActivityData },
       profile,
       progress,
       streak,

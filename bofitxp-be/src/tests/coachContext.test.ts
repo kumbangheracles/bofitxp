@@ -187,4 +187,38 @@ describe("CoachContextService", () => {
     expect(context.streak?.current).toBeGreaterThanOrEqual(0);
     expect(context.streak?.atRisk).toBeDefined();
   });
+
+  it("harus menonaktifkan data aktivitas saat coachUseActivityData false", async () => {
+    mockUsersFindUnique.mockResolvedValue({
+      ...mockUser,
+      coachUseActivityData: false,
+    });
+
+    const context = await service.buildCoachContext("u1", { now, tz, lang });
+
+    expect(context.privacy.useActivityData).toBe(false);
+    expect(context.profile.firstName).toBe("Budi");
+    expect(context.streak).toBeNull();
+    expect(context.last14Days).toHaveLength(0);
+    expect(context.workouts.last7d.sessions).toBe(0);
+    expect(context.workouts.prev7d.sessions).toBe(0);
+    expect(context.workouts.recentSessions).toHaveLength(0);
+    expect(context.workouts.recentPRs).toHaveLength(0);
+    expect(context.quests.active).toHaveLength(0);
+    expect(context.quests.finishedRecent).toHaveLength(0);
+    expect(mockWorkoutFindMany).not.toHaveBeenCalled();
+    expect(mockUserQuestFindMany).not.toHaveBeenCalled();
+    expect(mockPersonalRecordFindMany).not.toHaveBeenCalled();
+  });
+
+  it("harus menganggap data aktivitas aktif bila field belum ada", async () => {
+    mockUsersFindUnique.mockResolvedValue(mockUser);
+    mockWorkoutFindMany.mockResolvedValue([]);
+    mockUserQuestFindMany.mockResolvedValue([]);
+    mockPersonalRecordFindMany.mockResolvedValue([]);
+
+    const context = await service.buildCoachContext("u1", { now, tz, lang });
+
+    expect(context.privacy.useActivityData).toBe(true);
+  });
 });

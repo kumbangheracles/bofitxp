@@ -1205,7 +1205,8 @@ export const UsersScalarFieldEnum = {
   aiQuestGenerateLastDate: 'aiQuestGenerateLastDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  timezone: 'timezone'
+  timezone: 'timezone',
+  coachUseActivityData: 'coachUseActivityData'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
