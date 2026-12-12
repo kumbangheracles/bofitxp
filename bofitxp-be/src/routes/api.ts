@@ -7,6 +7,7 @@ import userQuestController from "../controllers/userQuest.controller";
 import customRoutineExerciseController from "../controllers/customRoutineExercise.controller";
 import aiCoachController from "../controllers/aiCoach.controller";
 import coachPrivacyController from "../controllers/coachPrivacy.controller";
+import coachInsightsController from "../controllers/coachInsights.controller";
 import uploadController from "../controllers/upload.controller";
 import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
@@ -462,6 +463,20 @@ router.patch(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   coachPrivacyController.update,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Ambil insight AI coach'
+ * #swagger.description = 'Mengembalikan maksimal 3 insight deterministik (kode + params) dari data aktivitas user.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Insight berhasil diambil' }
+ */
+router.get(
+  "/ai-coach/insights",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  coachInsightsController.get,
 );
 
 /**

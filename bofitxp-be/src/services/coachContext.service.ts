@@ -78,6 +78,7 @@ export interface CoachContextQuestFinished {
 export interface CoachContextQuests {
   active: CoachContextQuest[];
   finishedRecent: CoachContextQuestFinished[];
+  completionRate7d: number | null;
 }
 
 export interface CoachContextWorkouts {
@@ -183,6 +184,7 @@ export class CoachContextService {
     let quests: CoachContextQuests = {
       active: [],
       finishedRecent: [],
+      completionRate7d: null,
     };
 
     if (useActivityData) {
@@ -441,7 +443,21 @@ export class CoachContextService {
           : "",
       }));
 
-    return { active, finishedRecent };
+    const cutoff7 = new Date(now);
+    cutoff7.setUTCDate(cutoff7.getUTCDate() - 6);
+
+    const created7d = await prisma.userQuest.findMany({
+      where: { userId, createdAt: { gte: cutoff7 } },
+      select: { is_finished: true },
+    });
+
+    const completionRate7d =
+      created7d.length > 0
+        ? created7d.filter((quest) => quest.is_finished).length /
+          created7d.length
+        : null;
+
+    return { active, finishedRecent, completionRate7d };
   }
 }
 

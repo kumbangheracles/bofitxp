@@ -74,6 +74,7 @@ describe("CoachContextService", () => {
     expect(context.workouts.recentPRs).toHaveLength(0);
     expect(context.quests.active).toHaveLength(0);
     expect(context.quests.finishedRecent).toHaveLength(0);
+    expect(context.quests.completionRate7d).toBeNull();
   });
 
   it("harus menangani field profil yang null secara aman", async () => {
