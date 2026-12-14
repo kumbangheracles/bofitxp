@@ -51,6 +51,25 @@ CMS adalah aplikasi web untuk administrasi. Bukti dari source code:
 
 CMS mengirim `deviceInfo` bersama payload login ke backend (`POST /auth/login` atau `POST /admin/auth/login`), dan backend menyimpan data device ke model `UserSession` yang sama seperti mobile.
 
+### 2.2 Frontend workout & custom routine flow
+
+Alur latihan harian tidak lagi memakai `ListTodayQuests`; sumber XP murni dari workout session yang dihitung server-side.
+
+1. Custom routine disimpan lokal di SecureStore (`bofitxp_custom_routines`) dengan tipe `RoutineExercise[]` (`exerciseId`, `sets`, `reps`, `weightKg`); routine yang aktif ditunjuk lewat `bofitxp_active_custom_daily_routine`. Keduanya dikelola `bofitxp-fe/src/utils/custom-routine.ts`, termasuk migrasi otomatis data lama `string[]` saat dibaca.
+2. Tab Routine di layar Exercise menandai satu routine sebagai daily routine aktif; target set/repetisi/berat ditentukan saat routine dibuat lewat `CustomRoutineExercisePicker`.
+3. Tombol `Mulai Daily Routine` di tab Exercise membangun `initialEntries` dari target routine lalu memanggil `useActiveWorkout.start(...)`, yang menulis draft ke AsyncStorage (`bofitxp_active_workout`) sebelum navigasi.
+4. Layar `/private/workout/active` hanya menampilkan draft (tidak ada halaman start/empty atau tambah-exercise). Discard menghapus draft dan kembali ke tab Exercise; finish mengirim `createSession` lalu ke layar summary. Halaman start workout lama sudah dihapus.
+5. Tab Riwayat di layar Exercise membaca `useWorkoutHistory` dan merender daftar sesi secara inline (baris ke detail + load more). Route `/private/workout/history` masih ada tetapi tidak lagi ditautkan dari UI.
+
+Bukti utama:
+
+- `bofitxp-fe/src/utils/custom-routine.ts`
+- `bofitxp-fe/src/hooks/use-active-workout.ts`
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`
+- `bofitxp-fe/src/app/private/workout/active.tsx`
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`
+- `bofitxp-fe/src/components/Exercise/Routine.tsx`
+
 ## 3. Backend
 
 Struktur utama yang terlihat:

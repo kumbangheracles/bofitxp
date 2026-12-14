@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ExerciseEntry,
   SetLog,
@@ -22,6 +22,16 @@ const createClientId = () =>
 export function useActiveWorkout() {
   const [draft, setDraft] = useState<ActiveWorkoutDraft | null>(null);
   const [hydrated, setHydrated] = useState(false);
+
+  const reload = useCallback(async () => {
+    try {
+      const stored = await AsyncStorage.getItem(ACTIVE_WORKOUT_KEY);
+      setDraft(stored ? (JSON.parse(stored) as ActiveWorkoutDraft) : null);
+    } catch {
+      void AsyncStorage.removeItem(ACTIVE_WORKOUT_KEY);
+      setDraft(null);
+    }
+  }, []);
 
   useEffect(() => {
     void AsyncStorage.getItem(ACTIVE_WORKOUT_KEY).then((stored) => {
@@ -67,48 +77,71 @@ export function useActiveWorkout() {
   };
 
   const buildEntry = async (
-    exerciseId: string,
-    exerciseName: string,
+    item: {
+      exerciseId: string;
+      exerciseName: string;
+      sets?: number;
+      reps?: number;
+      weightKg?: number;
+    },
     order: number,
   ): Promise<ExerciseEntry> => {
-    const { reps, weightKg } = await resolveLastSet(exerciseId);
+    const fallback =
+      item.reps == null || item.weightKg == null
+        ? await resolveLastSet(item.exerciseId)
+        : null;
+    const reps = item.reps ?? fallback?.reps ?? 8;
+    const weightKg = item.weightKg ?? fallback?.weightKg ?? 0;
+    const setCount = Math.max(1, Math.round(item.sets ?? 1));
+
     return {
-      exerciseId,
-      exerciseName,
+      exerciseId: item.exerciseId,
+      exerciseName: item.exerciseName,
       order,
-      sets: [{ setNumber: 1, reps, weightKg, completed: false }],
+      sets: Array.from({ length: setCount }, (_, index) => ({
+        setNumber: index + 1,
+        reps,
+        weightKg,
+        completed: false,
+      })),
     };
   };
 
-  const start = (
+  const start = async (
     routineId?: string | null,
-    initialEntries: Array<{ exerciseId: string; exerciseName: string }> = [],
+    initialEntries: {
+      exerciseId: string;
+      exerciseName: string;
+      sets?: number;
+      reps?: number;
+      weightKg?: number;
+    }[] = [],
   ) => {
-    void Promise.all(
-      initialEntries.map((item, order) =>
-        buildEntry(item.exerciseId, item.exerciseName, order),
-      ),
-    ).then((entries) => {
-      persist({
-        clientId: createClientId(),
-        routineId: routineId ?? null,
-        startedAt: new Date().toISOString(),
-        entries,
-      });
-    });
+    const entries = await Promise.all(
+      initialEntries.map((item, order) => buildEntry(item, order)),
+    );
+    const next: ActiveWorkoutDraft = {
+      clientId: createClientId(),
+      routineId: routineId ?? null,
+      startedAt: new Date().toISOString(),
+      entries,
+    };
+    setDraft(next);
+    await AsyncStorage.setItem(ACTIVE_WORKOUT_KEY, JSON.stringify(next));
   };
 
   const addExercise = (exerciseId: string, exerciseName: string) => {
     if (!draft) return;
     if (draft.entries.some((entry) => entry.exerciseId === exerciseId)) return;
-    void buildEntry(exerciseId, exerciseName, draft.entries.length).then(
-      (entry) => {
-        persist({
-          ...draft,
-          entries: [...draft.entries, entry],
-        });
-      },
-    );
+    void buildEntry(
+      { exerciseId, exerciseName },
+      draft.entries.length,
+    ).then((entry) => {
+      persist({
+        ...draft,
+        entries: [...draft.entries, entry],
+      });
+    });
   };
 
   const addSet = (exerciseId: string) => {
@@ -208,6 +241,7 @@ export function useActiveWorkout() {
   return {
     draft,
     hydrated,
+    reload,
     start,
     addExercise,
     addSet,

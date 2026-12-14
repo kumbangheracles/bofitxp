@@ -12,6 +12,7 @@ export default {
     send: "Send",
     retry: "Retry",
     loading: "Loading...",
+    loadMore: "Load more",
     error: "An error occurred",
     success: "Success",
     warning: "Warning",
@@ -183,8 +184,8 @@ export default {
     filterMuscle: "Target Muscle",
     pickExercises: "Pick exercises to build a routine.",
     createRoutine: "Create custom routine",
-    dailyActive: "Daily quest active",
-    useAsDaily: "Use as daily quest",
+    dailyActive: "Daily routine active",
+    useAsDaily: "Set as daily routine",
     delete: "Delete",
     deleteConfirm: "Delete Routine",
     deleteConfirmMessage: "Are you sure you want to delete this routine?",
@@ -204,6 +205,7 @@ export default {
       thighs: "Thighs",
       core: "Core",
     },
+    createCustomRoutineFirst: "Create Custom Routine First!!.",
     aiRewardActive: "AI reward active",
     targetMuscle: "Target muscle",
     exerciseList: "Exercise list",
@@ -380,6 +382,8 @@ export default {
   workout: {
     start: "Start Workout",
     active: "Active Workout",
+    startDailyRoutine: "Start Daily Routine",
+    dailyRoutineHint: "Choose a daily routine first in the Routine tab.",
     emptyWorkout: "Start Empty Workout",
     fromMyRoutine: "Start from My Routine",
     addExercise: "Add Exercise",
@@ -392,6 +396,7 @@ export default {
     saved: "Workout saved.",
     kg: "Weight",
     reps: "repetitions",
+    sets: "Sets",
     levelUp: "Level up",
     historyEmpty: "No workout sessions yet.",
     delete: "Delete Session",
@@ -439,5 +444,14 @@ export default {
     startWorkout: "Start Workout",
     loading: "Loading...",
     error: "Failed to load summary",
+  },
+
+  notifications: {
+    channels: {
+      streak: "Streak",
+      quests: "Quests",
+      summary: "Weekly Summary",
+      coach: "AI Coach",
+    },
   },
 } as const;

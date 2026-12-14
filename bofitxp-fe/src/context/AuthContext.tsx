@@ -11,6 +11,7 @@ import { jwtDecode } from "jwt-decode";
 import { UserProps } from "@/types/user.type";
 import Toast from "react-native-toast-message";
 import i18n from "@/i18n";
+import pushService from "@/services/push.service";
 type AuthContextType = {
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -71,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    await pushService.unregisterDevice();
     await SecureStore.deleteItemAsync("user_token");
 
     Toast.show({

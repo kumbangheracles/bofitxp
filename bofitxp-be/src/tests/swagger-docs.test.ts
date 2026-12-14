@@ -16,6 +16,9 @@ describe("Swagger docs coverage", () => {
     "/user-quests/generate",
     "/user-quests",
     "/user-quests/{userQuestId}/{questId}",
+    "/ai-coach/notification-preferences",
+    "/push/devices",
+    "/push/devices/{deviceId}",
   ];
 
   test.each(expectedPaths)("docs harus mencakup endpoint %s", (path) => {

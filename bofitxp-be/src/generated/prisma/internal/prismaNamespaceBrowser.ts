@@ -58,7 +58,9 @@ export const ModelName = {
   AiCoachMessage: 'AiCoachMessage',
   AiCoachReminder: 'AiCoachReminder',
   WorkoutSession: 'WorkoutSession',
-  PersonalRecord: 'PersonalRecord'
+  PersonalRecord: 'PersonalRecord',
+  PushDevice: 'PushDevice',
+  PushTicket: 'PushTicket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -97,7 +99,13 @@ export const UsersScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   timezone: 'timezone',
-  coachUseActivityData: 'coachUseActivityData'
+  coachUseActivityData: 'coachUseActivityData',
+  pushEnabled: 'pushEnabled',
+  pushStreak: 'pushStreak',
+  pushQuests: 'pushQuests',
+  pushSummary: 'pushSummary',
+  pushCoach: 'pushCoach',
+  bubbleEnabled: 'bubbleEnabled'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
@@ -234,6 +242,39 @@ export const PersonalRecordScalarFieldEnum = {
 } as const
 
 export type PersonalRecordScalarFieldEnum = (typeof PersonalRecordScalarFieldEnum)[keyof typeof PersonalRecordScalarFieldEnum]
+
+
+export const PushDeviceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  expoPushToken: 'expoPushToken',
+  platform: 'platform',
+  locale: 'locale',
+  timezone: 'timezone',
+  enabled: 'enabled',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushDeviceScalarFieldEnum = (typeof PushDeviceScalarFieldEnum)[keyof typeof PushDeviceScalarFieldEnum]
+
+
+export const PushTicketScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  expoPushToken: 'expoPushToken',
+  ticketId: 'ticketId',
+  status: 'status',
+  errorCode: 'errorCode',
+  code: 'code',
+  checkedAt: 'checkedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PushTicketScalarFieldEnum = (typeof PushTicketScalarFieldEnum)[keyof typeof PushTicketScalarFieldEnum]
 
 
 export const SortOrder = {

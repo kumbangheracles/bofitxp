@@ -14,6 +14,10 @@ import { GlobalSatateProvider } from "@/context/GlobalStateContext";
 import { Colors } from "@/constants/theme";
 import BmiModal from "@/components/BmiModal";
 import AiCoachFloatingWidget from "@/components/ai-coach-floating-widget";
+import { AppRuntime } from "@/components/app-runtime";
+import { configureForegroundNotifications } from "@/helpers/pushNotifications";
+
+configureForegroundNotifications();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -23,6 +27,7 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
+      <AppRuntime />
       <QueryClientProvider client={queryClient}>
         <GlobalSatateProvider>
           <ThemeProvider

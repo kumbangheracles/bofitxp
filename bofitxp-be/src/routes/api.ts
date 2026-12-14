@@ -8,6 +8,8 @@ import customRoutineExerciseController from "../controllers/customRoutineExercis
 import aiCoachController from "../controllers/aiCoach.controller";
 import coachPrivacyController from "../controllers/coachPrivacy.controller";
 import coachInsightsController from "../controllers/coachInsights.controller";
+import notificationPreferencesController from "../controllers/notificationPreferences.controller";
+import pushDeviceController from "../controllers/pushDevice.controller";
 import uploadController from "../controllers/upload.controller";
 import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
@@ -481,6 +483,36 @@ router.get(
 
 /**
  * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Ambil preferensi notifikasi AI coach'
+ * #swagger.description = 'Mengembalikan preferensi push per kategori dan tampilan coach bubble.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Preferensi notifikasi berhasil diambil' }
+ */
+router.get(
+  "/ai-coach/notification-preferences",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  notificationPreferencesController.get,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Perbarui preferensi notifikasi AI coach'
+ * #swagger.description = 'Mengubah preferensi push per kategori dan tampilan coach bubble. Minimal satu field.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { pushEnabled: { type: 'boolean' }, pushStreak: { type: 'boolean' }, pushQuests: { type: 'boolean' }, pushSummary: { type: 'boolean' }, pushCoach: { type: 'boolean' }, bubbleEnabled: { type: 'boolean' } } } }
+ * #swagger.responses[200] = { description: 'Preferensi notifikasi berhasil diperbarui' }
+ * #swagger.responses[400] = { description: 'Payload tidak valid' }
+ */
+router.patch(
+  "/ai-coach/notification-preferences",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  notificationPreferencesController.update,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
  * #swagger.summary = 'Jalankan reminder AI coach otomatis'
  * #swagger.description = 'Memproses user yang menunggak quest dan membuat reminder otomatis.'
  * #swagger.security = [{ "bearerAuth": [] }]
@@ -491,6 +523,38 @@ router.post(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.processReminders,
+);
+
+// Push Devices
+/**
+ * #swagger.tags = ['Push']
+ * #swagger.summary = 'Daftarkan token push perangkat'
+ * #swagger.description = 'Upsert token Expo push untuk perangkat user yang sedang login.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { deviceId: { type: 'string' }, expoPushToken: { type: 'string' }, platform: { type: 'string', enum: ['ios', 'android'] }, locale: { type: 'string' }, timezone: { type: 'string' } }, required: ['deviceId', 'expoPushToken', 'platform'] } }
+ * #swagger.responses[200] = { description: 'Token push terdaftar' }
+ * #swagger.responses[400] = { description: 'Payload tidak valid' }
+ */
+router.put(
+  "/push/devices",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  pushDeviceController.register,
+);
+
+/**
+ * #swagger.tags = ['Push']
+ * #swagger.summary = 'Nonaktifkan token push perangkat'
+ * #swagger.description = 'Dipanggil saat logout agar perangkat tidak menerima push akun sebelumnya.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{ name: 'deviceId', in: 'path', required: true, schema: { type: 'string' } }]
+ * #swagger.responses[200] = { description: 'Token push dinonaktifkan' }
+ */
+router.delete(
+  "/push/devices/:deviceId",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  pushDeviceController.unregister,
 );
 
 // Workout Sessions

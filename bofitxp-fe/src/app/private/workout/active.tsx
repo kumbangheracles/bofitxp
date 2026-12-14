@@ -29,27 +29,9 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useActiveWorkout } from "@/hooks/use-active-workout";
 import { useCreateWorkout } from "@/hooks/use-workouts";
-import AppModal from "@/components/app-modal";
 import { showError, showSuccess } from "@/utils/toast";
 
 const REST_SECONDS = 90;
-
-const CATALOG = [
-  ["barbell-squat", "Barbell Squat"],
-  ["bench-press", "Bench Press"],
-  ["deadlift", "Deadlift"],
-  ["pull-up", "Pull Up"],
-  ["dumbbell-row", "Dumbbell Row"],
-  ["plank", "Plank"],
-  ["push-up", "Push Up"],
-  ["lunges", "Lunges"],
-  ["mountain-climber", "Mountain Climber"],
-  ["reverse-crunch", "Reverse Crunch"],
-  ["shoulder-press", "Shoulder Press"],
-  ["bent-over-row", "Bent-Over Row"],
-] as const;
-
-const goTo = (href: string) => (router.push as (href: string) => void)(href);
 
 /* ───────── Input angka dengan teks lokal ─────────
  * Teks disimpan lokal supaya "2." tidak langsung ditimpa jadi "2",
@@ -116,7 +98,6 @@ export default function ActiveWorkoutScreen() {
   const workout = useActiveWorkout();
   const createWorkout = useCreateWorkout();
 
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
   const [restRemaining, setRestRemaining] = useState(0);
@@ -186,6 +167,9 @@ export default function ActiveWorkoutScreen() {
           onPress: () => {
             skipRest();
             workout.discard();
+            (router.replace as (href: string) => void)(
+              "/private/(tabs)/exercise",
+            );
           },
         },
       ],
@@ -195,56 +179,7 @@ export default function ActiveWorkoutScreen() {
 
   /* ───────── Belum ada workout ───────── */
   if (!workout.draft) {
-    return (
-      <View style={[styles.screen, { paddingTop: insets.top + spacing.sm }]}>
-        <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("common.back")}
-            onPress={() => router.back()}
-            style={styles.iconButton}
-          >
-            <MaterialCommunityIcons
-              name="chevron-left"
-              size={26}
-              color={theme.text}
-            />
-          </Pressable>
-          <Text style={styles.headerTitle}>{t("workout.start")}</Text>
-          <View style={styles.iconButton} />
-        </View>
-
-        <View style={styles.emptyContent}>
-          <Pressable
-            onPress={() => workout.start(null)}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              { opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <Text style={styles.primaryButtonText}>
-              {t("workout.emptyWorkout")}
-            </Text>
-          </Pressable>
-          <Pressable
-            // Mulai dari routine dilakukan di tab Exercise
-            onPress={() =>
-              (router.replace as (href: string) => void)(
-                "/private/(tabs)/exercise",
-              )
-            }
-            style={({ pressed }) => [
-              styles.secondaryButton,
-              { opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <Text style={styles.secondaryButtonText}>
-              {t("workout.fromMyRoutine")}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-    );
+    return null;
   }
 
   const finish = () => {
@@ -273,8 +208,6 @@ export default function ActiveWorkoutScreen() {
       onError: () => showError(t("workout.saveFailed")),
     });
   };
-
-  const addedIds = new Set(workout.draft.entries.map((e) => e.exerciseId));
 
   return (
     <KeyboardAvoidingView
@@ -428,18 +361,6 @@ export default function ActiveWorkoutScreen() {
             </View>
           );
         })}
-
-        <Pressable
-          onPress={() => setPickerOpen(true)}
-          style={({ pressed }) => [
-            styles.secondaryButton,
-            { marginTop: spacing.lg, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <Text style={styles.secondaryButtonText}>
-            {t("workout.addExercise")}
-          </Text>
-        </Pressable>
       </ScrollView>
 
       {/* Istirahat: bar kecil, tidak memblokir input */}
@@ -498,36 +419,6 @@ export default function ActiveWorkoutScreen() {
           )}
         </Pressable>
       </View>
-
-      <AppModal
-        visible={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        title={t("workout.addExercise")}
-      >
-        <ScrollView style={{ maxHeight: 420 }}>
-          {CATALOG.map(([id, name]) => {
-            const added = addedIds.has(id);
-            return (
-              <Pressable
-                key={id}
-                disabled={added}
-                onPress={() => {
-                  workout.addExercise(id, name);
-                  setPickerOpen(false);
-                }}
-                style={[styles.pickerRow, added && { opacity: 0.4 }]}
-              >
-                <Text style={styles.pickerText}>{name}</Text>
-                <MaterialCommunityIcons
-                  name={added ? "check" : "plus"}
-                  size={20}
-                  color={theme.textHint}
-                />
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </AppModal>
     </KeyboardAvoidingView>
   );
 }
@@ -578,12 +469,6 @@ const createStyles = (theme: AppTheme) =>
       minWidth: 56,
       textAlign: "right",
     },
-    emptyContent: {
-      paddingHorizontal: spacing.md,
-      paddingTop: spacing.lg,
-      gap: spacing.sm,
-    },
-
     content: {
       paddingHorizontal: spacing.md,
       paddingTop: spacing.sm,

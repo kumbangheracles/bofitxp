@@ -38,4 +38,10 @@ export class AuthService {
 
     return result;
   }
+
+  async heartbeat() {
+    const result = await instance.post("/auth/heartbeat");
+
+    return result.data;
+  }
 }

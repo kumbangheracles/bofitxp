@@ -1,12 +1,36 @@
 import * as SecureStore from "expo-secure-store";
 
+export type RoutineExercise = {
+  exerciseId: string;
+  sets: number;
+  reps: number;
+  weightKg: number;
+};
+
 export type CustomRoutine = {
   id: string;
   name: string;
-  exercises: string[];
+  exercises: RoutineExercise[];
   xpReward: number;
   createdAt: string;
   completedAt?: string | null;
+};
+
+const normalizeExercise = (item: unknown): RoutineExercise | null => {
+  if (typeof item === "string") {
+    return { exerciseId: item, sets: 3, reps: 10, weightKg: 0 };
+  }
+  if (item && typeof item === "object" && "exerciseId" in item) {
+    const value = item as Partial<RoutineExercise>;
+    if (typeof value.exerciseId !== "string") return null;
+    return {
+      exerciseId: value.exerciseId,
+      sets: typeof value.sets === "number" ? value.sets : 3,
+      reps: typeof value.reps === "number" ? value.reps : 10,
+      weightKg: typeof value.weightKg === "number" ? value.weightKg : 0,
+    };
+  }
+  return null;
 };
 
 const CUSTOM_ROUTINES_KEY = "bofitxp_custom_routines";
@@ -18,7 +42,17 @@ export const getStoredCustomRoutines = async (): Promise<CustomRoutine[]> => {
     if (!saved) return [];
 
     const parsed = JSON.parse(saved) as CustomRoutine[];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+
+    // Dukung data lama yang menyimpan exercises sebagai string[].
+    return parsed.map((routine) => ({
+      ...routine,
+      exercises: Array.isArray(routine.exercises)
+        ? routine.exercises
+            .map(normalizeExercise)
+            .filter((item): item is RoutineExercise => item !== null)
+        : [],
+    }));
   } catch (error) {
     console.warn("Failed to read custom routines:", error);
     return [];

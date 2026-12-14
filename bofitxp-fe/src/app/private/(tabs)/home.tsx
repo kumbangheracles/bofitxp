@@ -28,7 +28,6 @@ import { useStreak } from "@/hooks/use-streak";
 import { useWeeklySummary } from "@/hooks/use-weekly-summary";
 import { QuestCategory, QuestsProperties } from "@/types/quests.type";
 import { getLevelThreshold } from "@/helpers/xp";
-import ListTodayQuests from "@/components/Home/ListTodayQuests";
 import AppModal from "@/components/app-modal";
 
 const DAY_MS = 86400000;
@@ -411,11 +410,6 @@ export default function HomeScreen() {
               />
             </Pressable>
           ))}
-        </View>
-
-        {/* List Quests (tidak diubah) */}
-        <View style={{ marginTop: spacing.lg }}>
-          <ListTodayQuests />
         </View>
       </ScrollView>
 

@@ -72,6 +72,15 @@ model Users {
   personalRecords PersonalRecord[]
   timezone String @default("Asia/Jakarta")
   coachUseActivityData Boolean @default(true)
+
+  pushEnabled Boolean @default(true)
+  pushStreak Boolean @default(true)
+  pushQuests Boolean @default(true)
+  pushSummary Boolean @default(true)
+  pushCoach Boolean @default(true)
+  bubbleEnabled Boolean @default(true)
+
+  pushDevices PushDevice[]
 }
 
 model UserSession {
@@ -265,6 +274,41 @@ model PersonalRecord {
   achievedAt  DateTime
 
   @@unique([userId, exerciseId, type])
+}
+
+model PushDevice {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
+  user          Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  deviceId      String
+  expoPushToken String   @unique
+  platform      String
+  locale        String   @default("en")
+  timezone      String   @default("Asia/Jakarta")
+  enabled       Boolean  @default(true)
+
+  lastSeenAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, deviceId])
+  @@index([userId, enabled])
+}
+
+model PushTicket {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @db.ObjectId
+  deviceId      String
+  expoPushToken String
+  ticketId      String   @unique
+  status        String
+  errorCode     String?
+  code          String?
+  checkedAt     DateTime?
+  createdAt     DateTime @default(now())
+
+  @@index([status, checkedAt])
 }
 
 type SetLog {

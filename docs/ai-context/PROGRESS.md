@@ -817,6 +817,50 @@ Menerapkan skill `unslop` (`.agents/skills/unslop`) pada layar fitur terbaru ses
 - `npx eslint` pada kedua file: 0 error, 0 warning.
 - Verifikasi runtime di device/simulator tetap disarankan untuk memastikan tombol Simpan dan flow buat routine berjalan end-to-end.
 
+### Perubahan terbaru yang sudah diverifikasi (2026-12-12): Daily routine jadi active workout, riwayat inline, dan target set/reps/berat di custom routine
+
+#### Masalah yang ditemukan
+
+- `ListTodayQuests` di Home menyimpan alur "selesai custom routine" terpisah dari workout logger; XP quest custom disinkronkan manual lewat `PATCH /user-update`, sementara XP workout sudah dihitung server-side saat `createSession`.
+- Layar active workout masih punya halaman start/empty ("Mulai Daily Routine") dan fitur tambah exercise manual, padahal alur yang diinginkan adalah memulai langsung dari custom routine aktif.
+- Tab Riwayat di layar Exercise hanya menampilkan tombol "Lihat riwayat" yang harus ditekan untuk membuka layar lain.
+- Custom routine hanya menyimpan daftar `exerciseId`; set, repetisi, dan berat harus diisi ulang setiap sesi di layar active workout.
+
+#### Perbaikan yang sudah dibuat
+
+- `bofitxp-fe/src/components/Home/ListTodayQuests.tsx` dihapus dan render-nya di `bofitxp-fe/src/app/private/(tabs)/home.tsx` dilepas; sumber XP kini murni dari workout session (`useCreateWorkout`).
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`:
+  - Satu tombol `Mulai Daily Routine` memakai custom routine aktif untuk membuat draft workout; tombol yang sama menjadi `Lanjutkan` saat draft ada.
+  - `handleToggleDailyRoutine` disederhanakan (toggle id aktif), `useFocusEffect` + `reload()` menyinkronkan draft setelah workout selesai/dibuang.
+  - Tab Riwayat langsung menampilkan daftar sesi via `useWorkoutHistory`: loading, empty (`workout.historyEmpty`), baris ke detail, dan tombol `common.loadMore` untuk pagination; tautan ke `/private/workout/history` dihapus, begitu juga style `linkRow`/`linkRowText` yang tak terpakai.
+- `bofitxp-fe/src/app/private/workout/active.tsx`:
+  - Halaman start/empty state dan fitur tambah exercise dihapus.
+  - Saat tidak ada draft, layar mengembalikan `null`; aksi discard memanggil `workout.discard()` lalu `router.replace("/private/(tabs)/exercise")` sehingga langsung kembali ke tab Exercise.
+- `bofitxp-fe/src/components/Exercise/Routine.tsx`: label toggle `Jadikan daily routine` / `Daily routine aktif`, `accessibilityRole="button"` + `selected`, guard `completedAt` dihapus.
+- `bofitxp-fe/src/utils/custom-routine.ts`: tipe `RoutineExercise` (`exerciseId`, `sets`, `reps`, `weightKg`) dan `CustomRoutine.exercises: RoutineExercise[]`; migrasi otomatis data lama `string[]` saat dibaca dari SecureStore.
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`: saat latihan dipilih, muncul input Set / Repetisi / Berat (default dari `defaultSets` + angka pada `defaultReps`); nilai di-clamp saat simpan; `onSelectExercises` mengirim `RoutineExercise[]`.
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`: `handleCreateCustomRoutine`/`handleRoutineFromModal` menerima `RoutineExercise[]`; `startDailyRoutine` meneruskan set/reps/berat ke draft.
+- `bofitxp-fe/src/hooks/use-active-workout.ts`: `start()` dan `buildEntry` membuat sejumlah set sesuai target routine; fallback performa terakhir hanya dipakai bila nilai belum diisi; `start` menulis AsyncStorage sebelum resolve (hindari race navigasi).
+- Locale EN/ID: `workout.startDailyRoutine`, `workout.dailyRoutineHint`, `workout.sets`, `common.loadMore`, `exercise.dailyActive`, `exercise.useAsDaily`.
+
+#### Bukti utama
+
+- `bofitxp-fe/src/app/private/(tabs)/exercise.tsx`
+- `bofitxp-fe/src/app/private/workout/active.tsx`
+- `bofitxp-fe/src/components/Exercise/Routine.tsx`
+- `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`
+- `bofitxp-fe/src/hooks/use-active-workout.ts`
+- `bofitxp-fe/src/utils/custom-routine.ts`
+- `bofitxp-fe/src/components/Home/ListTodayQuests.tsx` (dihapus)
+- `bofitxp-fe/src/locales/en/index.ts`
+- `bofitxp-fe/src/locales/id/index.ts`
+
+#### Verifikasi
+
+- `npx tsc --noEmit` frontend: exit 0.
+- `npx eslint` pada file yang diubah: 0 error/0 warning, kecuali 1 error + 1 warning pre-existing di `active.tsx` (`react-hooks/set-state-in-effect` pada `NumberField` dan missing dependency `workout.draft`) yang tidak berasal dari perubahan ini.
+- Verifikasi runtime device/simulator belum dijalankan: start daily routine, discard kembali ke tab Exercise, riwayat inline, dan target set/reps/berat.
+
 ## Kesimpulan
 
 Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.

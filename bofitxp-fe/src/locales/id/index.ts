@@ -12,6 +12,7 @@ export default {
     send: "Kirim",
     retry: "Coba Lagi",
     loading: "Memuat...",
+    loadMore: "Muat lebih banyak",
     error: "Terjadi kesalahan",
     success: "Berhasil",
     warning: "Peringatan",
@@ -182,8 +183,8 @@ export default {
     filterMuscle: "Target Otot",
     pickExercises: "Pilih exercise untuk dibangun jadi routine.",
     createRoutine: "Buat custom routine",
-    dailyActive: "Daily quest aktif",
-    useAsDaily: "Pakai sebagai daily quest",
+    dailyActive: "Daily routine aktif",
+    useAsDaily: "Jadikan daily routine",
     delete: "Hapus",
     deleteConfirm: "Hapus Routine",
     deleteConfirmMessage: "Yakin ingin menghapus routine ini?",
@@ -203,6 +204,7 @@ export default {
       thighs: "Otot paha",
       core: "Core",
     },
+    createCustomRoutineFirst: "Buat Latihan kustom Rutin Terlebih dahulu!!.",
     aiRewardActive: "AI reward aktif",
     targetMuscle: "Target otot",
     exerciseList: "Daftar latihan",
@@ -374,6 +376,8 @@ export default {
   workout: {
     start: "Mulai Latihan",
     active: "Latihan Aktif",
+    startDailyRoutine: "Mulai Daily Routine",
+    dailyRoutineHint: "Pilih daily routine dulu di tab Routine.",
     emptyWorkout: "Mulai Latihan Kosong",
     fromMyRoutine: "Mulai dari Routine Saya",
     addExercise: "Tambah Latihan",
@@ -395,6 +399,7 @@ export default {
     restTimer: "Timer istirahat",
     reps: "repetisi",
     kg: "Berat",
+    sets: "Set",
     skip: "Lewati",
     progress: {
       title: "Progres Latihan",
@@ -439,5 +444,14 @@ export default {
     startWorkout: "Mulai Latihan",
     loading: "Memuat...",
     error: "Gagal memuat ringkasan",
+  },
+
+  notifications: {
+    channels: {
+      streak: "Streak",
+      quests: "Quest",
+      summary: "Ringkasan Mingguan",
+      coach: "AI Coach",
+    },
   },
 } as const;

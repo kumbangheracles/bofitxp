@@ -4,6 +4,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -17,6 +18,7 @@ import {
   radius,
   spacing,
 } from "@/constants/theme";
+import { RoutineExercise } from "@/utils/custom-routine";
 
 type EquipmentType = "equipment" | "bodyweight";
 type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -45,7 +47,7 @@ type ExerciseItem = {
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onSelectExercises: (exerciseIds: string[]) => void;
+  onSelectExercises: (exercises: RoutineExercise[]) => void;
 };
 
 const exerciseCatalog: ExerciseItem[] = [
@@ -182,6 +184,63 @@ const exerciseCatalog: ExerciseItem[] = [
   },
 ];
 
+const parseDefaultReps = (text: string) => {
+  const match = text.match(/\d+/);
+  return match ? Math.max(1, Number(match[0])) : 10;
+};
+
+const toTarget = (exercise: ExerciseItem): RoutineExercise => ({
+  exerciseId: exercise.id,
+  sets: Math.max(1, exercise.defaultSets || 3),
+  reps: parseDefaultReps(exercise.defaultReps),
+  weightKg: 0,
+});
+
+type ConfigFieldProps = {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  styles: ReturnType<typeof createStyles>;
+  placeholderColor: string;
+  decimal?: boolean;
+};
+
+function ConfigField({
+  label,
+  value,
+  onChange,
+  styles,
+  placeholderColor,
+  decimal = false,
+}: ConfigFieldProps) {
+  const handleChange = (raw: string) => {
+    let next = raw.replace(",", ".");
+    next = decimal ? next.replace(/[^0-9.]/g, "") : next.replace(/[^0-9]/g, "");
+    const firstDot = next.indexOf(".");
+    if (firstDot !== -1) {
+      next =
+        next.slice(0, firstDot + 1) +
+        next.slice(firstDot + 1).replace(/\./g, "");
+    }
+    onChange(Number(next) || 0);
+  };
+
+  return (
+    <View style={styles.configField}>
+      <Text style={styles.configLabel}>{label}</Text>
+      <TextInput
+        defaultValue={value === 0 ? "" : String(value)}
+        onChangeText={handleChange}
+        keyboardType={decimal ? "decimal-pad" : "number-pad"}
+        placeholder="0"
+        placeholderTextColor={placeholderColor}
+        selectTextOnFocus
+        style={styles.configInput}
+      />
+    </View>
+  );
+}
+
 export default function CustomRoutineExercisePicker({
   visible,
   onClose,
@@ -197,7 +256,7 @@ export default function CustomRoutineExercisePicker({
   const [selectedMuscle, setSelectedMuscle] = useState<"all" | MuscleGroup>(
     "all",
   );
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selected, setSelected] = useState<RoutineExercise[]>([]);
 
   const muscleGroups: ("all" | MuscleGroup)[] = [
     "all",
@@ -247,21 +306,41 @@ export default function CustomRoutineExercisePicker({
     });
   }, [selectedCategory, selectedMuscle]);
 
-  const toggleExercise = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+  const toggleExercise = (exercise: ExerciseItem) => {
+    setSelected((prev) =>
+      prev.some((item) => item.exerciseId === exercise.id)
+        ? prev.filter((item) => item.exerciseId !== exercise.id)
+        : [...prev, toTarget(exercise)],
+    );
+  };
+
+  const updateTarget = (
+    exerciseId: string,
+    patch: Partial<Omit<RoutineExercise, "exerciseId">>,
+  ) => {
+    setSelected((prev) =>
+      prev.map((item) =>
+        item.exerciseId === exerciseId ? { ...item, ...patch } : item,
+      ),
     );
   };
 
   const handleClose = () => {
-    setSelectedIds([]);
+    setSelected([]);
     onClose();
   };
 
   const handleConfirm = () => {
-    if (!selectedIds.length) return;
-    onSelectExercises(selectedIds);
-    setSelectedIds([]);
+    if (!selected.length) return;
+    onSelectExercises(
+      selected.map((item) => ({
+        ...item,
+        sets: Math.max(1, Math.round(item.sets)),
+        reps: Math.max(1, Math.round(item.reps)),
+        weightKg: Math.max(0, item.weightKg),
+      })),
+    );
+    setSelected([]);
   };
 
   return (
@@ -284,8 +363,8 @@ export default function CustomRoutineExercisePicker({
             <View style={styles.headerText}>
               <Text style={styles.title}>{t("exercise.createRoutine")}</Text>
               <Text style={styles.subtitle}>
-                {selectedIds.length
-                  ? `${selectedIds.length} ${t("exercise.selected")}`
+                {selected.length
+                  ? `${selected.length} ${t("exercise.selected")}`
                   : t("exercise.pickExercises")}
               </Text>
             </View>
@@ -372,30 +451,73 @@ export default function CustomRoutineExercisePicker({
 
             <View style={styles.list}>
               {filteredExercises.map((exercise) => {
-                const isSelected = selectedIds.includes(exercise.id);
+                const target = selected.find(
+                  (item) => item.exerciseId === exercise.id,
+                );
                 return (
-                  <Pressable
+                  <View
                     key={exercise.id}
-                    onPress={() => toggleExercise(exercise.id)}
-                    style={[styles.row, isSelected && styles.rowSelected]}
+                    style={[styles.row, target && styles.rowSelected]}
                   >
-                    <View style={styles.rowInfo}>
-                      <Text style={styles.rowName}>{exercise.name}</Text>
-                      <Text style={styles.rowSub}>
-                        {categoryLabels[exercise.category]} ·{" "}
-                        {difficultyLabels[exercise.difficulty]}
-                      </Text>
-                    </View>
-                    <MaterialCommunityIcons
-                      name={
-                        isSelected
-                          ? "checkbox-marked-circle"
-                          : "checkbox-blank-circle-outline"
-                      }
-                      size={22}
-                      color={isSelected ? theme.primaryLabel : theme.textHint}
-                    />
-                  </Pressable>
+                    <Pressable
+                      onPress={() => toggleExercise(exercise)}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: !!target }}
+                      style={styles.rowHeader}
+                    >
+                      <View style={styles.rowInfo}>
+                        <Text style={styles.rowName}>{exercise.name}</Text>
+                        <Text style={styles.rowSub}>
+                          {categoryLabels[exercise.category]} ·{" "}
+                          {difficultyLabels[exercise.difficulty]}
+                        </Text>
+                      </View>
+                      <MaterialCommunityIcons
+                        name={
+                          target
+                            ? "checkbox-marked-circle"
+                            : "checkbox-blank-circle-outline"
+                        }
+                        size={22}
+                        color={
+                          target ? theme.primaryLabel : theme.textHint
+                        }
+                      />
+                    </Pressable>
+
+                    {target ? (
+                      <View style={styles.configRow}>
+                        <ConfigField
+                          label={t("workout.sets")}
+                          value={target.sets}
+                          onChange={(sets) =>
+                            updateTarget(exercise.id, { sets })
+                          }
+                          styles={styles}
+                          placeholderColor={theme.textHint}
+                        />
+                        <ConfigField
+                          label={t("workout.reps")}
+                          value={target.reps}
+                          onChange={(reps) =>
+                            updateTarget(exercise.id, { reps })
+                          }
+                          styles={styles}
+                          placeholderColor={theme.textHint}
+                        />
+                        <ConfigField
+                          label={t("workout.kg")}
+                          value={target.weightKg}
+                          onChange={(weightKg) =>
+                            updateTarget(exercise.id, { weightKg })
+                          }
+                          styles={styles}
+                          placeholderColor={theme.textHint}
+                          decimal
+                        />
+                      </View>
+                    ) : null}
+                  </View>
                 );
               })}
             </View>
@@ -413,11 +535,11 @@ export default function CustomRoutineExercisePicker({
             </Pressable>
             <Pressable
               onPress={handleConfirm}
-              disabled={!selectedIds.length}
+              disabled={!selected.length}
               style={({ pressed }) => [
                 styles.btnConfirm,
-                !selectedIds.length && styles.btnConfirmDisabled,
-                { opacity: pressed && selectedIds.length ? 0.85 : 1 },
+                !selected.length && styles.btnConfirmDisabled,
+                { opacity: pressed && selected.length ? 0.85 : 1 },
               ]}
             >
               <Text style={styles.btnConfirmText}>{t("common.save")}</Text>
@@ -530,9 +652,7 @@ const createStyles = (theme: AppTheme) =>
       marginTop: spacing.xs,
     },
     row: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.md,
+      gap: spacing.sm,
       paddingVertical: spacing.md - 2,
       paddingHorizontal: spacing.md,
       borderRadius: radius.lg,
@@ -542,6 +662,35 @@ const createStyles = (theme: AppTheme) =>
     },
     rowSelected: {
       borderColor: theme.primary,
+    },
+    rowHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+    },
+    configRow: {
+      flexDirection: "row",
+      gap: spacing.sm,
+    },
+    configField: {
+      flex: 1,
+      gap: 4,
+    },
+    configLabel: {
+      color: theme.textHint,
+      fontSize: fontSize.xs,
+    },
+    configInput: {
+      height: 40,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      color: theme.text,
+      textAlign: "center",
+      fontSize: fontSize.md,
+      fontVariant: ["tabular-nums"],
+      paddingHorizontal: spacing.sm,
     },
     rowInfo: {
       flex: 1,

@@ -399,7 +399,9 @@ export const ModelName = {
   AiCoachMessage: 'AiCoachMessage',
   AiCoachReminder: 'AiCoachReminder',
   WorkoutSession: 'WorkoutSession',
-  PersonalRecord: 'PersonalRecord'
+  PersonalRecord: 'PersonalRecord',
+  PushDevice: 'PushDevice',
+  PushTicket: 'PushTicket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "users" | "userSession" | "customRoutineExercise" | "quests" | "userQuest" | "aiCoachSession" | "aiCoachMessage" | "aiCoachReminder" | "workoutSession" | "personalRecord"
+    modelProps: "users" | "userSession" | "customRoutineExercise" | "quests" | "userQuest" | "aiCoachSession" | "aiCoachMessage" | "aiCoachReminder" | "workoutSession" | "personalRecord" | "pushDevice" | "pushTicket"
     txIsolationLevel: never
   }
   model: {
@@ -1159,6 +1161,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PushDevice: {
+      payload: Prisma.$PushDevicePayload<ExtArgs>
+      fields: Prisma.PushDeviceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushDeviceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushDeviceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>
+        }
+        findFirst: {
+          args: Prisma.PushDeviceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushDeviceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>
+        }
+        findMany: {
+          args: Prisma.PushDeviceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>[]
+        }
+        create: {
+          args: Prisma.PushDeviceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>
+        }
+        createMany: {
+          args: Prisma.PushDeviceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PushDeviceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>
+        }
+        update: {
+          args: Prisma.PushDeviceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>
+        }
+        deleteMany: {
+          args: Prisma.PushDeviceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushDeviceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PushDeviceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushDevicePayload>
+        }
+        aggregate: {
+          args: Prisma.PushDeviceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushDevice>
+        }
+        groupBy: {
+          args: Prisma.PushDeviceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushDeviceGroupByOutputType>[]
+        }
+        findRaw: {
+          args: Prisma.PushDeviceFindRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        aggregateRaw: {
+          args: Prisma.PushDeviceAggregateRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        count: {
+          args: Prisma.PushDeviceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushDeviceCountAggregateOutputType> | number
+        }
+      }
+    }
+    PushTicket: {
+      payload: Prisma.$PushTicketPayload<ExtArgs>
+      fields: Prisma.PushTicketFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushTicketFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushTicketFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>
+        }
+        findFirst: {
+          args: Prisma.PushTicketFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushTicketFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>
+        }
+        findMany: {
+          args: Prisma.PushTicketFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>[]
+        }
+        create: {
+          args: Prisma.PushTicketCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>
+        }
+        createMany: {
+          args: Prisma.PushTicketCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PushTicketDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>
+        }
+        update: {
+          args: Prisma.PushTicketUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>
+        }
+        deleteMany: {
+          args: Prisma.PushTicketDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushTicketUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PushTicketUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushTicketPayload>
+        }
+        aggregate: {
+          args: Prisma.PushTicketAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushTicket>
+        }
+        groupBy: {
+          args: Prisma.PushTicketGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushTicketGroupByOutputType>[]
+        }
+        findRaw: {
+          args: Prisma.PushTicketFindRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        aggregateRaw: {
+          args: Prisma.PushTicketAggregateRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        count: {
+          args: Prisma.PushTicketCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushTicketCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1206,7 +1356,13 @@ export const UsersScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   timezone: 'timezone',
-  coachUseActivityData: 'coachUseActivityData'
+  coachUseActivityData: 'coachUseActivityData',
+  pushEnabled: 'pushEnabled',
+  pushStreak: 'pushStreak',
+  pushQuests: 'pushQuests',
+  pushSummary: 'pushSummary',
+  pushCoach: 'pushCoach',
+  bubbleEnabled: 'bubbleEnabled'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
@@ -1343,6 +1499,39 @@ export const PersonalRecordScalarFieldEnum = {
 } as const
 
 export type PersonalRecordScalarFieldEnum = (typeof PersonalRecordScalarFieldEnum)[keyof typeof PersonalRecordScalarFieldEnum]
+
+
+export const PushDeviceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  expoPushToken: 'expoPushToken',
+  platform: 'platform',
+  locale: 'locale',
+  timezone: 'timezone',
+  enabled: 'enabled',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushDeviceScalarFieldEnum = (typeof PushDeviceScalarFieldEnum)[keyof typeof PushDeviceScalarFieldEnum]
+
+
+export const PushTicketScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  expoPushToken: 'expoPushToken',
+  ticketId: 'ticketId',
+  status: 'status',
+  errorCode: 'errorCode',
+  code: 'code',
+  checkedAt: 'checkedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PushTicketScalarFieldEnum = (typeof PushTicketScalarFieldEnum)[keyof typeof PushTicketScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1672,6 +1861,8 @@ export type GlobalOmitConfig = {
   aiCoachReminder?: Prisma.AiCoachReminderOmit
   workoutSession?: Prisma.WorkoutSessionOmit
   personalRecord?: Prisma.PersonalRecordOmit
+  pushDevice?: Prisma.PushDeviceOmit
+  pushTicket?: Prisma.PushTicketOmit
 }
 
 /* Types for Logging */

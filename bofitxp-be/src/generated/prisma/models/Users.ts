@@ -83,6 +83,12 @@ export type UsersMinAggregateOutputType = {
   updatedAt: Date | null
   timezone: string | null
   coachUseActivityData: boolean | null
+  pushEnabled: boolean | null
+  pushStreak: boolean | null
+  pushQuests: boolean | null
+  pushSummary: boolean | null
+  pushCoach: boolean | null
+  bubbleEnabled: boolean | null
 }
 
 export type UsersMaxAggregateOutputType = {
@@ -116,6 +122,12 @@ export type UsersMaxAggregateOutputType = {
   updatedAt: Date | null
   timezone: string | null
   coachUseActivityData: boolean | null
+  pushEnabled: boolean | null
+  pushStreak: boolean | null
+  pushQuests: boolean | null
+  pushSummary: boolean | null
+  pushCoach: boolean | null
+  bubbleEnabled: boolean | null
 }
 
 export type UsersCountAggregateOutputType = {
@@ -149,6 +161,12 @@ export type UsersCountAggregateOutputType = {
   updatedAt: number
   timezone: number
   coachUseActivityData: number
+  pushEnabled: number
+  pushStreak: number
+  pushQuests: number
+  pushSummary: number
+  pushCoach: number
+  bubbleEnabled: number
   _all: number
 }
 
@@ -210,6 +228,12 @@ export type UsersMinAggregateInputType = {
   updatedAt?: true
   timezone?: true
   coachUseActivityData?: true
+  pushEnabled?: true
+  pushStreak?: true
+  pushQuests?: true
+  pushSummary?: true
+  pushCoach?: true
+  bubbleEnabled?: true
 }
 
 export type UsersMaxAggregateInputType = {
@@ -243,6 +267,12 @@ export type UsersMaxAggregateInputType = {
   updatedAt?: true
   timezone?: true
   coachUseActivityData?: true
+  pushEnabled?: true
+  pushStreak?: true
+  pushQuests?: true
+  pushSummary?: true
+  pushCoach?: true
+  bubbleEnabled?: true
 }
 
 export type UsersCountAggregateInputType = {
@@ -276,6 +306,12 @@ export type UsersCountAggregateInputType = {
   updatedAt?: true
   timezone?: true
   coachUseActivityData?: true
+  pushEnabled?: true
+  pushStreak?: true
+  pushQuests?: true
+  pushSummary?: true
+  pushCoach?: true
+  bubbleEnabled?: true
   _all?: true
 }
 
@@ -396,6 +432,12 @@ export type UsersGroupByOutputType = {
   updatedAt: Date
   timezone: string
   coachUseActivityData: boolean
+  pushEnabled: boolean
+  pushStreak: boolean
+  pushQuests: boolean
+  pushSummary: boolean
+  pushCoach: boolean
+  bubbleEnabled: boolean
   _count: UsersCountAggregateOutputType | null
   _avg: UsersAvgAggregateOutputType | null
   _sum: UsersSumAggregateOutputType | null
@@ -452,6 +494,12 @@ export type UsersWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   timezone?: Prisma.StringFilter<"Users"> | string
   coachUseActivityData?: Prisma.BoolFilter<"Users"> | boolean
+  pushEnabled?: Prisma.BoolFilter<"Users"> | boolean
+  pushStreak?: Prisma.BoolFilter<"Users"> | boolean
+  pushQuests?: Prisma.BoolFilter<"Users"> | boolean
+  pushSummary?: Prisma.BoolFilter<"Users"> | boolean
+  pushCoach?: Prisma.BoolFilter<"Users"> | boolean
+  bubbleEnabled?: Prisma.BoolFilter<"Users"> | boolean
   userSessions?: Prisma.UserSessionListRelationFilter
   userQuests?: Prisma.UserQuestListRelationFilter
   aiCoachSessions?: Prisma.AiCoachSessionListRelationFilter
@@ -459,6 +507,7 @@ export type UsersWhereInput = {
   customRoutineExercise?: Prisma.XOR<Prisma.CustomRoutineExerciseNullableScalarRelationFilter, Prisma.CustomRoutineExerciseWhereInput> | null
   workoutSessions?: Prisma.WorkoutSessionListRelationFilter
   personalRecords?: Prisma.PersonalRecordListRelationFilter
+  pushDevices?: Prisma.PushDeviceListRelationFilter
 }
 
 export type UsersOrderByWithRelationInput = {
@@ -492,6 +541,12 @@ export type UsersOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   coachUseActivityData?: Prisma.SortOrder
+  pushEnabled?: Prisma.SortOrder
+  pushStreak?: Prisma.SortOrder
+  pushQuests?: Prisma.SortOrder
+  pushSummary?: Prisma.SortOrder
+  pushCoach?: Prisma.SortOrder
+  bubbleEnabled?: Prisma.SortOrder
   userSessions?: Prisma.UserSessionOrderByRelationAggregateInput
   userQuests?: Prisma.UserQuestOrderByRelationAggregateInput
   aiCoachSessions?: Prisma.AiCoachSessionOrderByRelationAggregateInput
@@ -499,6 +554,7 @@ export type UsersOrderByWithRelationInput = {
   customRoutineExercise?: Prisma.CustomRoutineExerciseOrderByWithRelationInput
   workoutSessions?: Prisma.WorkoutSessionOrderByRelationAggregateInput
   personalRecords?: Prisma.PersonalRecordOrderByRelationAggregateInput
+  pushDevices?: Prisma.PushDeviceOrderByRelationAggregateInput
 }
 
 export type UsersWhereUniqueInput = Prisma.AtLeast<{
@@ -535,6 +591,12 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   timezone?: Prisma.StringFilter<"Users"> | string
   coachUseActivityData?: Prisma.BoolFilter<"Users"> | boolean
+  pushEnabled?: Prisma.BoolFilter<"Users"> | boolean
+  pushStreak?: Prisma.BoolFilter<"Users"> | boolean
+  pushQuests?: Prisma.BoolFilter<"Users"> | boolean
+  pushSummary?: Prisma.BoolFilter<"Users"> | boolean
+  pushCoach?: Prisma.BoolFilter<"Users"> | boolean
+  bubbleEnabled?: Prisma.BoolFilter<"Users"> | boolean
   userSessions?: Prisma.UserSessionListRelationFilter
   userQuests?: Prisma.UserQuestListRelationFilter
   aiCoachSessions?: Prisma.AiCoachSessionListRelationFilter
@@ -542,6 +604,7 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   customRoutineExercise?: Prisma.XOR<Prisma.CustomRoutineExerciseNullableScalarRelationFilter, Prisma.CustomRoutineExerciseWhereInput> | null
   workoutSessions?: Prisma.WorkoutSessionListRelationFilter
   personalRecords?: Prisma.PersonalRecordListRelationFilter
+  pushDevices?: Prisma.PushDeviceListRelationFilter
 }, "id" | "username" | "email">
 
 export type UsersOrderByWithAggregationInput = {
@@ -575,6 +638,12 @@ export type UsersOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   coachUseActivityData?: Prisma.SortOrder
+  pushEnabled?: Prisma.SortOrder
+  pushStreak?: Prisma.SortOrder
+  pushQuests?: Prisma.SortOrder
+  pushSummary?: Prisma.SortOrder
+  pushCoach?: Prisma.SortOrder
+  bubbleEnabled?: Prisma.SortOrder
   _count?: Prisma.UsersCountOrderByAggregateInput
   _avg?: Prisma.UsersAvgOrderByAggregateInput
   _max?: Prisma.UsersMaxOrderByAggregateInput
@@ -616,6 +685,12 @@ export type UsersScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Users"> | Date | string
   timezone?: Prisma.StringWithAggregatesFilter<"Users"> | string
   coachUseActivityData?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
+  pushEnabled?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
+  pushStreak?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
+  pushQuests?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
+  pushSummary?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
+  pushCoach?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
+  bubbleEnabled?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
 }
 
 export type UsersCreateInput = {
@@ -649,6 +724,12 @@ export type UsersCreateInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
@@ -656,6 +737,7 @@ export type UsersCreateInput = {
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateInput = {
@@ -689,6 +771,12 @@ export type UsersUncheckedCreateInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
@@ -696,6 +784,7 @@ export type UsersUncheckedCreateInput = {
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersUpdateInput = {
@@ -728,6 +817,12 @@ export type UsersUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
@@ -735,6 +830,7 @@ export type UsersUpdateInput = {
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateInput = {
@@ -767,6 +863,12 @@ export type UsersUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -774,6 +876,7 @@ export type UsersUncheckedUpdateInput = {
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateManyInput = {
@@ -807,6 +910,12 @@ export type UsersCreateManyInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
 }
 
 export type UsersUpdateManyMutationInput = {
@@ -839,6 +948,12 @@ export type UsersUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type UsersUncheckedUpdateManyInput = {
@@ -871,6 +986,12 @@ export type UsersUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type UsersCountOrderByAggregateInput = {
@@ -904,6 +1025,12 @@ export type UsersCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   coachUseActivityData?: Prisma.SortOrder
+  pushEnabled?: Prisma.SortOrder
+  pushStreak?: Prisma.SortOrder
+  pushQuests?: Prisma.SortOrder
+  pushSummary?: Prisma.SortOrder
+  pushCoach?: Prisma.SortOrder
+  bubbleEnabled?: Prisma.SortOrder
 }
 
 export type UsersAvgOrderByAggregateInput = {
@@ -950,6 +1077,12 @@ export type UsersMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   coachUseActivityData?: Prisma.SortOrder
+  pushEnabled?: Prisma.SortOrder
+  pushStreak?: Prisma.SortOrder
+  pushQuests?: Prisma.SortOrder
+  pushSummary?: Prisma.SortOrder
+  pushCoach?: Prisma.SortOrder
+  bubbleEnabled?: Prisma.SortOrder
 }
 
 export type UsersMinOrderByAggregateInput = {
@@ -983,6 +1116,12 @@ export type UsersMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   coachUseActivityData?: Prisma.SortOrder
+  pushEnabled?: Prisma.SortOrder
+  pushStreak?: Prisma.SortOrder
+  pushQuests?: Prisma.SortOrder
+  pushSummary?: Prisma.SortOrder
+  pushCoach?: Prisma.SortOrder
+  bubbleEnabled?: Prisma.SortOrder
 }
 
 export type UsersSumOrderByAggregateInput = {
@@ -1169,6 +1308,20 @@ export type UsersUpdateOneRequiredWithoutPersonalRecordsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutPersonalRecordsInput, Prisma.UsersUpdateWithoutPersonalRecordsInput>, Prisma.UsersUncheckedUpdateWithoutPersonalRecordsInput>
 }
 
+export type UsersCreateNestedOneWithoutPushDevicesInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutPushDevicesInput, Prisma.UsersUncheckedCreateWithoutPushDevicesInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutPushDevicesInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutPushDevicesNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutPushDevicesInput, Prisma.UsersUncheckedCreateWithoutPushDevicesInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutPushDevicesInput
+  upsert?: Prisma.UsersUpsertWithoutPushDevicesInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutPushDevicesInput, Prisma.UsersUpdateWithoutPushDevicesInput>, Prisma.UsersUncheckedUpdateWithoutPushDevicesInput>
+}
+
 export type UsersCreateWithoutUserSessionsInput = {
   id?: string
   fullName: string
@@ -1200,12 +1353,19 @@ export type UsersCreateWithoutUserSessionsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserSessionsInput = {
@@ -1239,12 +1399,19 @@ export type UsersUncheckedCreateWithoutUserSessionsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserSessionsInput = {
@@ -1293,12 +1460,19 @@ export type UsersUpdateWithoutUserSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserSessionsInput = {
@@ -1331,12 +1505,19 @@ export type UsersUncheckedUpdateWithoutUserSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutCustomRoutineExerciseInput = {
@@ -1370,12 +1551,19 @@ export type UsersCreateWithoutCustomRoutineExerciseInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutCustomRoutineExerciseInput = {
@@ -1409,12 +1597,19 @@ export type UsersUncheckedCreateWithoutCustomRoutineExerciseInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutCustomRoutineExerciseInput = {
@@ -1463,12 +1658,19 @@ export type UsersUpdateWithoutCustomRoutineExerciseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutCustomRoutineExerciseInput = {
@@ -1501,12 +1703,19 @@ export type UsersUncheckedUpdateWithoutCustomRoutineExerciseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutUserQuestsInput = {
@@ -1540,12 +1749,19 @@ export type UsersCreateWithoutUserQuestsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserQuestsInput = {
@@ -1579,12 +1795,19 @@ export type UsersUncheckedCreateWithoutUserQuestsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserQuestsInput = {
@@ -1633,12 +1856,19 @@ export type UsersUpdateWithoutUserQuestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserQuestsInput = {
@@ -1671,12 +1901,19 @@ export type UsersUncheckedUpdateWithoutUserQuestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutAiCoachSessionsInput = {
@@ -1710,12 +1947,19 @@ export type UsersCreateWithoutAiCoachSessionsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutAiCoachSessionsInput = {
@@ -1749,12 +1993,19 @@ export type UsersUncheckedCreateWithoutAiCoachSessionsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutAiCoachSessionsInput = {
@@ -1803,12 +2054,19 @@ export type UsersUpdateWithoutAiCoachSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAiCoachSessionsInput = {
@@ -1841,12 +2099,19 @@ export type UsersUncheckedUpdateWithoutAiCoachSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutAiCoachRemindersInput = {
@@ -1880,12 +2145,19 @@ export type UsersCreateWithoutAiCoachRemindersInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutAiCoachRemindersInput = {
@@ -1919,12 +2191,19 @@ export type UsersUncheckedCreateWithoutAiCoachRemindersInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutAiCoachRemindersInput = {
@@ -1973,12 +2252,19 @@ export type UsersUpdateWithoutAiCoachRemindersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAiCoachRemindersInput = {
@@ -2011,12 +2297,19 @@ export type UsersUncheckedUpdateWithoutAiCoachRemindersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutWorkoutSessionsInput = {
@@ -2050,12 +2343,19 @@ export type UsersCreateWithoutWorkoutSessionsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutWorkoutSessionsInput = {
@@ -2089,12 +2389,19 @@ export type UsersUncheckedCreateWithoutWorkoutSessionsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutWorkoutSessionsInput = {
@@ -2143,12 +2450,19 @@ export type UsersUpdateWithoutWorkoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutWorkoutSessionsInput = {
@@ -2181,12 +2495,19 @@ export type UsersUncheckedUpdateWithoutWorkoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutPersonalRecordsInput = {
@@ -2220,12 +2541,19 @@ export type UsersCreateWithoutPersonalRecordsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutPersonalRecordsInput = {
@@ -2259,12 +2587,19 @@ export type UsersUncheckedCreateWithoutPersonalRecordsInput = {
   updatedAt?: Date | string
   timezone?: string
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  pushDevices?: Prisma.PushDeviceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutPersonalRecordsInput = {
@@ -2313,12 +2648,19 @@ export type UsersUpdateWithoutPersonalRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutPersonalRecordsInput = {
@@ -2351,12 +2693,217 @@ export type UsersUncheckedUpdateWithoutPersonalRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
   aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
   aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
   customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
   workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  pushDevices?: Prisma.PushDeviceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutPushDevicesInput = {
+  id?: string
+  fullName: string
+  username: string
+  email: string
+  password: string
+  activationCode?: string | null
+  otpConfirmationCode?: string | null
+  isVerified?: boolean
+  level?: number | null
+  streak?: number | null
+  longestStreak?: number
+  lastActiveDate?: string | null
+  streakFreezes?: number
+  avatarUrl?: string | null
+  xp?: number | null
+  gender: $Enums.Gender
+  age?: number
+  body_weight?: number
+  body_height?: number
+  body_mass_index?: number | null
+  role?: $Enums.Role
+  target_final?: $Enums.TargetFinal
+  expireAt?: Date | string | null
+  otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number | null
+  aiQuestGenerateLastDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  timezone?: string
+  coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  userQuests?: Prisma.UserQuestCreateNestedManyWithoutUserInput
+  aiCoachSessions?: Prisma.AiCoachSessionCreateNestedManyWithoutUserInput
+  aiCoachReminders?: Prisma.AiCoachReminderCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseCreateNestedOneWithoutUserInput
+  workoutSessions?: Prisma.WorkoutSessionCreateNestedManyWithoutUserInput
+  personalRecords?: Prisma.PersonalRecordCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutPushDevicesInput = {
+  id?: string
+  fullName: string
+  username: string
+  email: string
+  password: string
+  activationCode?: string | null
+  otpConfirmationCode?: string | null
+  isVerified?: boolean
+  level?: number | null
+  streak?: number | null
+  longestStreak?: number
+  lastActiveDate?: string | null
+  streakFreezes?: number
+  avatarUrl?: string | null
+  xp?: number | null
+  gender: $Enums.Gender
+  age?: number
+  body_weight?: number
+  body_height?: number
+  body_mass_index?: number | null
+  role?: $Enums.Role
+  target_final?: $Enums.TargetFinal
+  expireAt?: Date | string | null
+  otpConfirmationExpireAt?: Date | string | null
+  aiQuestGenerateCount?: number | null
+  aiQuestGenerateLastDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  timezone?: string
+  coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  userQuests?: Prisma.UserQuestUncheckedCreateNestedManyWithoutUserInput
+  aiCoachSessions?: Prisma.AiCoachSessionUncheckedCreateNestedManyWithoutUserInput
+  aiCoachReminders?: Prisma.AiCoachReminderUncheckedCreateNestedManyWithoutUserInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedCreateNestedOneWithoutUserInput
+  workoutSessions?: Prisma.WorkoutSessionUncheckedCreateNestedManyWithoutUserInput
+  personalRecords?: Prisma.PersonalRecordUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutPushDevicesInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutPushDevicesInput, Prisma.UsersUncheckedCreateWithoutPushDevicesInput>
+}
+
+export type UsersUpsertWithoutPushDevicesInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutPushDevicesInput, Prisma.UsersUncheckedUpdateWithoutPushDevicesInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutPushDevicesInput, Prisma.UsersUncheckedCreateWithoutPushDevicesInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutPushDevicesInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutPushDevicesInput, Prisma.UsersUncheckedUpdateWithoutPushDevicesInput>
+}
+
+export type UsersUpdateWithoutPushDevicesInput = {
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  activationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpConfirmationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  streak?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  lastActiveDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  streakFreezes?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  xp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  age?: Prisma.IntFieldUpdateOperationsInput | number
+  body_weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  body_height?: Prisma.IntFieldUpdateOperationsInput | number
+  body_mass_index?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
+  expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  userQuests?: Prisma.UserQuestUpdateManyWithoutUserNestedInput
+  aiCoachSessions?: Prisma.AiCoachSessionUpdateManyWithoutUserNestedInput
+  aiCoachReminders?: Prisma.AiCoachReminderUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUpdateOneWithoutUserNestedInput
+  workoutSessions?: Prisma.WorkoutSessionUpdateManyWithoutUserNestedInput
+  personalRecords?: Prisma.PersonalRecordUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutPushDevicesInput = {
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  activationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpConfirmationCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  streak?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  longestStreak?: Prisma.IntFieldUpdateOperationsInput | number
+  lastActiveDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  streakFreezes?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  xp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  age?: Prisma.IntFieldUpdateOperationsInput | number
+  body_weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  body_height?: Prisma.IntFieldUpdateOperationsInput | number
+  body_mass_index?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  target_final?: Prisma.EnumTargetFinalFieldUpdateOperationsInput | $Enums.TargetFinal
+  expireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  otpConfirmationExpireAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiQuestGenerateCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aiQuestGenerateLastDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  coachUseActivityData?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushStreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushQuests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushSummary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pushCoach?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  bubbleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  userQuests?: Prisma.UserQuestUncheckedUpdateManyWithoutUserNestedInput
+  aiCoachSessions?: Prisma.AiCoachSessionUncheckedUpdateManyWithoutUserNestedInput
+  aiCoachReminders?: Prisma.AiCoachReminderUncheckedUpdateManyWithoutUserNestedInput
+  customRoutineExercise?: Prisma.CustomRoutineExerciseUncheckedUpdateOneWithoutUserNestedInput
+  workoutSessions?: Prisma.WorkoutSessionUncheckedUpdateManyWithoutUserNestedInput
+  personalRecords?: Prisma.PersonalRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2371,6 +2918,7 @@ export type UsersCountOutputType = {
   aiCoachReminders: number
   workoutSessions: number
   personalRecords: number
+  pushDevices: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2380,6 +2928,7 @@ export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   aiCoachReminders?: boolean | UsersCountOutputTypeCountAiCoachRemindersArgs
   workoutSessions?: boolean | UsersCountOutputTypeCountWorkoutSessionsArgs
   personalRecords?: boolean | UsersCountOutputTypeCountPersonalRecordsArgs
+  pushDevices?: boolean | UsersCountOutputTypeCountPushDevicesArgs
 }
 
 /**
@@ -2434,6 +2983,13 @@ export type UsersCountOutputTypeCountPersonalRecordsArgs<ExtArgs extends runtime
   where?: Prisma.PersonalRecordWhereInput
 }
 
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountPushDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PushDeviceWhereInput
+}
+
 
 export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2466,6 +3022,12 @@ export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   timezone?: boolean
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
   userSessions?: boolean | Prisma.Users$userSessionsArgs<ExtArgs>
   userQuests?: boolean | Prisma.Users$userQuestsArgs<ExtArgs>
   aiCoachSessions?: boolean | Prisma.Users$aiCoachSessionsArgs<ExtArgs>
@@ -2473,6 +3035,7 @@ export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   customRoutineExercise?: boolean | Prisma.Users$customRoutineExerciseArgs<ExtArgs>
   workoutSessions?: boolean | Prisma.Users$workoutSessionsArgs<ExtArgs>
   personalRecords?: boolean | Prisma.Users$personalRecordsArgs<ExtArgs>
+  pushDevices?: boolean | Prisma.Users$pushDevicesArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -2509,9 +3072,15 @@ export type UsersSelectScalar = {
   updatedAt?: boolean
   timezone?: boolean
   coachUseActivityData?: boolean
+  pushEnabled?: boolean
+  pushStreak?: boolean
+  pushQuests?: boolean
+  pushSummary?: boolean
+  pushCoach?: boolean
+  bubbleEnabled?: boolean
 }
 
-export type UsersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "username" | "email" | "password" | "activationCode" | "otpConfirmationCode" | "isVerified" | "level" | "streak" | "longestStreak" | "lastActiveDate" | "streakFreezes" | "avatarUrl" | "xp" | "gender" | "age" | "body_weight" | "body_height" | "body_mass_index" | "role" | "target_final" | "expireAt" | "otpConfirmationExpireAt" | "aiQuestGenerateCount" | "aiQuestGenerateLastDate" | "createdAt" | "updatedAt" | "timezone" | "coachUseActivityData", ExtArgs["result"]["users"]>
+export type UsersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "username" | "email" | "password" | "activationCode" | "otpConfirmationCode" | "isVerified" | "level" | "streak" | "longestStreak" | "lastActiveDate" | "streakFreezes" | "avatarUrl" | "xp" | "gender" | "age" | "body_weight" | "body_height" | "body_mass_index" | "role" | "target_final" | "expireAt" | "otpConfirmationExpireAt" | "aiQuestGenerateCount" | "aiQuestGenerateLastDate" | "createdAt" | "updatedAt" | "timezone" | "coachUseActivityData" | "pushEnabled" | "pushStreak" | "pushQuests" | "pushSummary" | "pushCoach" | "bubbleEnabled", ExtArgs["result"]["users"]>
 export type UsersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userSessions?: boolean | Prisma.Users$userSessionsArgs<ExtArgs>
   userQuests?: boolean | Prisma.Users$userQuestsArgs<ExtArgs>
@@ -2520,6 +3089,7 @@ export type UsersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   customRoutineExercise?: boolean | Prisma.Users$customRoutineExerciseArgs<ExtArgs>
   workoutSessions?: boolean | Prisma.Users$workoutSessionsArgs<ExtArgs>
   personalRecords?: boolean | Prisma.Users$personalRecordsArgs<ExtArgs>
+  pushDevices?: boolean | Prisma.Users$pushDevicesArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -2533,6 +3103,7 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     customRoutineExercise: Prisma.$CustomRoutineExercisePayload<ExtArgs> | null
     workoutSessions: Prisma.$WorkoutSessionPayload<ExtArgs>[]
     personalRecords: Prisma.$PersonalRecordPayload<ExtArgs>[]
+    pushDevices: Prisma.$PushDevicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2565,6 +3136,12 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     updatedAt: Date
     timezone: string
     coachUseActivityData: boolean
+    pushEnabled: boolean
+    pushStreak: boolean
+    pushQuests: boolean
+    pushSummary: boolean
+    pushCoach: boolean
+    bubbleEnabled: boolean
   }, ExtArgs["result"]["users"]>
   composites: {}
 }
@@ -2935,6 +3512,7 @@ export interface Prisma__UsersClient<T, Null = never, ExtArgs extends runtime.Ty
   customRoutineExercise<T extends Prisma.Users$customRoutineExerciseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$customRoutineExerciseArgs<ExtArgs>>): Prisma.Prisma__CustomRoutineExerciseClient<runtime.Types.Result.GetResult<Prisma.$CustomRoutineExercisePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   workoutSessions<T extends Prisma.Users$workoutSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$workoutSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   personalRecords<T extends Prisma.Users$personalRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$personalRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pushDevices<T extends Prisma.Users$pushDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$pushDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2994,6 +3572,12 @@ export interface UsersFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Users", 'DateTime'>
   readonly timezone: Prisma.FieldRef<"Users", 'String'>
   readonly coachUseActivityData: Prisma.FieldRef<"Users", 'Boolean'>
+  readonly pushEnabled: Prisma.FieldRef<"Users", 'Boolean'>
+  readonly pushStreak: Prisma.FieldRef<"Users", 'Boolean'>
+  readonly pushQuests: Prisma.FieldRef<"Users", 'Boolean'>
+  readonly pushSummary: Prisma.FieldRef<"Users", 'Boolean'>
+  readonly pushCoach: Prisma.FieldRef<"Users", 'Boolean'>
+  readonly bubbleEnabled: Prisma.FieldRef<"Users", 'Boolean'>
 }
     
 
@@ -3524,6 +4108,30 @@ export type Users$personalRecordsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PersonalRecordScalarFieldEnum | Prisma.PersonalRecordScalarFieldEnum[]
+}
+
+/**
+ * Users.pushDevices
+ */
+export type Users$pushDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PushDevice
+   */
+  select?: Prisma.PushDeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PushDevice
+   */
+  omit?: Prisma.PushDeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PushDeviceInclude<ExtArgs> | null
+  where?: Prisma.PushDeviceWhereInput
+  orderBy?: Prisma.PushDeviceOrderByWithRelationInput | Prisma.PushDeviceOrderByWithRelationInput[]
+  cursor?: Prisma.PushDeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PushDeviceScalarFieldEnum | Prisma.PushDeviceScalarFieldEnum[]
 }
 
 /**

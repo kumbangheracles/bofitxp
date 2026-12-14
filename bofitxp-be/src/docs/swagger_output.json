@@ -39,6 +39,14 @@
     {
       "name": "Streak",
       "description": "Status streak harian, freeze, dan aktivitas"
+    },
+    {
+      "name": "Summary",
+      "description": "Ringkasan aktivitas mingguan"
+    },
+    {
+      "name": "Push",
+      "description": "Registrasi dan pencabutan token push perangkat"
     }
   ],
   "paths": {
@@ -420,6 +428,67 @@
         ]
       }
     },
+    "/ai-coach/privacy": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      },
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/ai-coach/insights": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/ai-coach/notification-preferences": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      },
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
     "/ai-coach/reminders/process": {
       "post": {
         "description": "",
@@ -430,6 +499,32 @@
         },
         "tags": [
           "Default"
+        ]
+      }
+    },
+    "/push/devices": {
+      "put": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Push"
+        ]
+      }
+    },
+    "/push/devices/{deviceId}": {
+      "delete": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Push"
         ]
       }
     },
@@ -517,6 +612,19 @@
         },
         "tags": [
           "Default"
+        ]
+      }
+    },
+    "/summary/weekly": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Summary"
         ]
       }
     }

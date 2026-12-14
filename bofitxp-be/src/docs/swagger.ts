@@ -29,6 +29,10 @@ const doc = {
       name: "Summary",
       description: "Ringkasan aktivitas mingguan",
     },
+    {
+      name: "Push",
+      description: "Registrasi dan pencabutan token push perangkat",
+    },
   ],
   servers: [
     {
@@ -153,13 +157,15 @@ swaggerAutogen({ openapi: "3.0.0" })(outputFile, endpointsFiles, doc)
             ? "Custom Routine Exercise"
             : route.startsWith("/user")
               ? "User"
-              : route.startsWith("/workout")
-                ? "Workout"
-                : route.startsWith("/exercise")
-                  ? "Exercise"
-                  : route.startsWith("/summary")
-                    ? "Summary"
-                    : "Default";
+              : route.startsWith("/push")
+                ? "Push"
+                : route.startsWith("/workout")
+                  ? "Workout"
+                  : route.startsWith("/exercise")
+                    ? "Exercise"
+                    : route.startsWith("/summary")
+                      ? "Summary"
+                      : "Default";
 
       Object.values(methods as Record<string, any>).forEach(
         (operation: any) => {

@@ -278,9 +278,9 @@ Navigasi bottom tab dengan 5 layar utama:
 - Generate quest harian, mingguan, dan spesial melalui AI
 - Tandai quest sebagai selesai
 - Lihat daftar quest per kategori
-- Buat custom routine exercise lewat modal pemilih latihan (filter kategori & target otot, pilih multi-latihan)
+- Buat custom routine exercise lewat modal pemilih latihan (filter kategori & target otot, pilih multi-latihan, atur set/repetisi/berat tiap latihan)
 - Simpan rutinitas latihan kustom dengan konfirmasi toast
-- Lihat riwayat rutinitas tersimpan
+- Tandai satu routine sebagai daily routine aktif
 
 #### Streak
 
@@ -416,7 +416,7 @@ Navigasi bottom tab dengan 5 layar utama:
 
 Semua fitur di atas telah diimplementasikan dan teruji. Backend, frontend mobile, dan CMS admin terhubung melalui REST API dengan autentikasi JWT. Dokumentasi API tersedia melalui Swagger di endpoint backend.
 
-**Catatan:** Fitur push notification belum diimplementasikan.
+**Catatan:** Infrastruktur push notification (Fase 1) sudah diimplementasikan: registrasi token device, preferensi notifikasi, pengiriman Expo push + receipt job. Priming izin, deep link, nudge engine, dan bubble masih menyusul (Fase 2-4).
 
 Dokumen ini berada di: `docs/feature.md`
 
@@ -445,7 +445,22 @@ Backend menyediakan sesi workout idempotent, riwayat, detail, penghapusan, perfo
 Modal pemilih latihan untuk membuat custom routine di layar Exercise:
 
 - Filter kategori (dengan/tanpa alat) dan target otot; daftar exercise multi-pilih dengan indikator pilihan serta hitungan latihan terpilih.
-- Aksi simpan membuat routine baru, menyimpannya ke SecureStore, menandainya sebagai daily routine aktif, dan menampilkan toast konfirmasi.
+- Tiap latihan terpilih menampilkan input **Set / Repetisi / Berat** (default dari `defaultSets` dan angka pada `defaultReps`, berat awal 0). Nilai di-clamp saat simpan.
+- Aksi simpan membuat routine baru dengan `RoutineExercise[]` (`exerciseId`, `sets`, `reps`, `weightKg`), menyimpannya ke SecureStore, menandainya sebagai daily routine aktif, dan menampilkan toast konfirmasi.
+- Data lama yang tersimpan sebagai `string[]` dimigrasikan otomatis ke format target saat dibaca.
 - Backdrop absolute-fill (bukan Pressable bersarang) agar tombol Simpan dan baris latihan selalu menerima press.
 - Styling mengikuti `docs/ui.prompt.md`: padding konsisten, chip/baris terpilih memakai border violet, hanya satu tombol violet solid (Simpan) dengan teks `onPrimary`, tanpa gradient/glow/emoji.
 - Hidrasi routine dari SecureStore memakai merge by id agar routine baru tidak tertimpa saat proses baca storage belum selesai.
+
+## Daily Routine → Active Workout (frontend)
+
+- Home tidak lagi memakai `ListTodayQuests`; XP berasal dari workout session server-side (`createSession`), bukan sinkronisasi manual `PATCH /user-update`.
+- Satu tombol **Mulai Daily Routine** di tab Exercise membangun draft dari custom routine aktif (memakai target set/repetisi/berat) lalu membuka layar active workout; tombol menjadi **Lanjutkan** bila draft masih ada.
+- Layar active workout tidak memiliki halaman start/empty maupun tambah-exercise. Draft disimpan di AsyncStorage (`bofitxp_active_workout`).
+- Aksi **Buang** menghapus draft dan langsung kembali ke tab Exercise (`router.replace("/private/(tabs)/exercise")`). Selesai workout mengirim sesi lalu membuka layar summary.
+- `useActiveWorkout.start()` membuat sejumlah set sesuai target routine; fallback performa terakhir hanya dipakai jika nilai belum diisi.
+
+## Riwayat Latihan Inline
+
+- Tab **Riwayat** di layar Exercise langsung menampilkan daftar sesi (`useWorkoutHistory`) tanpa tombol perantara: state loading, empty (`workout.historyEmpty`), baris tanggal + ringkasan (exercise, durasi, volume, XP) yang menuju detail sesi, dan tombol **Muat lebih banyak** (`common.loadMore`) untuk pagination.
+- Route `/private/workout/history` masih tersedia tetapi tidak lagi ditautkan dari UI.

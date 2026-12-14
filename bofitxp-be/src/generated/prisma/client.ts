@@ -106,3 +106,13 @@ export type WorkoutSession = Prisma.WorkoutSessionModel
  * 
  */
 export type PersonalRecord = Prisma.PersonalRecordModel
+/**
+ * Model PushDevice
+ * 
+ */
+export type PushDevice = Prisma.PushDeviceModel
+/**
+ * Model PushTicket
+ * 
+ */
+export type PushTicket = Prisma.PushTicketModel

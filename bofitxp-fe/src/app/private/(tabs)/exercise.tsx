@@ -9,27 +9,30 @@ import {
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
-import { showError, showSuccess } from "@/utils/toast";
+import { showSuccess } from "@/utils/toast";
 import {
   CustomRoutine,
+  RoutineExercise,
   getSelectedDailyRoutineId,
   getStoredCustomRoutines,
   saveCustomRoutines,
   setSelectedDailyRoutineId,
 } from "@/utils/custom-routine";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useActiveWorkout } from "@/hooks/use-active-workout";
+import { useWorkoutHistory } from "@/hooks/use-workouts";
 import CustomRoutineExercisePicker from "@/components/CustomRoutineExercisePicker";
+import RoutineTab from "@/components/Exercise/Routine";
+import Toast from "react-native-toast-message";
 
 type EquipmentType = "equipment" | "bodyweight";
 type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -55,7 +58,7 @@ type ExerciseItem = {
   defaultReps: string;
 };
 
-const exerciseCatalog: ExerciseItem[] = [
+export const exerciseCatalog: ExerciseItem[] = [
   {
     id: "barbell-squat",
     name: "Barbell Squat",
@@ -200,7 +203,7 @@ const getDifficultyBoost = (difficulty: Difficulty) => {
   }
 };
 
-const getAiReward = (exercise: ExerciseItem) => {
+export const getAiReward = (exercise: ExerciseItem) => {
   const base = exercise.category === "equipment" ? 45 : 32;
   const muscleBoost = exercise.muscleGroups.length * 6;
   const difficultyBoost = getDifficultyBoost(exercise.difficulty);
@@ -259,7 +262,9 @@ export default function ExerciseScreen() {
   const [selectedMuscle, setSelectedMuscle] = useState<"all" | MuscleGroup>(
     "all",
   );
-  const [customName, setCustomName] = useState(t("exercise.myWorkout"));
+  const [customName, setCustomName] = useState<string | null>(
+    t("exercise.myWorkout"),
+  );
   const [selectedForCustom, setSelectedForCustom] = useState<string[]>([]);
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
@@ -268,6 +273,9 @@ export default function ExerciseScreen() {
   const [showCreateRoutineModal, setShowCreateRoutineModal] = useState(false);
 
   const activeWorkout = useActiveWorkout();
+  const history = useWorkoutHistory();
+  const historySessions =
+    history.data?.pages.flatMap((page) => page.sessions) ?? [];
 
   useEffect(() => {
     const loadPersistedData = async () => {
@@ -303,16 +311,20 @@ export default function ExerciseScreen() {
     void setSelectedDailyRoutineId(activeRoutineId);
   }, [activeRoutineId, hasHydrated]);
 
+  const { reload: reloadActiveWorkout } = activeWorkout;
+
+  useFocusEffect(
+    useCallback(() => {
+      void reloadActiveWorkout();
+    }, [reloadActiveWorkout]),
+  );
+
   const handleToggleDailyRoutine = (routineId: string) => {
-    const routine = customRoutines.find((r) => r.id === routineId);
-    if (routine?.completedAt) {
-      showError(t("quests.customCompleted"));
+    if (routineId === activeRoutineId) {
       return;
     }
-    setActiveRoutineId((current) => {
-      if (current === routineId) return null;
-      return routineId;
-    });
+
+    setActiveRoutineId((current) => (current === routineId ? null : routineId));
   };
 
   const handleDeleteCustomRoutine = (routineId: string) => {
@@ -349,16 +361,18 @@ export default function ExerciseScreen() {
     });
   }, [selectedCategory, selectedMuscle]);
 
-  const handleCreateCustomRoutine = (exerciseIds?: string[]) => {
-    const ids = (exerciseIds ?? selectedForCustom).filter((id) =>
-      exerciseCatalog.some((exercise) => exercise.id === id),
+  const handleCreateCustomRoutine = (items?: RoutineExercise[]) => {
+    const exercises = (items ?? []).filter((item) =>
+      exerciseCatalog.some((exercise) => exercise.id === item.exerciseId),
     );
-    if (!ids.length) {
+    if (!exercises.length) {
       return false;
     }
 
-    const routineReward = ids.reduce((sum, id) => {
-      const exercise = exerciseCatalog.find((item) => item.id === id);
+    const routineReward = exercises.reduce((sum, item) => {
+      const exercise = exerciseCatalog.find(
+        (entry) => entry.id === item.exerciseId,
+      );
       if (!exercise) return sum;
       return sum + getAiReward(exercise).xp;
     }, 0);
@@ -366,9 +380,9 @@ export default function ExerciseScreen() {
     const nextRoutine: CustomRoutine = {
       id: `routine-${Date.now()}`,
       name:
-        customName.trim() ||
+        customName?.trim() ||
         t("exercise.workoutNumber", { n: customRoutines.length + 1 }),
-      exercises: ids,
+      exercises,
       xpReward: routineReward,
       createdAt: new Date().toISOString(),
       completedAt: null,
@@ -382,8 +396,8 @@ export default function ExerciseScreen() {
     return true;
   };
 
-  const handleRoutineFromModal = (exerciseIds: string[]) => {
-    if (handleCreateCustomRoutine(exerciseIds)) {
+  const handleRoutineFromModal = (items: RoutineExercise[]) => {
+    if (handleCreateCustomRoutine(items)) {
       setShowCreateRoutineModal(false);
     }
   };
@@ -394,6 +408,45 @@ export default function ExerciseScreen() {
   );
 
   const goTo = (href: string) => (router.push as (href: string) => void)(href);
+
+  const activeRoutine =
+    customRoutines.find((routine) => routine.id === activeRoutineId) ?? null;
+
+  const startDailyRoutine = async () => {
+    if (!activeRoutine) return;
+
+    if (activeRoutineId === null) {
+      return;
+    }
+
+    if (customRoutines.length === 0) {
+      Toast.show({
+        type: "error",
+        text1: t("exercise.createCustomRoutineFirst"),
+        text2: t("exercise.createCustomRoutineFirst"),
+      });
+      return;
+    }
+
+    const initialEntries = activeRoutine.exercises.flatMap((item) => {
+      const exercise = exerciseCatalog.find(
+        (entry) => entry.id === item.exerciseId,
+      );
+      return exercise
+        ? [
+            {
+              exerciseId: exercise.id,
+              exerciseName: exercise.name,
+              sets: item.sets,
+              reps: item.reps,
+              weightKg: item.weightKg,
+            },
+          ]
+        : [];
+    });
+    await activeWorkout.start(activeRoutine.id, initialEntries);
+    goTo("/private/workout/active");
+  };
 
   const tabs = [
     { key: "katalog", label: t("exercise.tabKatalog") },
@@ -413,68 +466,36 @@ export default function ExerciseScreen() {
         <Text style={styles.hint}>{t("exercise.subtitle")}</Text>
       </View>
 
-      {/* Aksi utama: mulai workout */}
+      {/* Aksi utama: mulai daily routine */}
       <View style={styles.startBlock}>
-        {activeWorkout.draft ? (
-          <Pressable
-            onPress={() => goTo("/private/workout/active")}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              { opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <Text style={styles.primaryButtonText}>
-              {t("workout.continueWorkout")}
-            </Text>
-          </Pressable>
-        ) : (
-          <View style={{ flexDirection: "row", gap: spacing.sm }}>
-            <Pressable
-              onPress={() => {
-                activeWorkout.start(null);
-                goTo("/private/workout/active");
-              }}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                { flex: 1, opacity: pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Text style={styles.primaryButtonText}>
-                {t("workout.startEmptyWorkout")}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                const routine = customRoutines.find(
-                  (item) => item.id === activeRoutineId,
-                );
-                const initialEntries =
-                  routine?.exercises
-                    .map((exerciseId) =>
-                      exerciseCatalog.find(
-                        (exercise) => exercise.id === exerciseId,
-                      ),
-                    )
-                    .filter((item): item is ExerciseItem => Boolean(item))
-                    .map((item) => ({
-                      exerciseId: item.id,
-                      exerciseName: item.name,
-                    })) ?? [];
-
-                activeWorkout.start(routine?.id ?? null, initialEntries);
-                goTo("/private/workout/active");
-              }}
-              style={({ pressed }) => [
-                styles.secondaryButton,
-                { flex: 1, opacity: pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Text style={styles.secondaryButtonText}>
-                {t("workout.startFromRoutine")}
-              </Text>
-            </Pressable>
-          </View>
-        )}
+        <Pressable
+          onPress={
+            activeWorkout.draft
+              ? () => goTo("/private/workout/active")
+              : startDailyRoutine
+          }
+          disabled={!activeWorkout.draft && !activeRoutine}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            {
+              opacity:
+                !activeWorkout.draft && !activeRoutine
+                  ? 0.4
+                  : pressed
+                    ? 0.7
+                    : 1,
+            },
+          ]}
+        >
+          <Text style={styles.primaryButtonText}>
+            {t("workout.startDailyRoutine")}
+          </Text>
+        </Pressable>
+        {!activeWorkout.draft && !activeRoutine ? (
+          <Text style={[styles.hint, { marginTop: spacing.xs }]}>
+            {t("workout.dailyRoutineHint")}
+          </Text>
+        ) : null}
       </View>
 
       {/* Tabs */}
@@ -621,178 +642,76 @@ export default function ExerciseScreen() {
       {/* ───────── ROUTINE ───────── */}
       {tab === "routine" && (
         <>
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-              {t("exercise.customWorkout")}
-            </Text>
-
-            <Pressable
-              onPress={() => setShowCreateRoutineModal(true)}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                { marginTop: spacing.sm, opacity: pressed ? 0.7 : 1 },
-              ]}
-            >
-              <Text style={styles.primaryButtonText}>
-                {t("exercise.createRoutine")}
-              </Text>
-            </Pressable>
-
-            <TextInput
-              value={customName}
-              onChangeText={setCustomName}
-              placeholder={t("exercise.customWorkoutName")}
-              placeholderTextColor={theme.textHint}
-              style={styles.input}
-            />
-
-            <View style={styles.chipRow}>
-              {selectedForCustom.length ? (
-                selectedForCustom.map((id) => {
-                  const item = exerciseCatalog.find(
-                    (exercise) => exercise.id === id,
-                  );
-                  if (!item) return null;
-
-                  return (
-                    <View key={id} style={styles.tag}>
-                      <Text style={styles.tagText}>{item.name}</Text>
-                    </View>
-                  );
-                })
-              ) : (
-                <Text style={styles.hint}>{t("exercise.selectExercise")}</Text>
-              )}
-            </View>
-
-            <Pressable
-              onPress={() => handleCreateCustomRoutine()}
-              disabled={!selectedForCustom.length}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                {
-                  marginTop: spacing.md,
-                  opacity: !selectedForCustom.length ? 0.4 : pressed ? 0.7 : 1,
-                },
-              ]}
-            >
-              <Text style={styles.primaryButtonText}>
-                {t("exercise.createCustomRoutine")}
-              </Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-              {t("exercise.savedRoutines")}
-            </Text>
-
-            {customRoutines.length === 0 ? (
-              <Text style={[styles.hint, styles.empty]}>
-                {t("exercise.noCustomQuestAvailble")}
-              </Text>
-            ) : (
-              customRoutines.map((routine, index) => {
-                const isActive = activeRoutineId === routine.id;
-                const routineReward = routine.exercises.reduce(
-                  (sum, exerciseId) => {
-                    const item = exerciseCatalog.find(
-                      (exercise) => exercise.id === exerciseId,
-                    );
-                    if (!item) return sum;
-                    return sum + getAiReward(item).xp;
-                  },
-                  0,
-                );
-                const names = routine.exercises
-                  .map(
-                    (exerciseId) =>
-                      exerciseCatalog.find(
-                        (exercise) => exercise.id === exerciseId,
-                      )?.name,
-                  )
-                  .filter(Boolean)
-                  .join(" · ");
-
-                return (
-                  <View
-                    key={routine.id}
-                    style={[styles.row, index > 0 && styles.rowDivider]}
-                  >
-                    <View style={styles.rowBetween}>
-                      <Text style={[styles.exerciseName, { flex: 1 }]}>
-                        {routine.name}
-                      </Text>
-                      <Text style={styles.mono}>+{routineReward} XP</Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t("exercise.delete")}
-                        onPress={() => handleDeleteCustomRoutine(routine.id)}
-                        style={styles.iconButton}
-                      >
-                        <MaterialCommunityIcons
-                          name="trash-can-outline"
-                          size={20}
-                          color={theme.textHint}
-                        />
-                      </Pressable>
-                    </View>
-
-                    <Text style={styles.description}>{names}</Text>
-
-                    <Pressable
-                      disabled={!!routine.completedAt}
-                      onPress={() => handleToggleDailyRoutine(routine.id)}
-                      style={[
-                        styles.secondaryButton,
-                        { marginTop: spacing.sm },
-                        isActive && styles.secondaryButtonActive,
-                        !!routine.completedAt && { opacity: 0.4 },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.secondaryButtonText,
-                          isActive && { color: theme.textInverse },
-                        ]}
-                      >
-                        {routine.completedAt
-                          ? t("quests.customCompleted")
-                          : isActive
-                            ? t("exercise.dailyActive")
-                            : t("exercise.useAsDaily")}
-                      </Text>
-                    </Pressable>
-                  </View>
-                );
-              })
-            )}
-          </View>
+          <RoutineTab
+            activeRoutineId={activeRoutineId}
+            customName={customName}
+            customRoutines={customRoutines}
+            handleCreateCustomRoutine={handleCreateCustomRoutine}
+            handleDeleteCustomRoutine={handleDeleteCustomRoutine}
+            handleToggleDailyRoutine={handleToggleDailyRoutine}
+            selectedForCustom={selectedForCustom}
+            setCustomName={setCustomName}
+            setShowCreateRoutineModal={setShowCreateRoutineModal}
+            i18nIsDynamicList
+          />
         </>
       )}
 
       {/* ───────── RIWAYAT ───────── */}
       {tab === "riwayat" && (
         <View style={styles.section}>
-          <Pressable
-            onPress={() => goTo("/private/workout/history")}
-            style={({ pressed }) => [
-              styles.linkRow,
-              { opacity: pressed ? 0.6 : 1 },
-            ]}
-          >
-            <MaterialCommunityIcons
-              name="history"
-              size={20}
-              color={theme.textSecondary}
-            />
-            <Text style={styles.linkRowText}>{t("exercise.viewHistory")}</Text>
-            <MaterialCommunityIcons
-              name="chevron-right"
-              size={18}
-              color={theme.textHint}
-            />
-          </Pressable>
+          {history.isPending ? (
+            <Text style={styles.hint}>{t("common.loading")}</Text>
+          ) : historySessions.length === 0 ? (
+            <Text style={[styles.hint, styles.empty]}>
+              {t("workout.historyEmpty")}
+            </Text>
+          ) : (
+            <>
+              {historySessions.map((item) => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => goTo(`/private/workout/detail/${item.id}`)}
+                  style={({ pressed }) => [
+                    styles.historyRow,
+                    { borderColor: theme.border, opacity: pressed ? 0.6 : 1 },
+                  ]}
+                >
+                  <View style={styles.historyMain}>
+                    <Text style={styles.historyDate}>
+                      {new Date(item.endedAt).toLocaleDateString()}
+                    </Text>
+                    <Text style={styles.historyMeta}>
+                      {item.entries.length} exercises ·{" "}
+                      {Math.floor(item.durationSec / 60)} min ·{" "}
+                      {item.totalVolumeKg.toFixed(1)} kg · +{item.xpEarned} XP
+                    </Text>
+                  </View>
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={18}
+                    color={theme.textHint}
+                  />
+                </Pressable>
+              ))}
+              {history.hasNextPage ? (
+                <Pressable
+                  onPress={() => void history.fetchNextPage()}
+                  disabled={history.isFetchingNextPage}
+                  style={({ pressed }) => [
+                    styles.loadMore,
+                    { opacity: pressed ? 0.6 : 1 },
+                  ]}
+                >
+                  <Text style={styles.loadMoreText}>
+                    {history.isFetchingNextPage
+                      ? t("common.loading")
+                      : t("common.loadMore")}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </>
+          )}
         </View>
       )}
       <CustomRoutineExercisePicker
@@ -948,6 +867,40 @@ const createStyles = (theme: AppTheme) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderColor: theme.border,
     },
+    historyRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      borderWidth: 1,
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      marginTop: spacing.sm,
+    },
+    historyMain: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    historyDate: {
+      color: theme.text,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
+    },
+    historyMeta: {
+      color: theme.textSecondary,
+      fontSize: fontSize.sm,
+      fontVariant: ["tabular-nums"],
+    },
+    loadMore: {
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: spacing.sm,
+    },
+    loadMoreText: {
+      color: theme.textSecondary,
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.medium,
+    },
     exerciseName: {
       color: theme.text,
       fontSize: fontSize.md,
@@ -1010,19 +963,6 @@ const createStyles = (theme: AppTheme) =>
     empty: {
       paddingVertical: spacing.lg,
       textAlign: "center",
-    },
-
-    linkRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      minHeight: 56,
-    },
-    linkRowText: {
-      flex: 1,
-      color: theme.text,
-      fontSize: fontSize.md,
-      fontWeight: fontWeight.medium,
     },
 
     /* Modal Styles */
