@@ -67,26 +67,26 @@ const AccountIndex = () => {
   const [pushPermission, setPushPermission] = useState<
     "granted" | "denied" | "undetermined"
   >("undetermined");
-  const { data: notifPrefs, update: updateNotifPrefs } =
+  const [isPushUpdating, setIsPushUpdating] = useState(false);
+  const { data: notifPrefs, update: updateNotifPrefs, isLoading: isNotifPrefsLoading } =
     useNotificationPreferences();
   const isDarkMode = scheme === "dark";
   useEffect(() => {
-    void getPushPermissions()
-      .then((p) => {
-        setPushPermission(
-          p.granted ? "granted" : p.canAskAgain ? "undetermined" : "denied",
-        );
-      })
-      .catch(() => {});
+    void (async () => {
+      const p = await getPushPermissions();
+      setPushPermission(
+        p.granted ? "granted" : p.canAskAgain ? "undetermined" : "denied",
+      );
+    })();
   }, []);
-  const requestPushPermission = async () => {
+  const applyPushPermission = async (): Promise<boolean> => {
     const current = await getPushPermissions();
 
     if (current.granted) {
       setPushPermission("granted");
       await updateNotifPrefs({ pushEnabled: true });
       await pushService.registerDevice().catch(() => {});
-      return;
+      return true;
     }
 
     if (IS_EXPO_GO) {
@@ -94,7 +94,7 @@ const AccountIndex = () => {
         t("notifications.settingsTitle"),
         "Push notification tidak tersedia di Expo Go. Gunakan development build.",
       );
-      return;
+      return false;
     }
 
     if (!current.canAskAgain) {
@@ -112,27 +112,46 @@ const AccountIndex = () => {
           },
         ],
       );
-      return;
+      return false;
     }
-    Alert.alert(
-      t("notifications.primingTitle"),
-      t("notifications.primingBody"),
-      [
-        { text: t("notifications.primingLater"), style: "cancel" },
-        {
-          text: t("notifications.primingAllow"),
-          onPress: async () => {
-            const asked = await requestPushPermissions();
-            const granted = asked.granted;
-            setPushPermission(granted ? "granted" : "denied");
-            if (granted) {
-              await updateNotifPrefs({ pushEnabled: true });
-              await pushService.registerDevice().catch(() => {});
-            }
+
+    return await new Promise<boolean>((resolve) => {
+      Alert.alert(
+        t("notifications.primingTitle"),
+        t("notifications.primingBody"),
+        [
+          {
+            text: t("notifications.primingLater"),
+            style: "cancel",
+            onPress: () => resolve(false),
           },
-        },
-      ],
-    );
+          {
+            text: t("notifications.primingAllow"),
+            onPress: () => {
+              void (async () => {
+                try {
+                  const asked = await requestPushPermissions();
+                  const granted = asked.granted;
+                  setPushPermission(granted ? "granted" : "denied");
+                  if (!granted) {
+                    resolve(false);
+                    return;
+                  }
+                  await updateNotifPrefs({ pushEnabled: true });
+                  await pushService.registerDevice().catch(() => {});
+                  resolve(true);
+                } catch (e) {
+                  console.warn("push permission enable failed:", e);
+                  Alert.alert(t("notifications.settingsTitle"), t("common.error"));
+                  resolve(false);
+                }
+              })();
+            },
+          },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) },
+      );
+    });
   };
 
   const bmi = authUser?.body_mass_index;
@@ -353,12 +372,23 @@ const AccountIndex = () => {
           <Text style={styles.menuLabel}>{t("notifications.pushEnabled")}</Text>
           <Switch
             value={!!notifPrefs?.pushEnabled && pushPermission === "granted"}
-            onValueChange={async (v) => {
-              if (v) {
-                await requestPushPermission();
-              } else {
-                await updateNotifPrefs({ pushEnabled: false });
-              }
+            disabled={isPushUpdating || isNotifPrefsLoading}
+            onValueChange={(v) => {
+              void (async () => {
+                setIsPushUpdating(true);
+                try {
+                  if (v) {
+                    await applyPushPermission();
+                  } else {
+                    await updateNotifPrefs({ pushEnabled: false });
+                  }
+                } catch (e) {
+                  console.warn("push toggle failed:", e);
+                  Alert.alert(t("notifications.settingsTitle"), t("common.error"));
+                } finally {
+                  setIsPushUpdating(false);
+                }
+              })();
             }}
           />
         </View>
@@ -370,7 +400,9 @@ const AccountIndex = () => {
         >
           {pushPermission === "denied"
             ? t("notifications.permissionDenied")
-            : t("notifications.quietHours")}
+            : notifPrefs?.pushEnabled && pushPermission !== "granted"
+              ? t("notifications.permissionDenied")
+              : t("notifications.quietHours")}
         </Text>
         {(
           [
@@ -388,11 +420,19 @@ const AccountIndex = () => {
             <Switch
               value={!!notifPrefs?.[key]}
               disabled={
-                key !== "bubbleEnabled" &&
-                (!notifPrefs?.pushEnabled || pushPermission !== "granted")
+                isPushUpdating ||
+                (key !== "bubbleEnabled" &&
+                  (!notifPrefs?.pushEnabled || pushPermission !== "granted"))
               }
-              onValueChange={async (v) => {
-                await updateNotifPrefs({ [key]: v } as any);
+              onValueChange={(v) => {
+                void (async () => {
+                  try {
+                    await updateNotifPrefs({ [key]: v } as any);
+                  } catch (e) {
+                    console.warn("notification pref toggle failed:", e);
+                    Alert.alert(t("notifications.settingsTitle"), t("common.error"));
+                  }
+                })();
               }}
             />
           </View>
