@@ -1,87 +1,80 @@
-import { useAppTheme } from "@/hooks/use-app-theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useTranslation } from "@/hooks/use-translation";
-import {
-  Pressable,
-  StyleProp,
-  StyleSheet,
-  Text,
-  View,
-  ViewStyle,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useAppTheme } from "@/hooks/use-app-theme";
+import { AppTheme, fontSize, fontWeight, radius, spacing } from "@/constants/theme";
 
-type AiCoachBubbleProps = {
-  label?: string;
-  style?: StyleProp<ViewStyle>;
-  compact?: boolean;
-  onPress?: () => void;
-  onPressIn?: () => void;
-  onPressOut?: () => void;
+type Props = {
+  title: string;
+  body: string;
+  ctaLabel: string;
+  laterLabel: string;
+  reduceLabel: string;
+  onOpen: () => void;
+  onDismiss: () => void;
+  onReduce: () => void;
 };
 
 export default function AiCoachBubble({
-  label,
-  style,
-  compact = false,
-  onPress,
-  onPressIn,
-  onPressOut,
-}: AiCoachBubbleProps) {
+  title,
+  body,
+  ctaLabel,
+  laterLabel,
+  reduceLabel,
+  onOpen,
+  onDismiss,
+  onReduce,
+}: Props) {
   const theme = useAppTheme();
-  const { t } = useTranslation();
+  const styles = createStyles(theme);
 
   return (
-    <Pressable
-      onPress={() => {
-        if (onPress) {
-          onPress();
-          return;
-        }
-
-        router.push("/private/ai-coach");
-      }}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      style={[styles.wrapper, compact && styles.compact, style]}
-    >
-      <View style={styles.buttonInner}>
-        <MaterialCommunityIcons
-          name="robot"
-          size={compact ? 18 : 20}
-          color={theme.text}
-        />
-        {!compact && (
-          <Text style={styles.label}>{label ?? t("nav.aiCoach")}</Text>
-        )}
+    <View style={styles.card} accessibilityRole="summary" accessibilityLabel={title}>
+      <View style={styles.header}>
+        <View style={styles.titleRow}>
+          <MaterialCommunityIcons name="robot-outline" size={18} color={theme.primaryLabel} />
+          <Text style={styles.title} numberOfLines={2}>{title}</Text>
+        </View>
+        <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel={laterLabel} hitSlop={8} style={styles.closeBtn}>
+          <MaterialCommunityIcons name="close" size={18} color={theme.textSecondary} />
+        </Pressable>
       </View>
-    </Pressable>
+      <Text style={styles.body}>{body}</Text>
+      <View style={styles.actions}>
+        <Pressable onPress={onOpen} accessibilityRole="button" style={({ pressed }) => [styles.primaryBtn, { opacity: pressed ? 0.8 : 1 }]}>
+          <Text style={styles.primaryText}>{ctaLabel}</Text>
+        </Pressable>
+        <Pressable onPress={onDismiss} accessibilityRole="button" style={({ pressed }) => [styles.secondaryBtn, { opacity: pressed ? 0.6 : 1 }]}>
+          <Text style={styles.secondaryText}>{laterLabel}</Text>
+        </Pressable>
+      </View>
+      <Pressable onPress={onReduce} accessibilityRole="button" style={styles.reduceBtn}>
+        <Text style={styles.reduceText}>{reduceLabel}</Text>
+      </Pressable>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    backgroundColor: "#2EEFC7",
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#2EEFC7",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    alignSelf: "center",
-  },
-  compact: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  buttonInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    color: "#111827",
-  },
-  label: {
-    color: "#111827",
-    fontWeight: "600",
-    fontSize: 13,
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      width: 300,
+      gap: spacing.sm,
+    },
+    header: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.sm },
+    titleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flex: 1 },
+    title: { color: theme.text, fontSize: fontSize.md, fontWeight: fontWeight.semibold, flex: 1 },
+    closeBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginTop: -10, marginRight: -10 },
+    body: { color: theme.textSecondary, fontSize: fontSize.sm, lineHeight: 20 },
+    actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
+    primaryBtn: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: theme.primary, alignItems: "center", justifyContent: "center" },
+    primaryText: { color: theme.textInverse, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
+    secondaryBtn: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+    secondaryText: { color: theme.textSecondary, fontSize: fontSize.sm },
+    reduceBtn: { alignSelf: "flex-start", paddingVertical: spacing.xs, minHeight: 44, justifyContent: "center" },
+    reduceText: { color: theme.textHint, fontSize: fontSize.xs },
+  });

@@ -1,5 +1,7 @@
 import { Stack, Redirect } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import AiCoachFloatingWidget from "@/components/ai-coach-floating-widget";
+
 export default function PrivateLayout() {
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -9,5 +11,10 @@ export default function PrivateLayout() {
     return <Redirect href="/public/login" />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false }} />
+      <AiCoachFloatingWidget />
+    </>
+  );
 }

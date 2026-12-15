@@ -8,6 +8,7 @@ import {
   WorkoutSessionInput,
 } from "../types/workout.type";
 import streakService from "./streak.service";
+import nudgeEngineService from "./nudgeEngine.service";
 
 export const calculateE1RM = (weightKg: number, reps: number): number =>
   weightKg * (1 + reps / 30);
@@ -194,6 +195,17 @@ export class WorkoutService {
         where: { id: userId },
         data: { xp: totalXp, level },
       });
+
+      if (newPRs.length > 0) {
+        const top = newPRs[0];
+        await nudgeEngineService
+          .createDirectNudge(userId, {
+            code: "NEW_PR_CELEBRATE",
+            params: { exercise: top.exerciseId, type: top.type, value: top.value },
+            deepLink: "/private/workout/summary",
+          })
+          .catch(() => undefined);
+      }
 
       return {
         session,

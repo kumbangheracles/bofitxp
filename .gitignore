@@ -1,5 +1,6 @@
 .vercel
 .env.local
+.env.development
 # AI Agent Skills
 # .agents/
 # .github/instructions/

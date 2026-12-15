@@ -1,8 +1,11 @@
 import { useEffect } from "react";
-import * as Notifications from "expo-notifications";
 import { useAuth } from "@/context/AuthContext";
 import pushService from "@/services/push.service";
-import { configureAndroidNotificationChannels } from "@/helpers/pushNotifications";
+import {
+  addPushTokenListener,
+  configureAndroidNotificationChannels,
+  getPushPermissions,
+} from "@/helpers/pushNotifications";
 
 export function usePushRegistration() {
   const { isAuthenticated } = useAuth();
@@ -13,14 +16,19 @@ export function usePushRegistration() {
     }
 
     void configureAndroidNotificationChannels().catch(() => {});
-    void pushService.registerDevice().catch(() => {});
 
-    const subscription = Notifications.addPushTokenListener(() => {
-      void pushService.registerDevice().catch(() => {});
+    // Register only when permission is already granted (priming handled in Account).
+    void (async () => {
+      const perm = await getPushPermissions();
+      if (perm.granted) await pushService.registerDevice().catch(() => {});
+    })();
+
+    const subscription = addPushTokenListener(() => {
+      void (async () => {
+        const perm = await getPushPermissions();
+        if (perm.granted) await pushService.registerDevice().catch(() => {});
+      })();
     });
-
-    return () => {
-      subscription.remove();
-    };
+    return () => subscription.remove();
   }, [isAuthenticated]);
 }

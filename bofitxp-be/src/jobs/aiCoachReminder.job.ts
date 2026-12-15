@@ -1,9 +1,12 @@
-import { AiCoachService } from "../services/aiCoach.service";
+import prisma from "../utils/prisma";
+import nudgeEngineService, { NudgeEngineService } from "../services/nudgeEngine.service";
+
+const BATCH_LIMIT = 200;
 
 export class AiCoachReminderJob {
   private intervalId?: NodeJS.Timeout;
 
-  constructor(private readonly aiCoachService = new AiCoachService()) {}
+  constructor(private readonly nudgeEngine: NudgeEngineService = nudgeEngineService) {}
 
   start() {
     if (this.intervalId) {
@@ -29,12 +32,30 @@ export class AiCoachReminderJob {
 
   async run() {
     try {
-      const missed = await this.aiCoachService.processMissedQuestReminders();
-      const streakWarnings = await this.aiCoachService.processStreakWarnings();
-      return { missed, streakWarnings };
+      const now = new Date();
+      const users = await prisma.users.findMany({
+        where: {
+          isVerified: true,
+          OR: [
+            { pushEnabled: true },
+            { bubbleEnabled: true },
+            { streak: { gt: 0 } },
+          ],
+        },
+        select: { id: true },
+        take: BATCH_LIMIT,
+      });
+
+      let created = 0;
+      for (const user of users) {
+        const result = await this.nudgeEngine.evaluate(user.id, now).catch(() => null);
+        if (result?.created) created += 1;
+      }
+
+      return { evaluated: users.length, created };
     } catch (error) {
-      console.error("Failed to process AI coach reminders:", error);
-      return [];
+      console.error("Failed to process AI coach nudges:", error);
+      return { evaluated: 0, created: 0 };
     }
   }
 }

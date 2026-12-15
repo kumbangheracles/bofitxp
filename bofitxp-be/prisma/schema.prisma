@@ -168,6 +168,12 @@ enum AiCoachReminderStatus {
   SENT
   READ
   DISMISSED
+  EXPIRED
+}
+
+enum NudgeChannel {
+  IN_APP
+  PUSH
 }
 
 model Quests {
@@ -239,10 +245,26 @@ model AiCoachReminder {
   createdAt   DateTime                @default(now())
   updatedAt   DateTime                @updatedAt
 
+  // Nudge fields (Phase 2). Nullable for legacy reminders.
+  code        String?
+  category    String?
+  channel     NudgeChannel            @default(IN_APP)
+  priority    Int                     @default(0)
+  expiresAt   DateTime?
+  shownAt     DateTime?
+  openedAt    DateTime?
+  dismissedAt DateTime?
+  actedAt     DateTime?
+  deepLink    String?
+  dateKey     String?
+  dedupeKey   String?                 @unique
+
   user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
   session     AiCoachSession?         @relation(fields: [sessionId], references: [id])
 
   @@index([userId, status, scheduledAt])
+  @@index([userId, code, dateKey])
+  @@index([userId, channel, status])
 }
 
 model WorkoutSession {

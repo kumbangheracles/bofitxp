@@ -20,8 +20,18 @@ export type AiCoachReminderModel = runtime.Types.Result.DefaultSelection<Prisma.
 
 export type AggregateAiCoachReminder = {
   _count: AiCoachReminderCountAggregateOutputType | null
+  _avg: AiCoachReminderAvgAggregateOutputType | null
+  _sum: AiCoachReminderSumAggregateOutputType | null
   _min: AiCoachReminderMinAggregateOutputType | null
   _max: AiCoachReminderMaxAggregateOutputType | null
+}
+
+export type AiCoachReminderAvgAggregateOutputType = {
+  priority: number | null
+}
+
+export type AiCoachReminderSumAggregateOutputType = {
+  priority: number | null
 }
 
 export type AiCoachReminderMinAggregateOutputType = {
@@ -36,6 +46,18 @@ export type AiCoachReminderMinAggregateOutputType = {
   sentAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  code: string | null
+  category: string | null
+  channel: $Enums.NudgeChannel | null
+  priority: number | null
+  expiresAt: Date | null
+  shownAt: Date | null
+  openedAt: Date | null
+  dismissedAt: Date | null
+  actedAt: Date | null
+  deepLink: string | null
+  dateKey: string | null
+  dedupeKey: string | null
 }
 
 export type AiCoachReminderMaxAggregateOutputType = {
@@ -50,6 +72,18 @@ export type AiCoachReminderMaxAggregateOutputType = {
   sentAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  code: string | null
+  category: string | null
+  channel: $Enums.NudgeChannel | null
+  priority: number | null
+  expiresAt: Date | null
+  shownAt: Date | null
+  openedAt: Date | null
+  dismissedAt: Date | null
+  actedAt: Date | null
+  deepLink: string | null
+  dateKey: string | null
+  dedupeKey: string | null
 }
 
 export type AiCoachReminderCountAggregateOutputType = {
@@ -65,9 +99,29 @@ export type AiCoachReminderCountAggregateOutputType = {
   metadata: number
   createdAt: number
   updatedAt: number
+  code: number
+  category: number
+  channel: number
+  priority: number
+  expiresAt: number
+  shownAt: number
+  openedAt: number
+  dismissedAt: number
+  actedAt: number
+  deepLink: number
+  dateKey: number
+  dedupeKey: number
   _all: number
 }
 
+
+export type AiCoachReminderAvgAggregateInputType = {
+  priority?: true
+}
+
+export type AiCoachReminderSumAggregateInputType = {
+  priority?: true
+}
 
 export type AiCoachReminderMinAggregateInputType = {
   id?: true
@@ -81,6 +135,18 @@ export type AiCoachReminderMinAggregateInputType = {
   sentAt?: true
   createdAt?: true
   updatedAt?: true
+  code?: true
+  category?: true
+  channel?: true
+  priority?: true
+  expiresAt?: true
+  shownAt?: true
+  openedAt?: true
+  dismissedAt?: true
+  actedAt?: true
+  deepLink?: true
+  dateKey?: true
+  dedupeKey?: true
 }
 
 export type AiCoachReminderMaxAggregateInputType = {
@@ -95,6 +161,18 @@ export type AiCoachReminderMaxAggregateInputType = {
   sentAt?: true
   createdAt?: true
   updatedAt?: true
+  code?: true
+  category?: true
+  channel?: true
+  priority?: true
+  expiresAt?: true
+  shownAt?: true
+  openedAt?: true
+  dismissedAt?: true
+  actedAt?: true
+  deepLink?: true
+  dateKey?: true
+  dedupeKey?: true
 }
 
 export type AiCoachReminderCountAggregateInputType = {
@@ -110,6 +188,18 @@ export type AiCoachReminderCountAggregateInputType = {
   metadata?: true
   createdAt?: true
   updatedAt?: true
+  code?: true
+  category?: true
+  channel?: true
+  priority?: true
+  expiresAt?: true
+  shownAt?: true
+  openedAt?: true
+  dismissedAt?: true
+  actedAt?: true
+  deepLink?: true
+  dateKey?: true
+  dedupeKey?: true
   _all?: true
 }
 
@@ -151,6 +241,18 @@ export type AiCoachReminderAggregateArgs<ExtArgs extends runtime.Types.Extension
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AiCoachReminderAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AiCoachReminderSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AiCoachReminderMinAggregateInputType
@@ -181,6 +283,8 @@ export type AiCoachReminderGroupByArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   _count?: AiCoachReminderCountAggregateInputType | true
+  _avg?: AiCoachReminderAvgAggregateInputType
+  _sum?: AiCoachReminderSumAggregateInputType
   _min?: AiCoachReminderMinAggregateInputType
   _max?: AiCoachReminderMaxAggregateInputType
 }
@@ -198,7 +302,21 @@ export type AiCoachReminderGroupByOutputType = {
   metadata: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
+  code: string | null
+  category: string | null
+  channel: $Enums.NudgeChannel
+  priority: number
+  expiresAt: Date | null
+  shownAt: Date | null
+  openedAt: Date | null
+  dismissedAt: Date | null
+  actedAt: Date | null
+  deepLink: string | null
+  dateKey: string | null
+  dedupeKey: string | null
   _count: AiCoachReminderCountAggregateOutputType | null
+  _avg: AiCoachReminderAvgAggregateOutputType | null
+  _sum: AiCoachReminderSumAggregateOutputType | null
   _min: AiCoachReminderMinAggregateOutputType | null
   _max: AiCoachReminderMaxAggregateOutputType | null
 }
@@ -234,6 +352,18 @@ export type AiCoachReminderWhereInput = {
   metadata?: Prisma.JsonNullableFilter<"AiCoachReminder">
   createdAt?: Prisma.DateTimeFilter<"AiCoachReminder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiCoachReminder"> | Date | string
+  code?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  category?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  channel?: Prisma.EnumNudgeChannelFilter<"AiCoachReminder"> | $Enums.NudgeChannel
+  priority?: Prisma.IntFilter<"AiCoachReminder"> | number
+  expiresAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  shownAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  openedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  dismissedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  actedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  deepLink?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  dateKey?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  dedupeKey?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
   user?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   session?: Prisma.XOR<Prisma.AiCoachSessionNullableScalarRelationFilter, Prisma.AiCoachSessionWhereInput> | null
 }
@@ -251,12 +381,25 @@ export type AiCoachReminderOrderByWithRelationInput = {
   metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  shownAt?: Prisma.SortOrder
+  openedAt?: Prisma.SortOrder
+  dismissedAt?: Prisma.SortOrder
+  actedAt?: Prisma.SortOrder
+  deepLink?: Prisma.SortOrder
+  dateKey?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
   user?: Prisma.UsersOrderByWithRelationInput
   session?: Prisma.AiCoachSessionOrderByWithRelationInput
 }
 
 export type AiCoachReminderWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  dedupeKey?: string
   AND?: Prisma.AiCoachReminderWhereInput | Prisma.AiCoachReminderWhereInput[]
   OR?: Prisma.AiCoachReminderWhereInput[]
   NOT?: Prisma.AiCoachReminderWhereInput | Prisma.AiCoachReminderWhereInput[]
@@ -271,9 +414,20 @@ export type AiCoachReminderWhereUniqueInput = Prisma.AtLeast<{
   metadata?: Prisma.JsonNullableFilter<"AiCoachReminder">
   createdAt?: Prisma.DateTimeFilter<"AiCoachReminder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiCoachReminder"> | Date | string
+  code?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  category?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  channel?: Prisma.EnumNudgeChannelFilter<"AiCoachReminder"> | $Enums.NudgeChannel
+  priority?: Prisma.IntFilter<"AiCoachReminder"> | number
+  expiresAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  shownAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  openedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  dismissedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  actedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  deepLink?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  dateKey?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
   user?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   session?: Prisma.XOR<Prisma.AiCoachSessionNullableScalarRelationFilter, Prisma.AiCoachSessionWhereInput> | null
-}, "id">
+}, "id" | "dedupeKey">
 
 export type AiCoachReminderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -288,9 +442,23 @@ export type AiCoachReminderOrderByWithAggregationInput = {
   metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  shownAt?: Prisma.SortOrder
+  openedAt?: Prisma.SortOrder
+  dismissedAt?: Prisma.SortOrder
+  actedAt?: Prisma.SortOrder
+  deepLink?: Prisma.SortOrder
+  dateKey?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
   _count?: Prisma.AiCoachReminderCountOrderByAggregateInput
+  _avg?: Prisma.AiCoachReminderAvgOrderByAggregateInput
   _max?: Prisma.AiCoachReminderMaxOrderByAggregateInput
   _min?: Prisma.AiCoachReminderMinOrderByAggregateInput
+  _sum?: Prisma.AiCoachReminderSumOrderByAggregateInput
 }
 
 export type AiCoachReminderScalarWhereWithAggregatesInput = {
@@ -309,6 +477,18 @@ export type AiCoachReminderScalarWhereWithAggregatesInput = {
   metadata?: Prisma.JsonNullableWithAggregatesFilter<"AiCoachReminder">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiCoachReminder"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AiCoachReminder"> | Date | string
+  code?: Prisma.StringNullableWithAggregatesFilter<"AiCoachReminder"> | string | null
+  category?: Prisma.StringNullableWithAggregatesFilter<"AiCoachReminder"> | string | null
+  channel?: Prisma.EnumNudgeChannelWithAggregatesFilter<"AiCoachReminder"> | $Enums.NudgeChannel
+  priority?: Prisma.IntWithAggregatesFilter<"AiCoachReminder"> | number
+  expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiCoachReminder"> | Date | string | null
+  shownAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiCoachReminder"> | Date | string | null
+  openedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiCoachReminder"> | Date | string | null
+  dismissedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiCoachReminder"> | Date | string | null
+  actedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AiCoachReminder"> | Date | string | null
+  deepLink?: Prisma.StringNullableWithAggregatesFilter<"AiCoachReminder"> | string | null
+  dateKey?: Prisma.StringNullableWithAggregatesFilter<"AiCoachReminder"> | string | null
+  dedupeKey?: Prisma.StringNullableWithAggregatesFilter<"AiCoachReminder"> | string | null
 }
 
 export type AiCoachReminderCreateInput = {
@@ -322,6 +502,18 @@ export type AiCoachReminderCreateInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
   user: Prisma.UsersCreateNestedOneWithoutAiCoachRemindersInput
   session?: Prisma.AiCoachSessionCreateNestedOneWithoutRemindersInput
 }
@@ -339,6 +531,18 @@ export type AiCoachReminderUncheckedCreateInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
 }
 
 export type AiCoachReminderUpdateInput = {
@@ -351,6 +555,18 @@ export type AiCoachReminderUpdateInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UsersUpdateOneRequiredWithoutAiCoachRemindersNestedInput
   session?: Prisma.AiCoachSessionUpdateOneWithoutRemindersNestedInput
 }
@@ -367,6 +583,18 @@ export type AiCoachReminderUncheckedUpdateInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiCoachReminderCreateManyInput = {
@@ -382,6 +610,18 @@ export type AiCoachReminderCreateManyInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
 }
 
 export type AiCoachReminderUpdateManyMutationInput = {
@@ -394,6 +634,18 @@ export type AiCoachReminderUpdateManyMutationInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiCoachReminderUncheckedUpdateManyInput = {
@@ -408,6 +660,18 @@ export type AiCoachReminderUncheckedUpdateManyInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiCoachReminderListRelationFilter = {
@@ -433,6 +697,22 @@ export type AiCoachReminderCountOrderByAggregateInput = {
   metadata?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  shownAt?: Prisma.SortOrder
+  openedAt?: Prisma.SortOrder
+  dismissedAt?: Prisma.SortOrder
+  actedAt?: Prisma.SortOrder
+  deepLink?: Prisma.SortOrder
+  dateKey?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
+}
+
+export type AiCoachReminderAvgOrderByAggregateInput = {
+  priority?: Prisma.SortOrder
 }
 
 export type AiCoachReminderMaxOrderByAggregateInput = {
@@ -447,6 +727,18 @@ export type AiCoachReminderMaxOrderByAggregateInput = {
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  shownAt?: Prisma.SortOrder
+  openedAt?: Prisma.SortOrder
+  dismissedAt?: Prisma.SortOrder
+  actedAt?: Prisma.SortOrder
+  deepLink?: Prisma.SortOrder
+  dateKey?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
 }
 
 export type AiCoachReminderMinOrderByAggregateInput = {
@@ -461,6 +753,22 @@ export type AiCoachReminderMinOrderByAggregateInput = {
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  code?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  shownAt?: Prisma.SortOrder
+  openedAt?: Prisma.SortOrder
+  dismissedAt?: Prisma.SortOrder
+  actedAt?: Prisma.SortOrder
+  deepLink?: Prisma.SortOrder
+  dateKey?: Prisma.SortOrder
+  dedupeKey?: Prisma.SortOrder
+}
+
+export type AiCoachReminderSumOrderByAggregateInput = {
+  priority?: Prisma.SortOrder
 }
 
 export type AiCoachReminderCreateNestedManyWithoutUserInput = {
@@ -555,6 +863,10 @@ export type EnumAiCoachReminderStatusFieldUpdateOperationsInput = {
   set?: $Enums.AiCoachReminderStatus
 }
 
+export type EnumNudgeChannelFieldUpdateOperationsInput = {
+  set?: $Enums.NudgeChannel
+}
+
 export type AiCoachReminderCreateWithoutUserInput = {
   id?: string
   type: $Enums.AiCoachReminderType
@@ -566,6 +878,18 @@ export type AiCoachReminderCreateWithoutUserInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
   session?: Prisma.AiCoachSessionCreateNestedOneWithoutRemindersInput
 }
 
@@ -581,6 +905,18 @@ export type AiCoachReminderUncheckedCreateWithoutUserInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
 }
 
 export type AiCoachReminderCreateOrConnectWithoutUserInput = {
@@ -624,6 +960,18 @@ export type AiCoachReminderScalarWhereInput = {
   metadata?: Prisma.JsonNullableFilter<"AiCoachReminder">
   createdAt?: Prisma.DateTimeFilter<"AiCoachReminder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AiCoachReminder"> | Date | string
+  code?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  category?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  channel?: Prisma.EnumNudgeChannelFilter<"AiCoachReminder"> | $Enums.NudgeChannel
+  priority?: Prisma.IntFilter<"AiCoachReminder"> | number
+  expiresAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  shownAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  openedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  dismissedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  actedAt?: Prisma.DateTimeNullableFilter<"AiCoachReminder"> | Date | string | null
+  deepLink?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  dateKey?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
+  dedupeKey?: Prisma.StringNullableFilter<"AiCoachReminder"> | string | null
 }
 
 export type AiCoachReminderCreateWithoutSessionInput = {
@@ -637,6 +985,18 @@ export type AiCoachReminderCreateWithoutSessionInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
   user: Prisma.UsersCreateNestedOneWithoutAiCoachRemindersInput
 }
 
@@ -652,6 +1012,18 @@ export type AiCoachReminderUncheckedCreateWithoutSessionInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
 }
 
 export type AiCoachReminderCreateOrConnectWithoutSessionInput = {
@@ -691,6 +1063,18 @@ export type AiCoachReminderCreateManyUserInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
 }
 
 export type AiCoachReminderUpdateWithoutUserInput = {
@@ -703,6 +1087,18 @@ export type AiCoachReminderUpdateWithoutUserInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   session?: Prisma.AiCoachSessionUpdateOneWithoutRemindersNestedInput
 }
 
@@ -717,6 +1113,18 @@ export type AiCoachReminderUncheckedUpdateWithoutUserInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiCoachReminderUncheckedUpdateManyWithoutUserInput = {
@@ -730,6 +1138,18 @@ export type AiCoachReminderUncheckedUpdateManyWithoutUserInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiCoachReminderCreateManySessionInput = {
@@ -744,6 +1164,18 @@ export type AiCoachReminderCreateManySessionInput = {
   metadata?: runtime.InputJsonValue | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  code?: string | null
+  category?: string | null
+  channel?: $Enums.NudgeChannel
+  priority?: number
+  expiresAt?: Date | string | null
+  shownAt?: Date | string | null
+  openedAt?: Date | string | null
+  dismissedAt?: Date | string | null
+  actedAt?: Date | string | null
+  deepLink?: string | null
+  dateKey?: string | null
+  dedupeKey?: string | null
 }
 
 export type AiCoachReminderUpdateWithoutSessionInput = {
@@ -756,6 +1188,18 @@ export type AiCoachReminderUpdateWithoutSessionInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UsersUpdateOneRequiredWithoutAiCoachRemindersNestedInput
 }
 
@@ -770,6 +1214,18 @@ export type AiCoachReminderUncheckedUpdateWithoutSessionInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AiCoachReminderUncheckedUpdateManyWithoutSessionInput = {
@@ -783,6 +1239,18 @@ export type AiCoachReminderUncheckedUpdateManyWithoutSessionInput = {
   metadata?: runtime.InputJsonValue | runtime.InputJsonValue | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channel?: Prisma.EnumNudgeChannelFieldUpdateOperationsInput | $Enums.NudgeChannel
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shownAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  actedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deepLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dedupeKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -800,6 +1268,18 @@ export type AiCoachReminderSelect<ExtArgs extends runtime.Types.Extensions.Inter
   metadata?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  code?: boolean
+  category?: boolean
+  channel?: boolean
+  priority?: boolean
+  expiresAt?: boolean
+  shownAt?: boolean
+  openedAt?: boolean
+  dismissedAt?: boolean
+  actedAt?: boolean
+  deepLink?: boolean
+  dateKey?: boolean
+  dedupeKey?: boolean
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   session?: boolean | Prisma.AiCoachReminder$sessionArgs<ExtArgs>
 }, ExtArgs["result"]["aiCoachReminder"]>
@@ -819,9 +1299,21 @@ export type AiCoachReminderSelectScalar = {
   metadata?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  code?: boolean
+  category?: boolean
+  channel?: boolean
+  priority?: boolean
+  expiresAt?: boolean
+  shownAt?: boolean
+  openedAt?: boolean
+  dismissedAt?: boolean
+  actedAt?: boolean
+  deepLink?: boolean
+  dateKey?: boolean
+  dedupeKey?: boolean
 }
 
-export type AiCoachReminderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "sessionId" | "type" | "title" | "body" | "status" | "scheduledAt" | "sentAt" | "metadata" | "createdAt" | "updatedAt", ExtArgs["result"]["aiCoachReminder"]>
+export type AiCoachReminderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "sessionId" | "type" | "title" | "body" | "status" | "scheduledAt" | "sentAt" | "metadata" | "createdAt" | "updatedAt" | "code" | "category" | "channel" | "priority" | "expiresAt" | "shownAt" | "openedAt" | "dismissedAt" | "actedAt" | "deepLink" | "dateKey" | "dedupeKey", ExtArgs["result"]["aiCoachReminder"]>
 export type AiCoachReminderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   session?: boolean | Prisma.AiCoachReminder$sessionArgs<ExtArgs>
@@ -846,6 +1338,18 @@ export type $AiCoachReminderPayload<ExtArgs extends runtime.Types.Extensions.Int
     metadata: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
+    code: string | null
+    category: string | null
+    channel: $Enums.NudgeChannel
+    priority: number
+    expiresAt: Date | null
+    shownAt: Date | null
+    openedAt: Date | null
+    dismissedAt: Date | null
+    actedAt: Date | null
+    deepLink: string | null
+    dateKey: string | null
+    dedupeKey: string | null
   }, ExtArgs["result"]["aiCoachReminder"]>
   composites: {}
 }
@@ -1252,6 +1756,18 @@ export interface AiCoachReminderFieldRefs {
   readonly metadata: Prisma.FieldRef<"AiCoachReminder", 'Json'>
   readonly createdAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
+  readonly code: Prisma.FieldRef<"AiCoachReminder", 'String'>
+  readonly category: Prisma.FieldRef<"AiCoachReminder", 'String'>
+  readonly channel: Prisma.FieldRef<"AiCoachReminder", 'NudgeChannel'>
+  readonly priority: Prisma.FieldRef<"AiCoachReminder", 'Int'>
+  readonly expiresAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
+  readonly shownAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
+  readonly openedAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
+  readonly dismissedAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
+  readonly actedAt: Prisma.FieldRef<"AiCoachReminder", 'DateTime'>
+  readonly deepLink: Prisma.FieldRef<"AiCoachReminder", 'String'>
+  readonly dateKey: Prisma.FieldRef<"AiCoachReminder", 'String'>
+  readonly dedupeKey: Prisma.FieldRef<"AiCoachReminder", 'String'>
 }
     
 

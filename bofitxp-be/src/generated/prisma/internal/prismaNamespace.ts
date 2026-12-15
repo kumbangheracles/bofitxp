@@ -1466,7 +1466,19 @@ export const AiCoachReminderScalarFieldEnum = {
   sentAt: 'sentAt',
   metadata: 'metadata',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  code: 'code',
+  category: 'category',
+  channel: 'channel',
+  priority: 'priority',
+  expiresAt: 'expiresAt',
+  shownAt: 'shownAt',
+  openedAt: 'openedAt',
+  dismissedAt: 'dismissedAt',
+  actedAt: 'actedAt',
+  deepLink: 'deepLink',
+  dateKey: 'dateKey',
+  dedupeKey: 'dedupeKey'
 } as const
 
 export type AiCoachReminderScalarFieldEnum = (typeof AiCoachReminderScalarFieldEnum)[keyof typeof AiCoachReminderScalarFieldEnum]
@@ -1763,6 +1775,20 @@ export type EnumAiCoachReminderStatusFieldRefInput<$PrismaModel> = FieldRefInput
  * Reference to a field of type 'AiCoachReminderStatus[]'
  */
 export type ListEnumAiCoachReminderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiCoachReminderStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NudgeChannel'
+ */
+export type EnumNudgeChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NudgeChannel'>
+    
+
+
+/**
+ * Reference to a field of type 'NudgeChannel[]'
+ */
+export type ListEnumNudgeChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NudgeChannel[]'>
     
 
 /**

@@ -158,7 +158,8 @@ export class AiCoachService {
         body,
         scheduledAt,
         metadata: metadata ?? undefined,
-      },
+        dedupeKey: `legacy:${userId}:${type}:${scheduledAt.getTime()}:${Math.random().toString(36).slice(2,8)}`,
+      } as any,
     });
   }
 

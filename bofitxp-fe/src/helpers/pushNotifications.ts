@@ -1,6 +1,5 @@
-import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
-import Constants from "expo-constants";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import { Platform } from "react-native";
 import i18n from "@/i18n";
 
@@ -13,7 +12,42 @@ export const NOTIFICATION_CHANNELS = [
 
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNELS)[number];
 
+// Expo Go (SDK 53+) tidak mendukung remote push di Android,
+// dan import expo-notifications di sana langsung melempar error.
+export const IS_EXPO_GO =
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+type NotificationsModule = typeof import("expo-notifications");
+
+let cached: NotificationsModule | null = null;
+
+function getNotifications(): NotificationsModule | null {
+  if (IS_EXPO_GO || Platform.OS === "web") {
+    return null;
+  }
+  if (!cached) {
+    try {
+      cached = require("expo-notifications") as NotificationsModule;
+    } catch (e) {
+      console.warn("expo-notifications tidak bisa dimuat:", e);
+      return null;
+    }
+  }
+  return cached;
+}
+
+export function addPushTokenListener(listener: () => void) {
+  const Notifications = getNotifications();
+  if (!Notifications) {
+    return { remove: () => {} };
+  }
+  return Notifications.addPushTokenListener(listener);
+}
+
 export function configureForegroundNotifications() {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
+
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: false,
@@ -24,8 +58,27 @@ export function configureForegroundNotifications() {
   });
 }
 
+type NotificationResponse = import("expo-notifications").NotificationResponse;
+
+export async function getLastNotificationResponse(): Promise<NotificationResponse | null> {
+  const Notifications = getNotifications();
+  if (!Notifications) return null;
+  return Notifications.getLastNotificationResponseAsync();
+}
+
+export function addNotificationResponseListener(
+  handler: (response: NotificationResponse) => void,
+) {
+  const Notifications = getNotifications();
+  if (!Notifications) {
+    return { remove: () => {} };
+  }
+  return Notifications.addNotificationResponseReceivedListener(handler);
+}
+
 export async function configureAndroidNotificationChannels() {
-  if (Platform.OS !== "android") {
+  const Notifications = getNotifications();
+  if (!Notifications || Platform.OS !== "android") {
     return;
   }
 
@@ -48,7 +101,8 @@ function getExpoProjectId(): string | undefined {
 }
 
 export async function getPushTokenIfPermitted(): Promise<string | null> {
-  if (Platform.OS === "web" || !Device.isDevice) {
+  const Notifications = getNotifications();
+  if (!Notifications || !Device.isDevice) {
     return null;
   }
 
@@ -67,4 +121,38 @@ export async function getPushTokenIfPermitted(): Promise<string | null> {
 
   const token = await Notifications.getExpoPushTokenAsync({ projectId });
   return token.data;
+}
+
+export function addNotificationReceivedListener(
+  handler: (notification: import("expo-notifications").Notification) => void,
+) {
+  const Notifications = getNotifications();
+  if (!Notifications) {
+    return { remove: () => {} };
+  }
+  return Notifications.addNotificationReceivedListener(handler);
+}
+
+export type PushPermissionStatus = {
+  granted: boolean;
+  canAskAgain: boolean;
+};
+
+const UNSUPPORTED_PERMISSION: PushPermissionStatus = {
+  granted: false,
+  canAskAgain: false,
+};
+
+export async function getPushPermissions(): Promise<PushPermissionStatus> {
+  const Notifications = getNotifications();
+  if (!Notifications) return UNSUPPORTED_PERMISSION;
+  const p = await Notifications.getPermissionsAsync();
+  return { granted: p.granted, canAskAgain: p.canAskAgain };
+}
+
+export async function requestPushPermissions(): Promise<PushPermissionStatus> {
+  const Notifications = getNotifications();
+  if (!Notifications) return UNSUPPORTED_PERMISSION;
+  const p = await Notifications.requestPermissionsAsync();
+  return { granted: p.granted, canAskAgain: p.canAskAgain };
 }

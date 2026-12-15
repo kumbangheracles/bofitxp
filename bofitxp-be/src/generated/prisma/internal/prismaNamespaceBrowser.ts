@@ -209,7 +209,19 @@ export const AiCoachReminderScalarFieldEnum = {
   sentAt: 'sentAt',
   metadata: 'metadata',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  code: 'code',
+  category: 'category',
+  channel: 'channel',
+  priority: 'priority',
+  expiresAt: 'expiresAt',
+  shownAt: 'shownAt',
+  openedAt: 'openedAt',
+  dismissedAt: 'dismissedAt',
+  actedAt: 'actedAt',
+  deepLink: 'deepLink',
+  dateKey: 'dateKey',
+  dedupeKey: 'dedupeKey'
 } as const
 
 export type AiCoachReminderScalarFieldEnum = (typeof AiCoachReminderScalarFieldEnum)[keyof typeof AiCoachReminderScalarFieldEnum]

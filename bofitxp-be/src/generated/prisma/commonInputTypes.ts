@@ -449,6 +449,13 @@ export type JsonNullableFilterBase<$PrismaModel = never> = {
   isSet?: boolean
 }
 
+export type EnumNudgeChannelFilter<$PrismaModel = never> = {
+  equals?: $Enums.NudgeChannel | Prisma.EnumNudgeChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel> | $Enums.NudgeChannel
+}
+
 export type EnumAiCoachReminderTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.AiCoachReminderType | Prisma.EnumAiCoachReminderTypeFieldRefInput<$PrismaModel>
   in?: $Enums.AiCoachReminderType[] | Prisma.ListEnumAiCoachReminderTypeFieldRefInput<$PrismaModel>
@@ -483,6 +490,16 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _min?: Prisma.NestedJsonNullableFilter<$PrismaModel>
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
   isSet?: boolean
+}
+
+export type EnumNudgeChannelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NudgeChannel | Prisma.EnumNudgeChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNudgeChannelWithAggregatesFilter<$PrismaModel> | $Enums.NudgeChannel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -888,6 +905,13 @@ export type NestedEnumAiCoachReminderStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAiCoachReminderStatusFilter<$PrismaModel> | $Enums.AiCoachReminderStatus
 }
 
+export type NestedEnumNudgeChannelFilter<$PrismaModel = never> = {
+  equals?: $Enums.NudgeChannel | Prisma.EnumNudgeChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel> | $Enums.NudgeChannel
+}
+
 export type NestedEnumAiCoachReminderTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.AiCoachReminderType | Prisma.EnumAiCoachReminderTypeFieldRefInput<$PrismaModel>
   in?: $Enums.AiCoachReminderType[] | Prisma.ListEnumAiCoachReminderTypeFieldRefInput<$PrismaModel>
@@ -919,6 +943,16 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
   isSet?: boolean
+}
+
+export type NestedEnumNudgeChannelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NudgeChannel | Prisma.EnumNudgeChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NudgeChannel[] | Prisma.ListEnumNudgeChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNudgeChannelWithAggregatesFilter<$PrismaModel> | $Enums.NudgeChannel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
 }
 
 

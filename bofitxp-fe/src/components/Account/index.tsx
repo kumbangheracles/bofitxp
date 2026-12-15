@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   View,
   Text,
   Image,
@@ -9,6 +10,8 @@ import {
   Appearance,
   useColorScheme,
   ActivityIndicator,
+  Linking,
+  Switch,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -28,6 +31,13 @@ import { useGlobalState } from "@/context/GlobalStateContext";
 import useUploadAvatar from "@/hooks/use-upload-avatar";
 import { getBmiCategory } from "@/helpers/bmi";
 import BmiClassificationCard from "@/components/BmiClassificationCard";
+import { useNotificationPreferences } from "@/hooks/use-notification-preferences";
+import {
+  IS_EXPO_GO,
+  getPushPermissions,
+  requestPushPermissions,
+} from "@/helpers/pushNotifications";
+import pushService from "@/services/push.service";
 
 interface MenuItem {
   id: string;
@@ -54,7 +64,76 @@ const AccountIndex = () => {
   const { setIsOpenModalBmi } = useGlobalState();
   const { pickAndUpload, isUploadingAvatar } = useUploadAvatar();
   const [modalLogout, setModalLogout] = useState<boolean>(false);
+  const [pushPermission, setPushPermission] = useState<
+    "granted" | "denied" | "undetermined"
+  >("undetermined");
+  const { data: notifPrefs, update: updateNotifPrefs } =
+    useNotificationPreferences();
   const isDarkMode = scheme === "dark";
+  useEffect(() => {
+    void getPushPermissions()
+      .then((p) => {
+        setPushPermission(
+          p.granted ? "granted" : p.canAskAgain ? "undetermined" : "denied",
+        );
+      })
+      .catch(() => {});
+  }, []);
+  const requestPushPermission = async () => {
+    const current = await getPushPermissions();
+
+    if (current.granted) {
+      setPushPermission("granted");
+      await updateNotifPrefs({ pushEnabled: true });
+      await pushService.registerDevice().catch(() => {});
+      return;
+    }
+
+    if (IS_EXPO_GO) {
+      Alert.alert(
+        t("notifications.settingsTitle"),
+        "Push notification tidak tersedia di Expo Go. Gunakan development build.",
+      );
+      return;
+    }
+
+    if (!current.canAskAgain) {
+      setPushPermission("denied");
+      Alert.alert(
+        t("notifications.settingsTitle"),
+        t("notifications.permissionDenied"),
+        [
+          { text: t("common.close"), style: "cancel" },
+          {
+            text: t("account.settings"),
+            onPress: () => {
+              void Linking.openSettings().catch(() => {});
+            },
+          },
+        ],
+      );
+      return;
+    }
+    Alert.alert(
+      t("notifications.primingTitle"),
+      t("notifications.primingBody"),
+      [
+        { text: t("notifications.primingLater"), style: "cancel" },
+        {
+          text: t("notifications.primingAllow"),
+          onPress: async () => {
+            const asked = await requestPushPermissions();
+            const granted = asked.granted;
+            setPushPermission(granted ? "granted" : "denied");
+            if (granted) {
+              await updateNotifPrefs({ pushEnabled: true });
+              await pushService.registerDevice().catch(() => {});
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const bmi = authUser?.body_mass_index;
   const bmiCategory = getBmiCategory(bmi, theme);
@@ -258,6 +337,66 @@ const AccountIndex = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t("account.sectionProfile")}</Text>
         {accountMenu.map(renderMenuItem)}
+      </View>
+
+      {/* Notifikasi */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>
+          {t("notifications.settingsTitle")}
+        </Text>
+        <View style={styles.menuRow}>
+          <MaterialCommunityIcons
+            name="bell-outline"
+            size={20}
+            color={theme.textSecondary}
+          />
+          <Text style={styles.menuLabel}>{t("notifications.pushEnabled")}</Text>
+          <Switch
+            value={!!notifPrefs?.pushEnabled && pushPermission === "granted"}
+            onValueChange={async (v) => {
+              if (v) {
+                await requestPushPermission();
+              } else {
+                await updateNotifPrefs({ pushEnabled: false });
+              }
+            }}
+          />
+        </View>
+        <Text
+          style={[
+            styles.hint,
+            { marginTop: spacing.xs, paddingHorizontal: spacing.xs },
+          ]}
+        >
+          {pushPermission === "denied"
+            ? t("notifications.permissionDenied")
+            : t("notifications.quietHours")}
+        </Text>
+        {(
+          [
+            ["pushStreak", "notifications.streak"],
+            ["pushQuests", "notifications.quests"],
+            ["pushSummary", "notifications.summary"],
+            ["pushCoach", "notifications.coach"],
+            ["bubbleEnabled", "notifications.bubble"],
+          ] as const
+        ).map(([key, labelKey]) => (
+          <View key={key} style={[styles.menuRow, styles.menuDivider]}>
+            <Text style={[styles.menuLabel, { marginLeft: 28 }]}>
+              {t(labelKey)}
+            </Text>
+            <Switch
+              value={!!notifPrefs?.[key]}
+              disabled={
+                key !== "bubbleEnabled" &&
+                (!notifPrefs?.pushEnabled || pushPermission !== "granted")
+              }
+              onValueChange={async (v) => {
+                await updateNotifPrefs({ [key]: v } as any);
+              }}
+            />
+          </View>
+        ))}
       </View>
 
       {/* Bantuan */}

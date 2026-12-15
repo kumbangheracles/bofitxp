@@ -416,7 +416,7 @@ Navigasi bottom tab dengan 5 layar utama:
 
 Semua fitur di atas telah diimplementasikan dan teruji. Backend, frontend mobile, dan CMS admin terhubung melalui REST API dengan autentikasi JWT. Dokumentasi API tersedia melalui Swagger di endpoint backend.
 
-**Catatan:** Infrastruktur push notification (Fase 1) sudah diimplementasikan: registrasi token device, preferensi notifikasi, pengiriman Expo push + receipt job. Priming izin, deep link, nudge engine, dan bubble masih menyusul (Fase 2-4).
+**Catatan:** Proactive AI Coach (Fase 1-4) diimplementasikan: registrasi token device + preferensi notifikasi, push sender/receipt job, nudge engine (katalog/kode+params, batas/cooldown/backoff/relevansi), deep link + priming izin + settings, coach bubble in-app (idle/attention/expanded) + event tracking. Fase 5: metrik via `bofitxp-be/src/scripts/nudge-metrics.ts` dan QA checklist `docs/ai-context/NUDGE_QA.md`. Migrasi dedupeKey: lihat `docs/ai-context/TODO.md`.
 
 Dokumen ini berada di: `docs/feature.md`
 

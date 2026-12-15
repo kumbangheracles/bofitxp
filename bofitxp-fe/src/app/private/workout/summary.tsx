@@ -86,6 +86,16 @@ export default function WorkoutSummaryScreen() {
 
             {result.newPRs.length > 0 ? (
               <View style={styles.section}>
+                <View style={styles.inlineRow}>
+                  <MaterialCommunityIcons name="trophy-outline" size={20} color={theme.achievement} />
+                  <Text style={styles.levelUp}>{t("nudges.NEW_PR_CELEBRATE.title")}</Text>
+                </View>
+                <Text style={styles.prType}>{t("nudges.NEW_PR_CELEBRATE.body")}</Text>
+              </View>
+            ) : null}
+
+            {result.newPRs.length > 0 ? (
+              <View style={styles.section}>
                 <Text style={styles.sectionTitle}>PR</Text>
                 {result.newPRs.map((pr, index) => (
                   <View

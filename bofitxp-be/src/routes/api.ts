@@ -10,6 +10,7 @@ import coachPrivacyController from "../controllers/coachPrivacy.controller";
 import coachInsightsController from "../controllers/coachInsights.controller";
 import notificationPreferencesController from "../controllers/notificationPreferences.controller";
 import pushDeviceController from "../controllers/pushDevice.controller";
+import nudgeController from "../controllers/nudge.controller";
 import uploadController from "../controllers/upload.controller";
 import { uploadSingle } from "../middlewares/upload.middleware";
 import aclMiddleware from "../middlewares/acl.middleware";
@@ -523,6 +524,35 @@ router.post(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   aiCoachController.processReminders,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Ambil nudge in-app berikutnya'
+ * #swagger.description = 'Mengembalikan nudge in-app yang masih relevan (atau null).'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.responses[200] = { description: 'Nudge berhasil diambil' }
+ */
+router.get(
+  "/ai-coach/nudges/next",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  nudgeController.next,
+);
+
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Catat event nudge'
+ * #swagger.description = 'Mencatat event shown/opened/dismissed/acted untuk nudge (idempoten).'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { event: { type: 'string', enum: ['shown','opened','dismissed','acted'] } }, required: ['event'] } }
+ * #swagger.responses[200] = { description: 'Event berhasil dicatat' }
+ */
+router.post(
+  "/ai-coach/nudges/:id/events",
+  authMiddleware,
+  aclMiddleware(["ADMIN", "MEMBER"]),
+  nudgeController.event,
 );
 
 // Push Devices

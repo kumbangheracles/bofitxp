@@ -95,7 +95,16 @@ export const AiCoachReminderStatus = {
   PENDING: 'PENDING',
   SENT: 'SENT',
   READ: 'READ',
-  DISMISSED: 'DISMISSED'
+  DISMISSED: 'DISMISSED',
+  EXPIRED: 'EXPIRED'
 } as const
 
 export type AiCoachReminderStatus = (typeof AiCoachReminderStatus)[keyof typeof AiCoachReminderStatus]
+
+
+export const NudgeChannel = {
+  IN_APP: 'IN_APP',
+  PUSH: 'PUSH'
+} as const
+
+export type NudgeChannel = (typeof NudgeChannel)[keyof typeof NudgeChannel]
