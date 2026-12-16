@@ -1,5 +1,10 @@
 import { api, unwrap } from "@/libs/axios";
-import type { CreateUserInput, User, UpdateUserPayload } from "@/types/user.type";
+import type {
+  CreateUserInput,
+  User,
+  UpdateUserPayload,
+  PushTestPayload,
+} from "@/types/user.type";
 
 export interface UserQueryParams {
   limit?: number;
@@ -33,6 +38,11 @@ export class UserService {
   async deleteUser(id: string) {
     const result = await api.delete(`/user/${id}`);
     return unwrap<{ id: string }>(result);
+  }
+
+  async pushTest(payload: PushTestPayload) {
+    const result = await api.post("/push/test", payload);
+    return unwrap(result);
   }
 }
 

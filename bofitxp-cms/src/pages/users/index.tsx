@@ -23,6 +23,10 @@ import AppDropdownMenu from "@/components/AppDropdownMenu";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { router } from "@/router";
 import { cn } from "cn";
+import AppInput from "@/components/AppInput";
+import usePushTest from "@/hooks/usePushTest";
+import { title } from "process";
+import { Spinner } from "@/components/ui/spinner";
 type ModalState = "create" | "edit" | "delete" | "detail" | null;
 
 const UserIndex = () => {
@@ -31,6 +35,21 @@ const UserIndex = () => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isOpenBmiInfo, setIsOpenBmiInfo] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
+  const {
+    handlePushTest,
+    loading: loadingPushTest,
+    setLoading,
+    pushPayload,
+    setPushPayload,
+  } = usePushTest();
+
+  useEffect(() => {
+    setPushPayload({
+      ...pushPayload,
+      userId: selectedUserId as string,
+    });
+  }, [selectedUserId]);
+
   const closeModal = () => setModal(null);
 
   const handleOpenModal = (id: string, modalType: ModalState) => {
@@ -466,6 +485,57 @@ const UserIndex = () => {
               <Button variant="outline" onClick={closeModal}>
                 Tutup
               </Button>
+            </div>
+
+            <hr />
+            <div className="mt-2 flex items-center flex-col gap-3">
+              <h4 className="text-sm font-semibold">Test push</h4>
+              <div className="flex flex-col w-auto gap-4">
+                <AppInput
+                  label="Title"
+                  onChange={(e) =>
+                    setPushPayload({
+                      ...pushPayload,
+                      title: e.target.value,
+                    })
+                  }
+                />
+                <AppInput
+                  label="Body"
+                  onChange={(e) =>
+                    setPushPayload({
+                      ...pushPayload,
+                      body: e.target.value,
+                    })
+                  }
+                />
+
+                <AppSelect
+                  label="channel ID"
+                  options={[
+                    { value: "coach", label: "Coach" },
+                    { value: "streak", label: "Streak" },
+                    { value: "quests", label: "Quests" },
+                    { value: "summary", label: "Summary" },
+                  ]}
+                />
+                <AppSelect
+                  label="Deep Link"
+                  options={[
+                    { label: "home", value: "/private/(tabs)/home" },
+                    { label: "quests", value: "/private/(tabs)/quests" },
+                    { label: "exercise", value: "/private/(tabs)/exercise" },
+                    { label: "account", value: "/private/(tabs)/account" },
+                  ]}
+                />
+
+                <Button
+                  disabled={loadingPushTest}
+                  onClick={() => handlePushTest(pushPayload)}
+                >
+                  {loadingPushTest ? <Spinner /> : "Submit Push Test"}
+                </Button>
+              </div>
             </div>
           </div>
         )}

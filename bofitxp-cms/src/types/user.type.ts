@@ -89,3 +89,11 @@ export interface UpdateUserPayload {
   role?: ROLE;
   isVerified?: boolean;
 }
+
+export interface PushTestPayload {
+  userId: string;
+  title: string;
+  body: string;
+  channelId: "streak" | "quests" | "summary" | "coach";
+  deepLink: string;
+}

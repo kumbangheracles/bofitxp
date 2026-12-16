@@ -2,13 +2,14 @@
   "expo": {
     "name": "bofitxp",
     "slug": "bofitxp",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bofitxp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,6 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "package": "com.kumbangheracles.app",
+      "versionCode": 2,
       "predictiveBackGestureEnabled": false
     },
     "web": {

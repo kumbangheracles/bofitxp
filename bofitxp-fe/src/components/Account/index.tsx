@@ -517,7 +517,7 @@ const AccountIndex = () => {
         </Pressable>
       </View>
 
-      <Text style={styles.version}>BofitXP v1.0.0</Text>
+      <Text style={styles.version}>BofitXP v1.0.1</Text>
 
       <AppModal
         visible={isOpenBmiInfo}

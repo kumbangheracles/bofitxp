@@ -13,3 +13,17 @@ export const registerPushDeviceSchema = yup
 export const pushDeviceParamsSchema = yup.object({
   deviceId: yup.string().trim().required(),
 });
+
+export const testPushSchema = yup
+  .object({
+    userId: yup.string().trim().required(),
+    title: yup.string().trim().required(),
+    body: yup.string().trim().required(),
+    channelId: yup
+      .string()
+      .trim()
+      .oneOf(["streak", "quests", "summary", "coach"])
+      .optional(),
+    deepLink: yup.string().trim().optional(),
+  })
+  .noUnknown(true);

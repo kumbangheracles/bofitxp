@@ -587,6 +587,35 @@ router.delete(
   pushDeviceController.unregister,
 );
 
+/**
+ * #swagger.tags = ['Push']
+ * #swagger.summary = 'Kirim push notifikasi test (admin)'
+ * #swagger.description = 'Mengirim push notifikasi manual ke semua device aktif milik user target. Untuk pengujian dari Swagger/CMS.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = {
+ *   required: true,
+ *   schema: {
+ *     type: 'object',
+ *     properties: {
+ *       userId: { type: 'string', description: 'ID user tujuan' },
+ *       title: { type: 'string', description: 'Judul notifikasi' },
+ *       body: { type: 'string', description: 'Isi notifikasi' },
+ *       channelId: { type: 'string', enum: ['streak', 'quests', 'summary', 'coach'], description: 'Channel Android (opsional)' },
+ *       deepLink: { type: 'string', description: 'Path dalam app saat notifikasi diklik (opsional)' }
+ *     },
+ *     required: ['userId', 'title', 'body']
+ *   }
+ * }
+ * #swagger.responses[200] = { description: 'Push test dikirim (lihat sent/failed/skipped)' }
+ * #swagger.responses[400] = { description: 'Payload tidak valid' }
+ */
+router.post(
+  "/push/test",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  pushDeviceController.testSend,
+);
+
 // Workout Sessions
 /**
  * #swagger.tags = ['Workout']
