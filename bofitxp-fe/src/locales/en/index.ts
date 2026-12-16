@@ -466,6 +466,9 @@ export default {
     primingBody: "Coach can remind you about your streak, at most once a day.",
     primingAllow: "Enable reminders",
     primingLater: "Not now",
+    unavailableInExpoGo:
+      "Push notifications are not available in Expo Go. Use a development build.",
+    unavailable: "Push notifications are not available on this device/build.",
   },
   nudges: {
     STREAK_AT_RISK: { title: "Streak at risk", body: "Your {{streak}}-day streak is at risk. Do one activity today." },

@@ -466,6 +466,9 @@ export default {
     primingBody: "Coach bisa mengingatkan streak-mu, maksimal 1x sehari.",
     primingAllow: "Aktifkan pengingat",
     primingLater: "Nanti saja",
+    unavailableInExpoGo:
+      "Push notification tidak tersedia di Expo Go. Gunakan development build.",
+    unavailable: "Push notification tidak tersedia di perangkat/build ini.",
   },
   nudges: {
     STREAK_AT_RISK: { title: "Streak kamu berisiko", body: "Streak {{streak}} hari. Selesaikan 1 aktivitas hari ini." },

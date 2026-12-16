@@ -143,26 +143,26 @@ const UNSUPPORTED_PERMISSION: PushPermissionStatus = {
   canAskAgain: false,
 };
 
-export async function getPushPermissions(): Promise<PushPermissionStatus> {
+export async function getPushPermissions(): Promise<PushPermissionStatus | null> {
   const Notifications = getNotifications();
-  if (!Notifications) return UNSUPPORTED_PERMISSION;
+  if (!Notifications) return null;
   try {
     const p = await Notifications.getPermissionsAsync();
     return { granted: p.granted, canAskAgain: p.canAskAgain };
   } catch (e) {
     console.warn("getPushPermissions failed:", e);
-    return UNSUPPORTED_PERMISSION;
+    return null;
   }
 }
 
-export async function requestPushPermissions(): Promise<PushPermissionStatus> {
+export async function requestPushPermissions(): Promise<PushPermissionStatus | null> {
   const Notifications = getNotifications();
-  if (!Notifications) return UNSUPPORTED_PERMISSION;
+  if (!Notifications) return null;
   try {
     const p = await Notifications.requestPermissionsAsync();
     return { granted: p.granted, canAskAgain: p.canAskAgain };
   } catch (e) {
     console.warn("requestPushPermissions failed:", e);
-    return UNSUPPORTED_PERMISSION;
+    return null;
   }
 }

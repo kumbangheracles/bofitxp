@@ -20,13 +20,13 @@ export function usePushRegistration() {
     // Register only when permission is already granted (priming handled in Account).
     void (async () => {
       const perm = await getPushPermissions();
-      if (perm.granted) await pushService.registerDevice().catch(() => {});
+      if (perm?.granted) await pushService.registerDevice().catch(() => {});
     })();
 
     const subscription = addPushTokenListener(() => {
       void (async () => {
         const perm = await getPushPermissions();
-        if (perm.granted) await pushService.registerDevice().catch(() => {});
+        if (perm?.granted) await pushService.registerDevice().catch(() => {});
       })();
     });
     return () => subscription.remove();

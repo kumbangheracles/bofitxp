@@ -74,27 +74,52 @@ const AccountIndex = () => {
   useEffect(() => {
     void (async () => {
       const p = await getPushPermissions();
+      if (!p) {
+        setPushPermission("undetermined");
+        return;
+      }
       setPushPermission(
         p.granted ? "granted" : p.canAskAgain ? "undetermined" : "denied",
       );
     })();
   }, []);
-  const applyPushPermission = async (): Promise<boolean> => {
-    const current = await getPushPermissions();
 
-    if (current.granted) {
-      setPushPermission("granted");
+  const applyPushPermission = async (): Promise<boolean> => {
+    const saveEnabled = async () => {
       await updateNotifPrefs({ pushEnabled: true });
-      await pushService.registerDevice().catch(() => {});
+    };
+
+    if (IS_EXPO_GO) {
+      await saveEnabled();
+      Alert.alert(
+        t("notifications.settingsTitle"),
+        t("notifications.unavailableInExpoGo"),
+      );
       return true;
     }
 
-    if (IS_EXPO_GO) {
+    const current = await getPushPermissions();
+    if (!current) {
+      await saveEnabled();
       Alert.alert(
         t("notifications.settingsTitle"),
-        "Push notification tidak tersedia di Expo Go. Gunakan development build.",
+        t("notifications.unavailable"),
       );
-      return false;
+      return true;
+    }
+
+    if (current.granted) {
+      setPushPermission("granted");
+      await saveEnabled();
+      try {
+        const reg = await pushService.registerDevice();
+        if (reg === null) {
+          console.warn("push device not registered (no token/device id)");
+        }
+      } catch (e) {
+        console.warn("register push device failed:", e);
+      }
+      return true;
     }
 
     if (!current.canAskAgain) {
@@ -131,18 +156,35 @@ const AccountIndex = () => {
               void (async () => {
                 try {
                   const asked = await requestPushPermissions();
+                  if (!asked) {
+                    await saveEnabled();
+                    Alert.alert(
+                      t("notifications.settingsTitle"),
+                      t("notifications.unavailable"),
+                    );
+                    resolve(true);
+                    return;
+                  }
                   const granted = asked.granted;
                   setPushPermission(granted ? "granted" : "denied");
                   if (!granted) {
                     resolve(false);
                     return;
                   }
-                  await updateNotifPrefs({ pushEnabled: true });
-                  await pushService.registerDevice().catch(() => {});
+                  await saveEnabled();
+                  try {
+                    await pushService.registerDevice();
+                  } catch (e) {
+                    console.warn("register push device failed:", e);
+                  }
                   resolve(true);
-                } catch (e) {
+                } catch (e: any) {
                   console.warn("push permission enable failed:", e);
-                  Alert.alert(t("notifications.settingsTitle"), t("common.error"));
+                  const msg =
+                    e?.response?.data?.meta?.message ||
+                    e?.message ||
+                    t("common.error");
+                  Alert.alert(t("notifications.settingsTitle"), String(msg));
                   resolve(false);
                 }
               })();
@@ -371,20 +413,27 @@ const AccountIndex = () => {
           />
           <Text style={styles.menuLabel}>{t("notifications.pushEnabled")}</Text>
           <Switch
-            value={!!notifPrefs?.pushEnabled && pushPermission === "granted"}
+            value={!!notifPrefs?.pushEnabled}
             disabled={isPushUpdating || isNotifPrefsLoading}
             onValueChange={(v) => {
               void (async () => {
                 setIsPushUpdating(true);
                 try {
                   if (v) {
-                    await applyPushPermission();
+                    const ok = await applyPushPermission();
+                    if (!ok) {
+                      await updateNotifPrefs({ pushEnabled: false }).catch(() => {});
+                    }
                   } else {
                     await updateNotifPrefs({ pushEnabled: false });
                   }
-                } catch (e) {
+                } catch (e: any) {
                   console.warn("push toggle failed:", e);
-                  Alert.alert(t("notifications.settingsTitle"), t("common.error"));
+                  const msg =
+                    e?.response?.data?.meta?.message ||
+                    e?.message ||
+                    t("common.error");
+                  Alert.alert(t("notifications.settingsTitle"), String(msg));
                 } finally {
                   setIsPushUpdating(false);
                 }
@@ -398,11 +447,13 @@ const AccountIndex = () => {
             { marginTop: spacing.xs, paddingHorizontal: spacing.xs },
           ]}
         >
-          {pushPermission === "denied"
-            ? t("notifications.permissionDenied")
-            : notifPrefs?.pushEnabled && pushPermission !== "granted"
+          {IS_EXPO_GO
+            ? t("notifications.unavailableInExpoGo")
+            : pushPermission === "denied"
               ? t("notifications.permissionDenied")
-              : t("notifications.quietHours")}
+              : notifPrefs?.pushEnabled && pushPermission !== "granted"
+                ? t("notifications.permissionDenied")
+                : t("notifications.quietHours")}
         </Text>
         {(
           [
@@ -421,8 +472,7 @@ const AccountIndex = () => {
               value={!!notifPrefs?.[key]}
               disabled={
                 isPushUpdating ||
-                (key !== "bubbleEnabled" &&
-                  (!notifPrefs?.pushEnabled || pushPermission !== "granted"))
+                (key !== "bubbleEnabled" && !notifPrefs?.pushEnabled)
               }
               onValueChange={(v) => {
                 void (async () => {
