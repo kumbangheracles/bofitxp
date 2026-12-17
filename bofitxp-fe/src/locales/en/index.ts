@@ -479,6 +479,22 @@ export default {
     NEW_PR_CELEBRATE: { title: "New PR!", body: "You just hit a personal record." },
     WEEKLY_SUMMARY_READY: { title: "Weekly summary ready", body: "See your weekly progress." },
     VOLUME_DROP: { title: "Stay consistent", body: "Your volume dipped this week. A light session still counts." },
+    streak_almost: { title: "Streak is growing", body: "One more session and your streak hits {{streak}} days." },
+    streak_at_risk: { title: "Streak needs you", body: "Your {{streak}}-day streak needs one activity today." },
+    quest_almost: { title: "Quest nearly done", body: "One small step to finish your quest." },
+    comeback: { title: "Good to see you", body: "{{days}} days off is totally fine. Let's ease back in." },
+    level_close: { title: "Level {{level}} is close", body: "Just {{xpLeft}} XP to go. You've got this." },
+    workout_done: { title: "Session done", body: "Nice work! Your {{durationSec}}-second session is saved." },
     cta: { open: "Open", later: "Later", reduce: "Reduce suggestions like this" },
+  },
+  robotFace: {
+    mood: {
+      idle: "Coach's calm face",
+      happy: "Coach's happy face",
+      excited: "Coach's excited face",
+      worried: "Coach's concerned face",
+      sleepy: "Coach's sleepy face",
+      cheer: "Coach's cheering face",
+    },
   },
 } as const;

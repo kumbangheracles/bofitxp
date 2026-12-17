@@ -22,15 +22,20 @@ export function useCoachNudge() {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [sessionConsumed, setSessionConsumed] = useState(false);
-  const [idleReady, setIdleReady] = useState(false);
+  const [idleReadyState, setIdleReadyState] = useState(false);
+  const [idlePath, setIdlePath] = useState<string | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shownRef = useRef<string | null>(null);
 
+  const idleReady = idleReadyState && idlePath === pathname;
+
   // 6s idle gate per screen
   useEffect(() => {
-    setIdleReady(false);
     if (idleTimer.current) clearTimeout(idleTimer.current);
-    idleTimer.current = setTimeout(() => setIdleReady(true), 6000);
+    idleTimer.current = setTimeout(() => {
+      setIdlePath(pathname);
+      setIdleReadyState(true);
+    }, 6000);
     return () => {
       if (idleTimer.current) clearTimeout(idleTimer.current);
     };
@@ -40,9 +45,12 @@ export function useCoachNudge() {
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") {
-        setIdleReady(false);
+        setIdleReadyState(false);
         if (idleTimer.current) clearTimeout(idleTimer.current);
-        idleTimer.current = setTimeout(() => setIdleReady(true), 6000);
+        idleTimer.current = setTimeout(() => {
+          setIdlePath(pathname);
+          setIdleReadyState(true);
+        }, 6000);
         void queryClient.invalidateQueries({ queryKey: ["coach-nudge-next"] });
       }
     });
@@ -53,7 +61,7 @@ export function useCoachNudge() {
       sub.remove();
       notifSub.remove();
     };
-  }, [queryClient]);
+  }, [pathname, queryClient]);
 
   const query = useQuery({
     queryKey: ["coach-nudge-next"],
@@ -70,10 +78,10 @@ export function useCoachNudge() {
   const nudge: Nudge | null = query.data ?? null;
 
   const record = useCallback(
-    async (event: NudgeEvent, id?: string) => {
+    async (event: NudgeEvent, id?: string, category?: string) => {
       const nudgeId = id ?? nudge?.id;
       if (!nudgeId) return;
-      await nudgeService.event(nudgeId, event).catch(() => {});
+      await nudgeService.event(nudgeId, event, category).catch(() => {});
     },
     [nudge?.id],
   );
@@ -110,8 +118,28 @@ export function useCoachNudge() {
     await queryClient.invalidateQueries({ queryKey: ["coach-nudge-next"] });
   }, [record, queryClient]);
 
+  const reduce = useCallback(
+    async (category?: string) => {
+      await record("reduced", undefined, category ?? nudge?.category);
+      setSessionConsumed(true);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["coach-nudge-next"] }),
+        queryClient.invalidateQueries({ queryKey: ["notification-preferences"] }),
+      ]);
+    },
+    [nudge?.category, queryClient, record],
+  );
+
   const visible =
     !!nudge && !sessionConsumed && idleReady && !isBlockedPath(pathname);
 
-  return { nudge, visible, dismiss, open, act, refetch: query.refetch };
+  return {
+    nudge,
+    visible,
+    dismiss,
+    open,
+    act,
+    reduce,
+    refetch: query.refetch,
+  };
 }

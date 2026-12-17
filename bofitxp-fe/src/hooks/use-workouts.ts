@@ -47,6 +47,7 @@ export function useCreateWorkout() {
       void queryClient.invalidateQueries({ queryKey: ["user"] });
       void queryClient.invalidateQueries({ queryKey: ["xp"] });
       void queryClient.invalidateQueries({ queryKey: ["streak"] });
+      void queryClient.invalidateQueries({ queryKey: ["coach-nudge-next"] });
     },
   });
 }

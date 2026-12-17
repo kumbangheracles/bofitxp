@@ -99,7 +99,7 @@ export default function AiCoachFloatingWidget() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data: prefs } = useNotificationPreferences();
-  const { nudge, visible, dismiss, act } = useCoachNudge();
+  const { nudge, visible, dismiss, act, reduce } = useCoachNudge();
 
   const minX = EDGE_MARGIN;
   const maxX = Math.max(minX, width - EDGE_MARGIN - BUBBLE_SIZE);
@@ -279,7 +279,9 @@ export default function AiCoachFloatingWidget() {
   const bubbleEnabled = prefs?.bubbleEnabled !== false;
   if (!allowed || !bubbleEnabled || keyboardVisible) return null;
 
-  const mood: Mood = nudge ? MOOD_BY_CODE[nudge.code] ?? "idle" : "idle";
+  const mood: Mood = nudge
+    ? (nudge.mood as Mood | undefined) ?? MOOD_BY_CODE[nudge.code] ?? "idle"
+    : "idle";
   const title = nudge
     ? interpolateTemplate(t(`nudges.${nudge.code}.title`), nudge.params ?? {})
     : "";
@@ -322,7 +324,7 @@ export default function AiCoachFloatingWidget() {
   const handleReduce = async () => {
     markInteracted();
     collapseNudge();
-    await dismiss();
+    await reduce(nudge?.category);
   };
 
   return (

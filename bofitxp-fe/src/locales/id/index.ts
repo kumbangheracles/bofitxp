@@ -479,6 +479,22 @@ export default {
     NEW_PR_CELEBRATE: { title: "PR baru!", body: "Kamu baru mencetak personal record." },
     WEEKLY_SUMMARY_READY: { title: "Ringkasan mingguan siap", body: "Lihat progres mingguanmu." },
     VOLUME_DROP: { title: "Tetap konsisten", body: "Volume latihanmu turun minggu ini. Sesi ringan tetap dihitung." },
+    streak_almost: { title: "Streak hampir panjang", body: "Satu sesi lagi, streak kamu tembus {{streak}} hari." },
+    streak_at_risk: { title: "Streak mau putus", body: "Streak {{streak}} hari. Yuk, amankan hari ini." },
+    quest_almost: { title: "Quest tinggal dikit", body: "Satu langkah kecil buat beresin questmu." },
+    comeback: { title: "Lama nggak jumpa", body: "Istirahat {{days}} hari nggak apa-apa. Mulai pelan lagi, yuk." },
+    level_close: { title: "Level {{level}} dekat", body: "Sisa {{xpLeft}} XP lagi. Gas sedikit lagi." },
+    workout_done: { title: "Sesi selesai", body: "Nice work! Progres {{durationSec}} detikmu sudah tercatat." },
     cta: { open: "Buka", later: "Nanti", reduce: "Kurangi saran seperti ini" },
+  },
+  robotFace: {
+    mood: {
+      idle: "Wajah coach santai",
+      happy: "Wajah coach senang",
+      excited: "Wajah coach semangat",
+      worried: "Wajah coach khawatir",
+      sleepy: "Wajah coach mengantuk",
+      cheer: "Wajah coach memberi semangat",
+    },
   },
 } as const;

@@ -7,6 +7,7 @@ export type NotificationPreferences = {
   pushSummary: boolean;
   pushCoach: boolean;
   bubbleEnabled: boolean;
+  mutedCoachCategories: string[];
 };
 
 export type NotificationPreferencesPatch = Partial<NotificationPreferences>;

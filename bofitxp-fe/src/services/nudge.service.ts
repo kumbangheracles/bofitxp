@@ -1,11 +1,20 @@
 import instance from "@/utils/axios/instance";
 
-export type NudgeEvent = "shown" | "opened" | "dismissed" | "acted";
+export type NudgeEvent = "shown" | "opened" | "dismissed" | "acted" | "reduced";
+
+export type NudgeMood =
+  | "idle"
+  | "happy"
+  | "excited"
+  | "worried"
+  | "sleepy"
+  | "cheer";
 
 export type Nudge = {
   id: string;
   code: string;
   category: string;
+  mood?: NudgeMood;
   channel: "IN_APP" | "PUSH";
   priority: number;
   deepLink: string | null;
@@ -20,8 +29,15 @@ export class NudgeService {
     return (result.data?.data ?? null) as Nudge | null;
   }
 
-  async event(id: string, event: NudgeEvent): Promise<void> {
-    await instance.post(`/ai-coach/nudges/${id}/events`, { event });
+  async event(
+    id: string,
+    event: NudgeEvent,
+    category?: string,
+  ): Promise<void> {
+    await instance.post(`/ai-coach/nudges/${id}/events`, {
+      event,
+      ...(category ? { category } : {}),
+    });
   }
 }
 
