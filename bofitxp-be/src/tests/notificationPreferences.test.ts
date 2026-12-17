@@ -24,6 +24,7 @@ const allTrue = {
   pushSummary: true,
   pushCoach: true,
   bubbleEnabled: true,
+  mutedCoachCategories: [] as string[],
 };
 
 describe("NotificationPreferencesService", () => {
@@ -81,8 +82,25 @@ describe("NotificationPreferencesService", () => {
         pushSummary: true,
         pushCoach: true,
         bubbleEnabled: true,
+        mutedCoachCategories: true,
       },
     });
     expect(result.pushStreak).toBe(false);
+  });
+
+  it("harus menyimpan kategori coach yang dimute", async () => {
+    users.update.mockResolvedValue({
+      ...allTrue,
+      mutedCoachCategories: ["coach"],
+    });
+
+    const result = await service.update("u1", {
+      mutedCoachCategories: ["coach"],
+    });
+
+    expect(users.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { mutedCoachCategories: ["coach"] } }),
+    );
+    expect(result.mutedCoachCategories).toEqual(["coach"]);
   });
 });

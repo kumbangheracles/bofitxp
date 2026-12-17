@@ -7,6 +7,7 @@ export interface NotificationPreferences {
   pushSummary: boolean;
   pushCoach: boolean;
   bubbleEnabled: boolean;
+  mutedCoachCategories: string[];
 }
 
 export type NotificationPreferencesPatch = Partial<NotificationPreferences>;
@@ -18,6 +19,7 @@ export const NOTIFICATION_PREFERENCE_KEYS = [
   "pushSummary",
   "pushCoach",
   "bubbleEnabled",
+  "mutedCoachCategories",
 ] as const;
 
 const preferenceSelect = {
@@ -27,6 +29,7 @@ const preferenceSelect = {
   pushSummary: true,
   pushCoach: true,
   bubbleEnabled: true,
+  mutedCoachCategories: true,
 } as const;
 
 type PreferenceRow = {
@@ -36,6 +39,7 @@ type PreferenceRow = {
   pushSummary?: boolean | null;
   pushCoach?: boolean | null;
   bubbleEnabled?: boolean | null;
+  mutedCoachCategories?: string[] | null;
 };
 
 function toState(row: PreferenceRow): NotificationPreferences {
@@ -46,17 +50,22 @@ function toState(row: PreferenceRow): NotificationPreferences {
     pushSummary: row.pushSummary !== false,
     pushCoach: row.pushCoach !== false,
     bubbleEnabled: row.bubbleEnabled !== false,
+    mutedCoachCategories: row.mutedCoachCategories ?? [],
   };
 }
 
 function toData(patch: NotificationPreferencesPatch) {
-  const data: NotificationPreferencesPatch = {};
+  const data: Record<string, unknown> = {};
   for (const key of NOTIFICATION_PREFERENCE_KEYS) {
-    if (typeof patch[key] === "boolean") {
-      data[key] = patch[key];
+    if (key === "mutedCoachCategories") {
+      const value = patch[key];
+      if (Array.isArray(value)) data[key] = value;
+      continue;
     }
+    const value = patch[key];
+    if (typeof value === "boolean") data[key] = value;
   }
-  return data;
+  return data as NotificationPreferencesPatch;
 }
 
 export class NotificationPreferencesService {

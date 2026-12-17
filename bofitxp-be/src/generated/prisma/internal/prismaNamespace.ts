@@ -1362,7 +1362,8 @@ export const UsersScalarFieldEnum = {
   pushQuests: 'pushQuests',
   pushSummary: 'pushSummary',
   pushCoach: 'pushCoach',
-  bubbleEnabled: 'bubbleEnabled'
+  bubbleEnabled: 'bubbleEnabled',
+  mutedCoachCategories: 'mutedCoachCategories'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
@@ -1469,12 +1470,14 @@ export const AiCoachReminderScalarFieldEnum = {
   updatedAt: 'updatedAt',
   code: 'code',
   category: 'category',
+  mood: 'mood',
   channel: 'channel',
   priority: 'priority',
   expiresAt: 'expiresAt',
   shownAt: 'shownAt',
   openedAt: 'openedAt',
   dismissedAt: 'dismissedAt',
+  reducedAt: 'reducedAt',
   actedAt: 'actedAt',
   deepLink: 'deepLink',
   dateKey: 'dateKey',

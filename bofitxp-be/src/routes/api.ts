@@ -501,7 +501,7 @@ router.get(
  * #swagger.summary = 'Perbarui preferensi notifikasi AI coach'
  * #swagger.description = 'Mengubah preferensi push per kategori dan tampilan coach bubble. Minimal satu field.'
  * #swagger.security = [{ "bearerAuth": [] }]
- * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { pushEnabled: { type: 'boolean' }, pushStreak: { type: 'boolean' }, pushQuests: { type: 'boolean' }, pushSummary: { type: 'boolean' }, pushCoach: { type: 'boolean' }, bubbleEnabled: { type: 'boolean' } } } }
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { pushEnabled: { type: 'boolean' }, pushStreak: { type: 'boolean' }, pushQuests: { type: 'boolean' }, pushSummary: { type: 'boolean' }, pushCoach: { type: 'boolean' }, bubbleEnabled: { type: 'boolean' }, mutedCoachCategories: { type: 'array', items: { type: 'string', enum: ['streak','quests','summary','coach','workout'] } } } } }
  * #swagger.responses[200] = { description: 'Preferensi notifikasi berhasil diperbarui' }
  * #swagger.responses[400] = { description: 'Payload tidak valid' }
  */
@@ -543,9 +543,9 @@ router.get(
 /**
  * #swagger.tags = ['AI Coach']
  * #swagger.summary = 'Catat event nudge'
- * #swagger.description = 'Mencatat event shown/opened/dismissed/acted untuk nudge (idempoten).'
+ * #swagger.description = 'Mencatat event shown/opened/dismissed/acted/reduced untuk nudge (idempoten).'
  * #swagger.security = [{ "bearerAuth": [] }]
- * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { event: { type: 'string', enum: ['shown','opened','dismissed','acted'] } }, required: ['event'] } }
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { event: { type: 'string', enum: ['shown','opened','dismissed','acted','reduced'] }, category: { type: 'string', enum: ['streak','quests','summary','coach','workout'] } }, required: ['event'] } }
  * #swagger.responses[200] = { description: 'Event berhasil dicatat' }
  */
 router.post(

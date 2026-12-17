@@ -1,6 +1,7 @@
 import { NudgeEngineService, shouldBackoff } from "../services/nudgeEngine.service";
 
 const mockUserFind = jest.fn();
+const mockUserUpdate = jest.fn();
 const mockSessionFindFirst = jest.fn();
 const mockPushDeviceCount = jest.fn();
 const mockReminderFindMany = jest.fn();
@@ -18,7 +19,10 @@ const mockGetUserLocaleDevice = jest.fn();
 jest.mock("../utils/prisma", () => ({
   __esModule: true,
   default: {
-    users: { findUnique: (...args: unknown[]) => mockUserFind(...args) },
+    users: {
+      findUnique: (...args: unknown[]) => mockUserFind(...args),
+      update: (...args: unknown[]) => mockUserUpdate(...args),
+    },
     userSession: { findFirst: (...args: unknown[]) => mockSessionFindFirst(...args) },
     pushDevice: { count: (...args: unknown[]) => mockPushDeviceCount(...args), findFirst: (...args: unknown[]) => mockGetUserLocaleDevice(...args) },
     aiCoachReminder: {
@@ -67,16 +71,18 @@ describe("nudgeEngine", () => {
     mockGetInsights.mockResolvedValue([]);
     mockSendToUser.mockResolvedValue({ sent: 1 });
     mockGetUserLocaleDevice.mockResolvedValue({ locale: "id" });
+    mockUserUpdate.mockResolvedValue({});
   });
 
-  it("creates STREAK_AT_RISK in-app when foreground and at risk", async () => {
+  it("creates streak_at_risk in-app with mood when foreground and at risk", async () => {
     const now = new Date("2026-12-14T10:30:00Z"); // 17:30 WIB, in window, foreground
     mockSessionFindFirst.mockResolvedValue({ lastSeenAt: new Date("2026-12-14T10:29:00Z") });
     const svc = new NudgeEngineService({ sendToUser: mockSendToUser } as any);
     const res = await svc.evaluate("u1", now);
     expect(res.created).toBe(true);
     expect(res.channel).toBe("IN_APP");
-    expect(res.code).toBe("STREAK_AT_RISK");
+    expect(res.code).toBe("streak_at_risk");
+    expect(mockReminderCreate.mock.calls[0][0].data.mood).toBe("worried");
     expect(mockSendToUser).not.toHaveBeenCalled();
   });
 
@@ -119,6 +125,99 @@ describe("nudgeEngine", () => {
     const svc = new NudgeEngineService({ sendToUser: mockSendToUser } as any);
     const res = await svc.evaluate("u1", now);
     expect(res.created).toBe(false);
+  });
+
+  it("respects minimum 4 hour gap between in-app nudges", async () => {
+    const now = new Date("2026-12-14T10:30:00Z");
+    mockSessionFindFirst.mockResolvedValue({ lastSeenAt: new Date("2026-12-14T10:29:00Z") });
+    mockReminderFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          code: "quest_almost",
+          channel: "IN_APP",
+          createdAt: new Date(now.getTime() - 60 * 60 * 1000),
+          dismissedAt: null,
+          openedAt: null,
+          actedAt: null,
+        },
+      ]);
+    const svc = new NudgeEngineService({ sendToUser: mockSendToUser } as any);
+    const res = await svc.evaluate("u1", now);
+    expect(res.created).toBe(false);
+    expect(res.reason).toBe("inapp_gap");
+  });
+
+  it("respects dismissed cooldown per code", async () => {
+    const now = new Date("2026-12-14T10:30:00Z");
+    mockSessionFindFirst.mockResolvedValue({ lastSeenAt: new Date("2026-12-14T10:29:00Z") });
+    mockReminderFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          code: "streak_at_risk",
+          channel: "IN_APP",
+          createdAt: new Date(now.getTime() - 48 * 60 * 60 * 1000),
+          dismissedAt: new Date(now.getTime() - 60 * 60 * 1000),
+          openedAt: null,
+          actedAt: null,
+        },
+      ]);
+    const svc = new NudgeEngineService({ sendToUser: mockSendToUser } as any);
+    const res = await svc.evaluate("u1", now);
+    expect(res.created).toBe(false);
+    expect(res.reason).toBe("dismissed_cooldown");
+  });
+
+  it("selects level_close when xp is near next level", async () => {
+    const current = Math.floor(100 * Math.pow(5, 1.35));
+    const next = Math.floor(100 * Math.pow(6, 1.35));
+    mockUserFind.mockResolvedValue({
+      id: "u1",
+      timezone: "Asia/Jakarta",
+      coachUseActivityData: true,
+      pushEnabled: true,
+      pushStreak: true,
+      pushQuests: true,
+      pushSummary: true,
+      pushCoach: true,
+      bubbleEnabled: true,
+      level: 4,
+      xp: current + Math.floor((next - current) * 0.9),
+    });
+    mockGetStatus.mockResolvedValue({ current: 5, atRisk: false, todayDone: true });
+    mockUserQuestFindFirst.mockResolvedValue(null);
+    mockGetInsights.mockResolvedValue([]);
+    const now = new Date("2026-12-14T10:30:00Z");
+    mockSessionFindFirst.mockResolvedValue({ lastSeenAt: new Date("2026-12-14T10:29:00Z") });
+    const svc = new NudgeEngineService({ sendToUser: mockSendToUser } as any);
+    const res = await svc.evaluate("u1", now);
+    expect(res.code).toBe("level_close");
+  });
+
+  it("reduced event mutes the nudge category", async () => {
+    mockReminderFindFirst.mockResolvedValue({
+      id: "r1",
+      userId: "u1",
+      category: "coach",
+      reducedAt: null,
+      dismissedAt: null,
+    });
+    mockUserFind.mockResolvedValue({ mutedCoachCategories: [] });
+    mockReminderUpdate.mockImplementation(async ({ data }: any) => ({
+      id: "r1",
+      userId: "u1",
+      category: "coach",
+      mood: "sleepy",
+      ...data,
+    }));
+    const svc = new NudgeEngineService({ sendToUser: mockSendToUser } as any);
+    const res = await svc.recordEvent("u1", "r1", "reduced");
+    expect(mockUserUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { mutedCoachCategories: ["coach"] } }),
+    );
+    expect(mockReminderUpdate.mock.calls[0][0].data.reducedAt).toBeInstanceOf(Date);
+    expect(res.status).toBe("DISMISSED");
   });
 
   it("backoff detects 3 dismissed without open", () => {

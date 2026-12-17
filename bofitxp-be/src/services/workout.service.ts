@@ -206,6 +206,13 @@ export class WorkoutService {
           })
           .catch(() => undefined);
       }
+      await nudgeEngineService
+        .createDirectNudge(userId, {
+          code: "workout_done",
+          params: { durationSec: session.durationSec, xpEarned },
+          deepLink: "/private/workout/summary",
+        })
+        .catch(() => undefined);
 
       return {
         session,

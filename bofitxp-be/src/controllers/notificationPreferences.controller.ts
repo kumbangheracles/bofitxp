@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { IReqUser } from "../middlewares/auth.middleware";
-import notificationPreferencesService from "../services/notificationPreferences.service";
+import notificationPreferencesService, {
+  NotificationPreferencesPatch,
+} from "../services/notificationPreferences.service";
 import { notificationPreferencesSchema } from "../validation/notificationPreferences.validation";
 import response from "../utils/response";
 
@@ -30,7 +32,10 @@ export default {
         req.body ?? {},
         { abortEarly: false },
       );
-      const data = await notificationPreferencesService.update(userId, payload);
+      const data = await notificationPreferencesService.update(
+        userId,
+        payload as NotificationPreferencesPatch,
+      );
 
       return response.success(res, data, "Notification preferences updated");
     } catch (error) {

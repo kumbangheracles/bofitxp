@@ -25,7 +25,12 @@ export default {
       return response.pagination(
         res,
         result.sessions,
-        { totalPages: result.totalPages, current: page, total: result.total },
+        {
+          totalPages: result.totalPages,
+          current: page,
+          limit,
+          total: result.total,
+        },
         "Workout history fetched",
       );
     } catch (error) {

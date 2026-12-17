@@ -22,7 +22,17 @@ export default {
       if (!userId) return response.unauthorized(res);
       const { id } = await nudgeIdParamsSchema.validate(req.params, { abortEarly: false });
       const payload = await nudgeEventSchema.validate(req.body ?? {}, { abortEarly: false });
-      const nudge = await nudgeEngineService.recordEvent(userId, id, payload.event);
+      const nudge = await nudgeEngineService.recordEvent(
+        userId,
+        id,
+        payload.event as
+          | "shown"
+          | "opened"
+          | "dismissed"
+          | "acted"
+          | "reduced",
+        payload.category,
+      );
       return response.success(res, nudge, "Nudge event recorded");
     } catch (error) {
       return response.error(res, error, "Failed to record nudge event");

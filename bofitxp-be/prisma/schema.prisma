@@ -79,6 +79,7 @@ model Users {
   pushSummary Boolean @default(true)
   pushCoach Boolean @default(true)
   bubbleEnabled Boolean @default(true)
+  mutedCoachCategories String[] @default([])
 
   pushDevices PushDevice[]
 }
@@ -248,12 +249,14 @@ model AiCoachReminder {
   // Nudge fields (Phase 2). Nullable for legacy reminders.
   code        String?
   category    String?
+  mood        String?
   channel     NudgeChannel            @default(IN_APP)
   priority    Int                     @default(0)
   expiresAt   DateTime?
   shownAt     DateTime?
   openedAt    DateTime?
   dismissedAt DateTime?
+  reducedAt   DateTime?
   actedAt     DateTime?
   deepLink    String?
   dateKey     String?

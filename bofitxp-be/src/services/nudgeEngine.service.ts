@@ -44,12 +44,37 @@ function isInWindow(at: Date, timezone: string, rule: NudgeRule): boolean {
 
 function isCategoryEnabled(prefs: any, category: string): boolean {
   if (prefs.pushEnabled === false) return false;
+  if (Array.isArray(prefs.mutedCoachCategories) && prefs.mutedCoachCategories.includes(category))
+    return false;
   if (category === "streak") return prefs.pushStreak !== false;
   if (category === "quests") return prefs.pushQuests !== false;
   if (category === "summary") return prefs.pushSummary !== false;
   if (category === "coach" || category === "workout")
     return prefs.pushCoach !== false;
   return true;
+}
+
+function hasRecentInApp(
+  recent: Array<{ createdAt?: Date | null; channel?: string | null }>,
+  now: Date,
+): boolean {
+  const since = new Date(now.getTime() - NUDGE_LIMITS.inAppGapHours * 60 * 60 * 1000);
+  return recent.some(
+    (n) => n.channel === "IN_APP" && new Date(n.createdAt as Date) >= since,
+  );
+}
+
+function isDismissedRecently(
+  recent: Array<{ code?: string | null; dismissedAt?: Date | null }>,
+  code: string,
+  now: Date,
+): boolean {
+  const since = new Date(
+    now.getTime() - NUDGE_LIMITS.dismissedCooldownHours * 60 * 60 * 1000,
+  );
+  return recent.some(
+    (n) => n.code === code && !!n.dismissedAt && new Date(n.dismissedAt) >= since,
+  );
 }
 export function shouldBackoff(
   recent: Array<{
@@ -85,6 +110,9 @@ export class NudgeEngineService {
         pushSummary: true,
         pushCoach: true,
         bubbleEnabled: true,
+        mutedCoachCategories: true,
+        xp: true,
+        level: true,
       },
     });
     if (!user) return { created: false, reason: "user_not_found" };
@@ -168,6 +196,10 @@ export class NudgeEngineService {
       )
     )
       return { created: false, reason: "cooldown" };
+    if (isDismissedRecently(recentNudges, candidate.code, now))
+      return { created: false, reason: "dismissed_cooldown" };
+    if (hasRecentInApp(recentNudges, now))
+      return { created: false, reason: "inapp_gap" };
 
     let channel: NudgeChannel;
     if (foreground) {
@@ -201,6 +233,7 @@ export class NudgeEngineService {
           scheduledAt: now,
           code: candidate.code,
           category: rule.category,
+          mood: rule.mood,
           channel,
           priority: rule.priority,
           expiresAt: new Date(
@@ -241,13 +274,22 @@ export class NudgeEngineService {
   ): Promise<EvaluateResult> {
     const user = await db.users.findUnique({
       where: { id: userId },
-      select: { timezone: true, bubbleEnabled: true, coachUseActivityData: true },
+      select: {
+        timezone: true,
+        bubbleEnabled: true,
+        coachUseActivityData: true,
+        pushEnabled: true,
+        pushCoach: true,
+        mutedCoachCategories: true,
+      },
     });
     if (!user) return { created: false, reason: "user_not_found" };
     if (user.coachUseActivityData === false) return { created: false, reason: "activity_data_disabled" };
     const tz = user.timezone || "Asia/Jakarta";
     const dateKey = formatDateInTimezone(now, tz);
     const rule = NUDGE_CATALOG[candidate.code];
+    if (!isCategoryEnabled(user, rule.category))
+      return { created: false, reason: "category_disabled" };
     if (!user.bubbleEnabled)
       return { created: false, reason: "bubble_disabled" };
     const dedupeKey = this.dedupeKey(userId, candidate.code, dateKey);
@@ -273,6 +315,10 @@ export class NudgeEngineService {
     const backoffActive = inBackoff && !!recentNudges[0] && (now.getTime() - new Date(recentNudges[0].createdAt).getTime() <= NUDGE_LIMITS.backoffDays * 24 * 60 * 60 * 1000);
     const inAppLimit = backoffActive ? NUDGE_LIMITS.backoffInAppPerDay : NUDGE_LIMITS.inAppPerDay;
     if (inAppCountToday >= inAppLimit) return { created: false, reason: "inapp_limit" };
+    if (isDismissedRecently(recentNudges, candidate.code, now))
+      return { created: false, reason: "dismissed_cooldown" };
+    if (hasRecentInApp(recentNudges, now))
+      return { created: false, reason: "inapp_gap" };
     try {
       await db.aiCoachReminder.create({
         data: {
@@ -284,6 +330,7 @@ export class NudgeEngineService {
           scheduledAt: now,
           code: candidate.code,
           category: rule.category,
+          mood: rule.mood,
           channel: "IN_APP",
           priority: rule.priority,
           expiresAt: new Date(
@@ -315,16 +362,16 @@ export class NudgeEngineService {
     if (!user.coachUseActivityData) return null;
     if (streak && streak.atRisk && streak.current >= 3 && !streak.todayDone)
       return {
-        code: "STREAK_AT_RISK",
+        code: "streak_at_risk",
         params: { streak: streak.current },
-        deepLink: NUDGE_CATALOG.STREAK_AT_RISK.deepLink,
+        deepLink: NUDGE_CATALOG.streak_at_risk.deepLink,
       };
     const milestones = [3, 7, 14, 30, 60, 100];
     if (streak && streak.todayDone && milestones.includes(streak.current + 1))
       return {
-        code: "STREAK_MILESTONE_NEAR",
+        code: "streak_almost",
         params: { streak: streak.current + 1 },
-        deepLink: NUDGE_CATALOG.STREAK_MILESTONE_NEAR.deepLink,
+        deepLink: NUDGE_CATALOG.streak_almost.deepLink,
       };
     const pendingQuest = await db.userQuest.findFirst({
       where: { userId, is_finished: false },
@@ -332,9 +379,9 @@ export class NudgeEngineService {
     });
     if (pendingQuest)
       return {
-        code: "QUEST_PENDING",
+        code: "quest_almost",
         params: {},
-        deepLink: NUDGE_CATALOG.QUEST_PENDING.deepLink,
+        deepLink: NUDGE_CATALOG.quest_almost.deepLink,
       };
     const insights = await coachInsightsService
       .getForUser(userId, now)
@@ -344,15 +391,28 @@ export class NudgeEngineService {
       const days = Number(inactive.params?.days ?? 0);
       return days >= 7
         ? {
-            code: "COMEBACK",
+            code: "comeback",
             params: { days },
-            deepLink: NUDGE_CATALOG.COMEBACK.deepLink,
+            deepLink: NUDGE_CATALOG.comeback.deepLink,
           }
         : {
             code: "INACTIVE_N_DAYS",
             params: { days },
             deepLink: NUDGE_CATALOG.INACTIVE_N_DAYS.deepLink,
           };
+    }
+    const xp = Number(user.xp ?? 0);
+    const level = Number(user.level ?? 0);
+    const currentThreshold = Math.floor(100 * Math.pow(level + 1, 1.35));
+    const nextThreshold = Math.floor(100 * Math.pow(level + 2, 1.35));
+    if (xp >= currentThreshold && nextThreshold > currentThreshold) {
+      const progress = (xp - currentThreshold) / (nextThreshold - currentThreshold);
+      if (progress >= 0.8)
+        return {
+          code: "level_close",
+          params: { level: level + 1, xpLeft: nextThreshold - xp },
+          deepLink: NUDGE_CATALOG.level_close.deepLink,
+        };
     }
     const volDrop = insights.find((i: any) => i.code === "VOLUME_DROP");
     if (volDrop)
@@ -381,7 +441,7 @@ export class NudgeEngineService {
   async getNextInApp(userId: string, now: Date = new Date()) {
     const user = await db.users.findUnique({
       where: { id: userId },
-      select: { timezone: true, bubbleEnabled: true },
+      select: { timezone: true, bubbleEnabled: true, mutedCoachCategories: true },
     });
     if (!user || user.bubbleEnabled === false) return null;
     const tz = user.timezone || "Asia/Jakarta";
@@ -404,6 +464,7 @@ export class NudgeEngineService {
       take: 10,
     });
     for (const row of rows) {
+      if (!isCategoryEnabled(user, row.category ?? "coach")) continue;
       const valid = await this.isStillRelevant(userId, row, now, tz);
       if (valid) return this.toNudgeView(row);
       await db.aiCoachReminder
@@ -421,19 +482,23 @@ export class NudgeEngineService {
   ): Promise<boolean> {
     if (row.expiresAt && new Date(row.expiresAt) <= now) return false;
     if (!row.code) return row.status === "PENDING" || row.status === "SENT";
-    if (row.code === "STREAK_AT_RISK") {
+    if (row.code === "STREAK_AT_RISK" || row.code === "streak_at_risk") {
       const streak = await (await import("./streak.service")).default
         .getStatus(userId, now)
         .catch(() => null);
       if (!streak || streak.todayDone || !streak.atRisk) return false;
     }
-    if (row.code === "QUEST_PENDING") {
+    if (row.code === "QUEST_PENDING" || row.code === "quest_almost") {
       const pending = await db.userQuest.count({
         where: { userId, is_finished: false },
       });
       if (pending === 0) return false;
     }
-    if (row.code === "INACTIVE_N_DAYS" || row.code === "COMEBACK") {
+    if (
+      row.code === "INACTIVE_N_DAYS" ||
+      row.code === "COMEBACK" ||
+      row.code === "comeback"
+    ) {
       const streak = await (await import("./streak.service")).default
         .getStatus(userId, now)
         .catch(() => null);
@@ -445,7 +510,8 @@ export class NudgeEngineService {
   async recordEvent(
     userId: string,
     nudgeId: string,
-    event: "shown" | "opened" | "dismissed" | "acted",
+    event: "shown" | "opened" | "dismissed" | "acted" | "reduced",
+    category?: string,
   ) {
     const row = await db.aiCoachReminder.findFirst({
       where: { id: nudgeId, userId },
@@ -466,6 +532,29 @@ export class NudgeEngineService {
       data.actedAt = now;
       data.status = "READ";
     }
+    if (event === "reduced" && !row.reducedAt) {
+      data.reducedAt = now;
+      data.dismissedAt = now;
+      data.status = "DISMISSED";
+      const mutedCategory = category || row.category;
+      if (mutedCategory) {
+        const user = await db.users.findUnique({
+          where: { id: userId },
+          select: { mutedCoachCategories: true },
+        });
+        const current: string[] = Array.isArray(user?.mutedCoachCategories)
+          ? user.mutedCoachCategories
+          : [];
+        if (!current.includes(mutedCategory)) {
+          await db.users
+            .update({
+              where: { id: userId },
+              data: { mutedCoachCategories: [...current, mutedCategory] },
+            })
+            .catch(() => undefined);
+        }
+      }
+    }
     if (Object.keys(data).length === 0) return this.toNudgeView(row);
     const updated = await db.aiCoachReminder.update({
       where: { id: nudgeId },
@@ -485,6 +574,10 @@ export class NudgeEngineService {
       id: row.id,
       code: row.code,
       category: row.category,
+      mood:
+        row.mood ||
+        (row.code ? NUDGE_CATALOG[row.code as NudgeCode]?.mood : undefined) ||
+        "idle",
       channel: row.channel,
       priority: row.priority,
       deepLink: row.deepLink,
@@ -494,9 +587,14 @@ export class NudgeEngineService {
     };
   }
   private mapType(code: NudgeCode) {
-    if (code === "STREAK_AT_RISK" || code === "STREAK_MILESTONE_NEAR")
+    if (
+      code === "STREAK_AT_RISK" ||
+      code === "STREAK_MILESTONE_NEAR" ||
+      code === "streak_at_risk" ||
+      code === "streak_almost"
+    )
       return "streak_warning";
-    if (code === "QUEST_PENDING") return "missed_quest";
+    if (code === "QUEST_PENDING" || code === "quest_almost") return "missed_quest";
     if (code === "WEEKLY_SUMMARY_READY") return "wellness_checkin";
     return "motivation";
   }
@@ -537,6 +635,8 @@ export class NudgeEngineService {
     const id = locale === "id";
     const streak = String(p.streak ?? "");
     const days = String(p.days ?? "");
+    const level = String(p.level ?? "");
+    const xpLeft = String(p.xpLeft ?? "");
     const map: Record<NudgeCode, { title: string; body: string }> = {
       STREAK_AT_RISK: {
         title: id ? "Streak kamu berisiko" : "Your streak is at risk",
@@ -583,6 +683,40 @@ export class NudgeEngineService {
         body: id
           ? "Volume latihanmu turun minggu ini. Sesi ringan tetap dihitung."
           : "Your volume dipped this week. A light session still counts.",
+      },
+      streak_almost: {
+        title: id ? "Milestone streak dekat" : "Streak milestone ahead",
+        body: id
+          ? "Besok streak kamu bisa mencapai " + streak + " hari."
+          : "You can hit a " + streak + "-day streak tomorrow.",
+      },
+      streak_at_risk: {
+        title: id ? "Streak kamu berisiko" : "Your streak is at risk",
+        body: id
+          ? "Streak " + streak + " hari. Selesaikan 1 aktivitas hari ini."
+          : "Your " + streak + "-day streak is at risk. Do one activity today.",
+      },
+      quest_almost: {
+        title: id ? "Quest menunggu" : "Quests waiting",
+        body: id
+          ? "Ada quest yang belum selesai. Satu langkah kecil cukup."
+          : "You have pending quests. One small step is enough.",
+      },
+      comeback: {
+        title: id ? "Selamat datang kembali" : "Welcome back",
+        body: id
+          ? "Tidak apa-apa istirahat. Siap mulai lagi pelan-pelan?"
+          : "Breaks happen. Ready to ease back in?",
+      },
+      level_close: {
+        title: id ? "Level " + level + " dekat" : "Level " + level + " within reach",
+        body: id
+          ? "Sisa " + xpLeft + " XP lagi menuju level berikutnya."
+          : "Only " + xpLeft + " XP to go until the next level.",
+      },
+      workout_done: {
+        title: id ? "Sesi selesai" : "Session complete",
+        body: id ? "Kerja bagus. Progresmu tercatat." : "Nice work. Your progress is saved.",
       },
     };
     return map[candidate.code];

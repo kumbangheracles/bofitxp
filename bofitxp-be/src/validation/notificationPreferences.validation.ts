@@ -8,6 +8,9 @@ export const notificationPreferencesSchema = yup
     pushSummary: yup.boolean(),
     pushCoach: yup.boolean(),
     bubbleEnabled: yup.boolean(),
+    mutedCoachCategories: yup
+      .array()
+      .of(yup.string().oneOf(["streak", "quests", "summary", "coach", "workout"])),
   })
   .noUnknown(true)
   .test(
