@@ -110,18 +110,51 @@ const UserIndex = () => {
       label: "Email",
       sortable: true,
     },
+    {
+      key: "isOnline",
+      label: "Status",
+      render: (_: unknown, record: User) => {
+        const online = Boolean(record.isOnline);
+        return (
+          <div className="flex flex-col">
+            <span
+              className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${
+                online ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${online ? "bg-green-500" : "bg-gray-400"}`} />
+              {online ? "Online" : "Offline"}
+            </span>
+            <span className="text-muted-foreground mt-1 text-[11px]">
+              {record.lastSeenAt ? formatDate(record.lastSeenAt) : "-"}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "deviceInfo",
+      label: "Device",
+      render: (_: unknown, record: User) => {
+        const d = record.deviceInfo;
+        if (!d) return <span className="text-muted-foreground">-</span>;
+        const name = d.deviceName || d.deviceModel || d.deviceId;
+        const os = [d.deviceOS, d.deviceOSVersion].filter(Boolean).join(" ");
+        return (
+          <div className="flex max-w-45 flex-col">
+            <span className="truncate text-sm font-medium">{name}</span>
+            <span className="text-muted-foreground truncate text-xs">
+              {[d.deviceBrand, os].filter(Boolean).join(" · ") || d.deviceType || "-"}
+            </span>
+          </div>
+        );
+      },
+    },
 
     {
       key: "isVerified",
       label: "Verified",
       render: (value) => (
-        // <span
-        //   className={`rounded-full px-2 py-1 text-xs font-medium ${
-        //     value ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-        //   }`}
-        // >
-        //   {value ? "Verified" : "Unverified"}
-        // </span>
         <div>
           <AppSelect
             defaultValue={value === true ? "true" : "false"}
@@ -145,36 +178,11 @@ const UserIndex = () => {
       label: "Streak",
       sortable: true,
     },
-    // {
-    //   key: "avatarUrl",
-    //   label: "Avatar URL",
-    //   render: (value: any) => value ?? "-",
-    // },
     {
       key: "xp",
       label: "XP",
       sortable: true,
     },
-    // {
-    //   key: "gender",
-    //   label: "Gender",
-    //   sortable: true,
-    // },
-    // {
-    //   key: "age",
-    //   label: "Age",
-    //   sortable: true,
-    // },
-    // {
-    //   key: "body_weight",
-    //   label: "Weight (kg)",
-    //   sortable: true,
-    // },
-    // {
-    //   key: "body_height",
-    //   label: "Height (cm)",
-    //   sortable: true,
-    // },
     {
       key: "body_mass_index",
       label: "BMI",
@@ -440,6 +448,8 @@ const UserIndex = () => {
                     ["Username", selectedUser?.username],
                     ["Role", selectedUser?.role],
                     ["Verified", selectedUser?.isVerified ? "Ya" : "Belum"],
+                    ["Status", selectedUser?.isOnline ? "Online" : "Offline"],
+                    ["Terakhir Aktif", formatDate(selectedUser?.lastSeenAt)],
                     ["Activation Code", selectedUser?.activationCode],
                     ["Expire At", formatDate(selectedUser?.expireAt)],
                     ["OTP Code", selectedUser?.otpConfirmationCode],

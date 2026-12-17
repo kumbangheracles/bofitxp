@@ -45,16 +45,48 @@ export class UserService {
         }
       : {};
 
-    const [results, total] = await prisma.$transaction([
+    const now = new Date();
+    const onlineCutoff = new Date(now.getTime() - 2 * 60 * 1000);
+    const [users, total] = await prisma.$transaction([
       prisma.users.findMany({
         where,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: "desc" },
         omit: { password: true },
+        include: {
+          userSessions: {
+            where: { isRevoked: false, expiresAt: { gt: now } },
+            orderBy: { lastSeenAt: "desc" },
+            take: 1,
+          },
+        },
       }),
       prisma.users.count({ where }),
     ]);
+
+    const results = users.map(({ userSessions, ...user }) => {
+      const activeSession = userSessions[0] ?? null;
+      const lastSeenAt = activeSession?.lastSeenAt ?? null;
+      return {
+        ...user,
+        deviceInfo: activeSession
+          ? {
+              deviceId: activeSession.deviceId,
+              deviceName: activeSession.deviceName,
+              deviceBrand: activeSession.deviceBrand,
+              deviceModel: activeSession.deviceModel,
+              deviceType: activeSession.deviceType,
+              deviceOS: activeSession.deviceOS,
+              deviceOSVersion: activeSession.deviceOSVersion,
+              appVersion: activeSession.appVersion,
+              buildNumber: activeSession.buildNumber,
+            }
+          : null,
+        isOnline: Boolean(lastSeenAt && lastSeenAt > onlineCutoff),
+        lastSeenAt,
+      };
+    });
 
     const pagination: Pagination = {
       current: page,

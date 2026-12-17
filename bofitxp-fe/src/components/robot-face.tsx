@@ -12,6 +12,86 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
+import { View } from "react-native";
+import { withDelay } from "react-native-reanimated";
+import { FireAura, type Wind } from "./fire-aura";
+
+const FLAME_PATH =
+  "M10 0 C11 8 19 14 19 26 C19 34 15 40 10 40 C5 40 1 34 1 26 C1 20 4 17 6 13 C6 17 8 18 9 17 C8 11 9 5 10 0 Z";
+const ARCS = [-88, -62, -38, -14, 14, 38, 62, 88, -26, 0, 26];
+type FireColors = { outer: string; inner: string; glow: string };
+const DEFAULT_FIRE: FireColors = {
+  outer: "#8B5CF6",
+  inner: "#A78BFA",
+  glow: "#A78BFA",
+};
+
+// function FireAura({
+//   size,
+//   colors,
+//   reduceMotion,
+// }: {
+//   size: number;
+//   colors: FireColors;
+//   reduceMotion: boolean;
+// }) {
+//   const glow = useSharedValue(0.3);
+//   useEffect(() => {
+//     if (reduceMotion) {
+//       glow.value = 0.3;
+//       return;
+//     }
+//     glow.value = withRepeat(
+//       withTiming(0.5, { duration: 600, easing: Easing.inOut(Easing.quad) }),
+//       -1,
+//       true,
+//     );
+//     return () => cancelAnimation(glow);
+//   }, [glow, reduceMotion]);
+//   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
+
+//   return (
+//     <View
+//       pointerEvents="none"
+//       style={{ position: "absolute", width: size, height: size }}
+//     >
+//       <Animated.View
+//         style={[
+//           {
+//             position: "absolute",
+//             left: -size * 0.1,
+//             top: -size * 0.1,
+//             width: size * 1.2,
+//             height: size * 1.2,
+//             borderRadius: size,
+//             backgroundColor: colors.glow,
+//           },
+//           glowStyle,
+//         ]}
+//       />
+//       {ARCS.map((a, i) => (
+//         <Flame
+//           key={a}
+//           angle={a}
+//           index={i}
+//           size={size}
+//           colors={colors}
+//           reduceMotion={reduceMotion}
+//         />
+//       ))}
+//       {[0, 1, 2].map((i) => (
+//         <Ember
+//           key={i}
+//           index={i}
+//           size={size}
+//           color={colors.inner}
+//           reduceMotion={reduceMotion}
+//         />
+//       ))}
+//     </View>
+//   );
+// }
+
 export type Mood =
   | "idle"
   | "happy"
@@ -26,6 +106,9 @@ type Props = {
   color: string;
   bg: string;
   accessibilityLabel?: string;
+  fire?: boolean;
+  fireColors?: Partial<FireColors>;
+  wind?: Wind;
 };
 
 const FACE: Record<Mood, { eyeHeight: number; tilt: number; mouth: string }> = {
@@ -45,6 +128,9 @@ export function RobotFace({
   color,
   bg,
   accessibilityLabel,
+  fire = true,
+  fireColors = DEFAULT_FIRE,
+  wind,
 }: Props) {
   const systemReduceMotion = useReducedMotion();
   const reduceMotion = systemReduceMotion;
@@ -109,13 +195,16 @@ export function RobotFace({
     }
 
     const scheduleBlink = () => {
-      blinkTimer.current = setTimeout(() => {
-        blink.value = withSequence(
-          withTiming(0.12, { duration: 80 }),
-          withTiming(1, { duration: 110 }),
-        );
-        scheduleBlink();
-      }, 3000 + Math.random() * 2000);
+      blinkTimer.current = setTimeout(
+        () => {
+          blink.value = withSequence(
+            withTiming(0.12, { duration: 80 }),
+            withTiming(1, { duration: 110 }),
+          );
+          scheduleBlink();
+        },
+        3000 + Math.random() * 2000,
+      );
     };
 
     scheduleBlink();
@@ -150,13 +239,41 @@ export function RobotFace({
       accessibilityLabel={accessibilityLabel ?? mood}
       style={[{ width: size, height: size }, animatedStyle]}
     >
+      {fire ? (
+        <FireAura
+          size={size}
+          reduceMotion={reduceMotion}
+          color={fireColors.outer ?? DEFAULT_FIRE.outer}
+          wind={wind}
+        />
+      ) : null}
       <Svg width={size} height={size} viewBox="0 0 100 100">
         <Circle cx="50" cy="8" r="5" fill={color} />
         <Rect x="48" y="10" width="4" height="8" fill={color} />
         <Rect x="8" y="17" width="84" height="70" rx="22" fill={bg} />
-        <Rect x="14" y="23" width="72" height="58" rx="18" fill={color} opacity={0.12} />
-        <AnimatedRect x="28" width="13" rx="6" fill={color} animatedProps={leftEye} />
-        <AnimatedRect x="59" width="13" rx="6" fill={color} animatedProps={rightEye} />
+        <Rect
+          x="14"
+          y="23"
+          width="72"
+          height="58"
+          rx="18"
+          fill={color}
+          opacity={0.12}
+        />
+        <AnimatedRect
+          x="28"
+          width="13"
+          rx="6"
+          fill={color}
+          animatedProps={leftEye}
+        />
+        <AnimatedRect
+          x="59"
+          width="13"
+          rx="6"
+          fill={color}
+          animatedProps={rightEye}
+        />
         <Path
           d={config.mouth}
           stroke={color}

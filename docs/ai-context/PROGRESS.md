@@ -861,6 +861,108 @@ Menerapkan skill `unslop` (`.agents/skills/unslop`) pada layar fitur terbaru ses
 - `npx eslint` pada file yang diubah: 0 error/0 warning, kecuali 1 error + 1 warning pre-existing di `active.tsx` (`react-hooks/set-state-in-effect` pada `NumberField` dan missing dependency `workout.draft`) yang tidak berasal dari perubahan ini.
 - Verifikasi runtime device/simulator belum dijalankan: start daily routine, discard kembali ke tab Exercise, riwayat inline, dan target set/reps/berat.
 
+### Catatan tambahan dari `PROGRESS.md` root (2026-11-13): i18n frontend, pemilih bahasa, dan perbaikan auth/upload avatar
+
+Catatan berikut digabung dari file progress root lama dan dipertahankan sebagai catatan historis sesuai tanggalnya.
+
+**Implementasi i18n frontend**
+
+- Dependency `i18next` ^27.1.1 dan `react-i18next` ^18.0.1 terpasang.
+- `bofitxp-fe/src/i18n.ts`: inisialisasi i18next + initReactI18next, resources `en`/`id`, `fallbackLng: "id"`, penyimpanan bahasa via `expo-secure-store` (`app_language`).
+- `bofitxp-fe/src/hooks/use-translation.ts`: wrapper `useTranslation` + `changeLanguage` dengan persistensi ke SecureStore.
+- `bofitxp-fe/src/locales/en/index.ts` dan `bofitxp-fe/src/locales/id/index.ts`: `common`, `nav`, `auth`, `home`, `quests`, `account`, `bmi`, `otp`, `validation`, `error`.
+- Layar yang sudah difungsikan: home, quests, ai-coach, login, register, activation, account, daftar quest, tab bar, dll.
+
+**Kunci dan konversi komponen**
+
+- Kunci baru: `common.showPassword`, `common.hidePassword`, `common.ageYears`, `explore.welcome`, `bmi.title`; `account` sudah lengkap dengan `editInformation`, `personalDetails`, `age`, `currentPassword`, `newPassword`, `confirmNewPassword`, `newEmail`, `enterNewEmail`, `createNewPassword`, `updateEmail`, `updatePassword`, `target.*`, dan `targetLabel`.
+- Konversi ke `useTranslation()`: `components/Account/EditInformations/index.tsx`, `components/Account/SendOtp/index.tsx`, `components/BmiModal.tsx`, `components/BmiClassificationCard.tsx`, `components/app-input.tsx`, `components/ai-coach-bubble.tsx`, `components/ai-coach-floating-widget.tsx`, `app/explore.tsx`, dan `app/private/home.tsx`.
+- Judul QuestCard bersumber dari backend (dinamis).
+- `app-modal`: default teks SAVE/CANCEL di-override oleh caller, belum difungsikan.
+- Saat itu backend memiliki modifikasi belum ter-commit (`acl.middleware.ts`, `api.ts`) dan tidak ikut serta dalam commit frontend.
+
+**Pemilih bahasa English / Bahasa Indonesia di Akun**
+
+- Kunci baru: `account.selectLanguage`, `account.languageChanged`; kunci `account.language`, `account.languageEn`, `account.languageId` sudah ada.
+- Implementasi awal memakai menu `Settings`, lalu dipindah ke item `Bahasa` (translate-variant) di support menu tepat di bawah FAQ; menu `Settings` dikembalikan ke keadaan kosong/dikomentar.
+- Klik item Bahasa membuka modal pilihan bahasa dengan centang pada bahasa aktif; `changeLanguage` dari `useTranslation()` menyimpan ke SecureStore (`app_language`) dan mengubah bahasa langsung tanpa reload.
+
+**Guard `AuthContext`**
+
+- `bofitxp-fe/src/context/AuthContext.tsx`: `useAuth` mengembalikan default aman (`isLoading: true`, dsb.) jika dipakai di luar `AuthProvider`, sehingga route yang dirender Expo Router sebelum provider siap tidak crash.
+- `bofitxp-fe/src/app/_layout.tsx`: `<Stack />` diubah menjadi tag pasangan hanya untuk konsistensi penulisan.
+
+**Exercise i18n**
+
+- Section `exercise` di locale `en`/`id` diperkaya `aiRewardActive`, `targetMuscle`, `exerciseList`, `withoutEquipment`, `sets`, `customWorkoutName`, `selectExercise`, `workoutNumber`, `difficulty.*`, dan `muscle.*`.
+- Semua teks keras di `bofitxp-fe/src/app/private/(tabs)/exercise.tsx` diganti dengan `t("exercise.*")`: hero, kategori/target otot, chip, tombol Terpilih/Tambah, Level, sets, AI reward, custom workout, routine tersimpan, dan nama latihan default.
+
+**Perbaikan upload avatar**
+
+- `bofitxp-be/src/controllers/upload.controller.ts`: `new Error("No file uploaded")` diganti `new AppValidationError("No file uploaded", "NO_FILE_UPLOADED")` dari `../utils/otpGuard`, sehingga response menjadi HTTP 400 alih-alih 500.
+- `bofitxp-fe/src/utils/axios/instance.ts`: header global `"Content-Type": "application/json"` dihapus agar Axios menentukan `multipart/form-data` saat mengirim `FormData`.
+- `bofitxp-fe/src/components/Account/index.tsx`: indikator loading saat `isUploadingAvatar` aktif (spinner pada tombol edit, overlay "Mengunggah avatar..." / "Uploading avatar...", tombol disabled), dengan kunci locale `account.uploadingAvatar` di `id`/`en`.
+- Validasi `tsc --noEmit` saat itu lolos di `bofitxp-be` dan `bofitxp-fe`; catatan berulang di file root menyebut 1 error pre-existing di `Account/index.tsx` (`bmiCategory.label`) yang sudah ada di HEAD dan bukan dari perubahan tersebut.
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-17): AI Coach bubble robot ekspresif + nudge kontekstual
+
+Setelah audit FE/BE, keputusan implementasi adalah memperpanjang model `AiCoachReminder` yang sudah ada, bukan membuat `NudgeLog` baru. Tujuannya: menghindari duplikasi state nudge dan tetap memakai endpoint yang sudah ada.
+
+#### Perbaikan yang sudah dibuat
+
+- Frontend:
+  - `bofitxp-fe/src/components/robot-face.tsx` ditambahkan sebagai wajah robot SVG + Reanimated dengan 6 mood (`idle`, `happy`, `excited`, `worried`, `sleepy`, `cheer`), blink, napas, jump untuk mood semangat, dan `AccessibilityInfo.isReduceMotionEnabled()`.
+  - `bofitxp-fe/src/components/ai-coach-floating-widget.tsx` direworks: Reanimated, pulse saat ada nudge, auto-pop/collapse 6 detik, tap FAB toggle/route, hide saat keyboard dan di route yang diblokir, serta drag/snap kiri-kanan via `Gesture.Pan()`.
+  - Posisi bubble disimpan di AsyncStorage dengan key `coach-widget-position` sebagai `{ side, y }`; clamp memakai `useWindowDimensions()` + `useSafeAreaInsets()`.
+  - `bofitxp-fe/src/app/_layout.tsx` membungkus aplikasi dengan `GestureHandlerRootView`; mount widget aktif tetap di `bofitxp-fe/src/app/private/_layout.tsx`.
+  - `bofitxp-fe/src/services/nudge.service.ts` menerima `mood` dari backend dan event `reduced` dengan payload `category`.
+  - `bofitxp-fe/src/hooks/use-coach-nudge.ts` menambahkan `reduce(category?)`, idle gate 6 detik tanpa `setState` sinkron di effect, dan invalidasi query `coach-nudge-next` + `notification-preferences`.
+  - `bofitxp-fe/src/hooks/use-workouts.ts` menginvalidate `coach-nudge-next` setelah create workout sukses.
+  - Locale `en`/`id` menerima kunci nudge lowercase (`streak_almost`, `streak_at_risk`, `quest_almost`, `comeback`, `level_close`, `workout_done`) dan `robotFace.mood.*`.
+- Backend:
+  - `prisma/schema.prisma`: `Users.mutedCoachCategories String[] @default([])`, `AiCoachReminder.mood String?`, dan `AiCoachReminder.reducedAt DateTime?`.
+  - `bofitxp-be/src/constants/nudgeCatalog.ts`: kode baru + mood per rule, `NUDGE_LIMITS.inAppGapHours: 4`, `NUDGE_LIMITS.dismissedCooldownHours: 24`; kode uppercase lama tetap dipertahankan sebagai fallback data lama.
+  - `bofitxp-be/src/services/nudgeEngine.service.ts`: `toNudgeView` mengirim `mood`, event `reduced` menyetel `reducedAt`/`dismissedAt` dan mute kategori, aturan jeda 4 jam, dismissed cooldown 24 jam per code, dan kategori mute dihormati saat create/fetch.
+  - `pickCandidate` sekarang memilih `streak_at_risk`, `streak_almost`, `quest_almost`, `comeback`, dan `level_close` (progres XP ≥ 80% menuju level berikutnya).
+  - `workout.service.ts` memicu `workout_done`/`cheer` setelah sesi workout selesai; PR tetap memakai `NEW_PR_CELEBRATE`.
+  - `notificationPreferences.service.ts`, `nudge.validation.ts`, dan swagger `api.ts` diperbarui untuk `mutedCoachCategories` dan event `reduced`.
+
+#### Bukti utama
+
+- `bofitxp-fe/src/components/robot-face.tsx`
+- `bofitxp-fe/src/components/ai-coach-floating-widget.tsx`
+- `bofitxp-fe/src/app/_layout.tsx`
+- `bofitxp-fe/src/hooks/use-coach-nudge.ts`
+- `bofitxp-fe/src/services/nudge.service.ts`
+- `bofitxp-fe/src/locales/en/index.ts`
+- `bofitxp-fe/src/locales/id/index.ts`
+- `bofitxp-be/prisma/schema.prisma`
+- `bofitxp-be/src/constants/nudgeCatalog.ts`
+- `bofitxp-be/src/services/nudgeEngine.service.ts`
+- `bofitxp-be/src/services/workout.service.ts`
+- `bofitxp-be/src/tests/nudgeEngine.test.ts`
+- `bofitxp-be/src/tests/notificationPreferences.test.ts`
+
+#### Commit
+
+- `e7675b2 feat(fe): add expressive robot face`
+- `86e60bc feat(fe): animate coach widget with reanimated`
+- `92eaa0e feat(fe): make coach widget draggable`
+- `c74405a feat(be): add coach mood rules and reduced nudges`
+- `b4564f5 feat(fe): wire coach nudge mood and reduce event`
+
+#### Verifikasi
+
+- Frontend `npx.cmd tsc --noEmit`: exit 0.
+- Frontend eslint pada seluruh file yang diubah: 0 error/0 warning.
+- Backend `npx.cmd tsc --noEmit -p tsconfig.json`: exit 0.
+- Backend test terfokus `nudgeEngine.test.ts` + `notificationPreferences.test.ts`: 2 suites, 15 tests lulus.
+- `npm.cmd run lint` frontend masih menghasilkan 42 error pre-existing di file lain (terutama aturan React Compiler pada refs/effect); tidak ada error pada file yang diubah dalam fitur ini.
+- `npm.cmd test` backend penuh masih memiliki 4 suite gagal pre-existing karena `expo-server-sdk` ESM tidak bisa dimuat oleh Jest CommonJS; suite terkait fitur ini lulus.
+- `npx.cmd prisma generate` gagal dengan `EPERM` karena query engine sedang di-lock oleh dev server backend yang berjalan. File TypeScript generated sudah ikut ter-commit, tetapi `npm.cmd run db:push` / regenerate perlu dijalankan ulang setelah dev server dimatikan.
+- Verifikasi runtime device/simulator belum dilakukan: drag/snap, auto-collapse, tampilan mood, dan alur nudge end-to-end masih perlu dicek manual.
+- Perubahan unrelated (`bofitxp-be/src/services/user.service.ts`, CMS user files, dan `PROGRESS.md` root yang dihapus) sengaja tidak di-stage.
+
 ## Kesimpulan
 
-Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.
+Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. AI Coach bubble sekarang memiliki ekspresi, interaksi drag, dan nudge kontekstual yang terhubung ke aturan backend. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.

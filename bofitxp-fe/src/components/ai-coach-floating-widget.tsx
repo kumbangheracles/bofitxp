@@ -15,6 +15,7 @@ import Animated, {
   interpolate,
   runOnJS,
   useAnimatedStyle,
+  useFrameCallback,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -136,6 +137,25 @@ export default function AiCoachFloatingWidget() {
       () => undefined,
     );
   }, []);
+
+  const windX = useSharedValue(0);
+  const windY = useSharedValue(0);
+  const prevX = useSharedValue(0);
+  const prevY = useSharedValue(0);
+
+  useFrameCallback(({ timeSincePreviousFrame: dt }) => {
+    const x = posX.value;
+    const y = posY.value;
+    if (dt) {
+      const k = Math.min(1, dt / 100); // penghalus
+      windX.value += (((x - prevX.value) / dt) * 1000 - windX.value) * k;
+      windY.value += (((y - prevY.value) / dt) * 1000 - windY.value) * k;
+    }
+    prevX.value = x;
+    prevY.value = y;
+  });
+
+  const wind = useMemo(() => ({ x: windX, y: windY }), [windX, windY]);
 
   const panGesture = Gesture.Pan()
     .minDistance(8)
@@ -280,7 +300,7 @@ export default function AiCoachFloatingWidget() {
   if (!allowed || !bubbleEnabled || keyboardVisible) return null;
 
   const mood: Mood = nudge
-    ? (nudge.mood as Mood | undefined) ?? MOOD_BY_CODE[nudge.code] ?? "idle"
+    ? ((nudge.mood as Mood | undefined) ?? MOOD_BY_CODE[nudge.code] ?? "idle")
     : "idle";
   const title = nudge
     ? interpolateTemplate(t(`nudges.${nudge.code}.title`), nudge.params ?? {})
@@ -368,6 +388,7 @@ export default function AiCoachFloatingWidget() {
                 size={34}
                 color={theme.onPrimary}
                 bg={theme.primary}
+                wind={wind}
                 accessibilityLabel={t(`robotFace.mood.${mood}`)}
               />
             </View>

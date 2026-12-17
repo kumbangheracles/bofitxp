@@ -26,7 +26,9 @@ export interface User {
   otpConfirmationExpireAt: string | null;
   aiQuestGenerateCount: number;
   aiQuestGenerateLastDate: string | null;
-  deviceInfo?: TDeviceInfo;
+  deviceInfo?: TDeviceInfo | null;
+  isOnline?: boolean;
+  lastSeenAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
