@@ -1,27 +1,69 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Keyboard, Pressable, StyleSheet, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, Keyboard, Pressable, StyleSheet, View } from "react-native";
+import Animated, {
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { router, usePathname } from "expo-router";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useCoachNudge } from "@/hooks/use-coach-nudge";
 import { useNotificationPreferences } from "@/hooks/use-notification-preferences";
-import { AppTheme, radius, spacing } from "@/constants/theme";
+import { AppTheme, spacing } from "@/constants/theme";
 import AiCoachBubble from "@/components/ai-coach-bubble";
+import { RobotFace, Mood } from "@/components/robot-face";
 
 const BUBBLE_SIZE = 56;
-const ALLOWED = ["/private/home", "/private/quests", "/private/exercise", "/private/account", "/private/(tabs)"];
-const BLOCKED = ["/private/workout/active", "/private/workout/session", "/private/workout/summary", "/private/ai-coach", "/public"];
+const AUTO_COLLAPSE_MS = 6000;
+const ALLOWED = [
+  "/private/home",
+  "/private/quests",
+  "/private/exercise",
+  "/private/account",
+  "/private/(tabs)",
+];
+const BLOCKED = [
+  "/private/workout/active",
+  "/private/workout/session",
+  "/private/workout/summary",
+  "/private/ai-coach",
+  "/public",
+];
+const MOOD_BY_CODE: Record<string, Mood> = {
+  STREAK_AT_RISK: "worried",
+  STREAK_MILESTONE_NEAR: "excited",
+  QUEST_PENDING: "excited",
+  INACTIVE_N_DAYS: "sleepy",
+  COMEBACK: "sleepy",
+  NEW_PR_CELEBRATE: "cheer",
+  WEEKLY_SUMMARY_READY: "happy",
+  VOLUME_DROP: "worried",
+  streak_almost: "excited",
+  streak_at_risk: "worried",
+  comeback: "sleepy",
+  quest_almost: "excited",
+  level_close: "happy",
+  workout_done: "cheer",
+};
 
 function isAllowed(pathname: string) {
   if (BLOCKED.some((p) => pathname.startsWith(p))) return false;
-  // tabs render as /private/(tabs)/home in some cases but also /private/home; be permissive for private tabs
   if (pathname.includes("/private/(tabs)")) return true;
   return ALLOWED.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
-function interpolate(template: string, params: Record<string, string | number>) {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, k) => String(params[k] ?? ""));
+function interpolateTemplate(
+  template: string,
+  params: Record<string, string | number>,
+) {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) =>
+    String(params[key] ?? ""),
+  );
 }
 
 export default function AiCoachFloatingWidget() {
@@ -30,94 +72,172 @@ export default function AiCoachFloatingWidget() {
   const { t } = useTranslation();
   const pathname = usePathname();
   const { data: prefs } = useNotificationPreferences();
-  const { nudge, visible, dismiss, open, act } = useCoachNudge();
+  const { nudge, visible, dismiss, act } = useCoachNudge();
 
-  const [expanded, setExpanded] = useState(false);
+  const [collapsedId, setCollapsedId] = useState<string | null>(null);
+  const [forceOpenId, setForceOpenId] = useState<string | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const breath = useRef(new Animated.Value(1)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
-  const expandAnim = useRef(new Animated.Value(0)).current;
+  const expandProgress = useSharedValue(0);
+  const pulse = useSharedValue(0);
+  const autoCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const interactedRef = useRef(false);
 
   useEffect(() => {
-    const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardVisible(true));
-    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
-    return () => { show.remove(); hide.remove(); };
+    const show = Keyboard.addListener("keyboardDidShow", () =>
+      setKeyboardVisible(true),
+    );
+    const hide = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardVisible(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
   }, []);
 
   useEffect(() => {
     let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((v) => { if (mounted) setReduceMotion(v); }).catch(() => {});
-    const sub = AccessibilityInfo.addEventListener?.("reduceMotionChanged", (v) => setReduceMotion(v));
-    return () => { mounted = false; (sub as any)?.remove?.(); };
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((value) => {
+        if (mounted) setReduceMotion(value);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduceMotion,
+    );
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
   }, []);
 
-  useEffect(() => {
-    if (reduceMotion) { breath.setValue(1); pulse.setValue(0); return; }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breath, { toValue: 1.06, duration: 1400, useNativeDriver: true }),
-        Animated.timing(breath, { toValue: 1, duration: 1400, useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [breath, reduceMotion]);
-
+  const nudgeId = nudge?.id ?? null;
+  const nudgeCode = nudge?.code ?? null;
+  const expanded =
+    visible &&
+    !!nudge &&
+    !keyboardVisible &&
+    (forceOpenId === nudgeId ||
+      (collapsedId !== nudgeId && forceOpenId !== nudgeId));
   const hasAttention = visible && !!nudge && !expanded;
 
   useEffect(() => {
-    if (reduceMotion || !hasAttention) { pulse.setValue(0); return; }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 900, useNativeDriver: true }),
-      ])
+    if (reduceMotion || !hasAttention) {
+      cancelAnimation(pulse);
+      pulse.value = 0;
+      return;
+    }
+    pulse.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 900 }),
+        withTiming(0, { duration: 900 }),
+      ),
+      -1,
     );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse, hasAttention, reduceMotion]);
+    return () => cancelAnimation(pulse);
+  }, [hasAttention, pulse, reduceMotion]);
 
   useEffect(() => {
-    Animated.timing(expandAnim, { toValue: expanded ? 1 : 0, duration: reduceMotion ? 0 : 180, useNativeDriver: true }).start();
-  }, [expanded, expandAnim, reduceMotion]);
+    expandProgress.value = withTiming(expanded ? 1 : 0, {
+      duration: reduceMotion ? 0 : 180,
+    });
+  }, [expandProgress, expanded, reduceMotion]);
 
-  // close when leaving allowed area / nudge gone
-  useEffect(() => { if (!visible) setExpanded(false); }, [visible]);
+  const markInteracted = useCallback(() => {
+    interactedRef.current = true;
+    if (autoCollapseTimer.current) clearTimeout(autoCollapseTimer.current);
+    autoCollapseTimer.current = null;
+  }, []);
+
+  useEffect(() => {
+    if (!visible || !nudgeId || keyboardVisible) return;
+
+    interactedRef.current = false;
+    autoCollapseTimer.current = setTimeout(() => {
+      if (!interactedRef.current) setCollapsedId(nudgeId);
+    }, AUTO_COLLAPSE_MS);
+
+    return () => {
+      if (autoCollapseTimer.current) clearTimeout(autoCollapseTimer.current);
+      autoCollapseTimer.current = null;
+    };
+  }, [keyboardVisible, nudgeCode, nudgeId, visible]);
+
+  const cardStyle = useAnimatedStyle(() => ({
+    opacity: expandProgress.value,
+    transform: [
+      {
+        translateY: interpolate(
+          expandProgress.value,
+          [0, 1],
+          [8, 0],
+        ),
+      },
+    ],
+  }));
+  const pulseStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(pulse.value, [0, 1], [0.4, 1]),
+  }));
 
   const allowed = isAllowed(pathname);
   const bubbleEnabled = prefs?.bubbleEnabled !== false;
   if (!allowed || !bubbleEnabled || keyboardVisible) return null;
 
+  const mood: Mood = nudge ? (MOOD_BY_CODE[nudge.code] as Mood) ?? "idle" : "idle";
+  const title = nudge
+    ? interpolateTemplate(t(`nudges.${nudge.code}.title`), nudge.params ?? {})
+    : "";
+  const body = nudge
+    ? interpolateTemplate(t(`nudges.${nudge.code}.body`), nudge.params ?? {})
+    : "";
+
+  const collapseNudge = () => {
+    if (!nudgeId) return;
+    setCollapsedId(nudgeId);
+    setForceOpenId(null);
+  };
+
   const onFabPress = () => {
-    if (visible && nudge) {
-      setExpanded((v) => !v);
+    markInteracted();
+    if (visible && nudge && nudgeId) {
+      if (expanded) {
+        collapseNudge();
+      } else {
+        setCollapsedId(null);
+        setForceOpenId(nudgeId);
+      }
     } else {
       router.push("/private/ai-coach" as never);
     }
   };
 
-  const title = nudge ? interpolate(t(`nudges.${nudge.code}.title`), nudge.params ?? {}) : "";
-  const body = nudge ? interpolate(t(`nudges.${nudge.code}.body`), nudge.params ?? {}) : "";
-
   const handleOpen = async () => {
+    markInteracted();
     const deepLink = nudge?.deepLink;
-    await (nudge ? act() : Promise.resolve());
-    setExpanded(false);
+    if (nudge) await act();
+    collapseNudge();
     if (deepLink) router.push(deepLink as never);
   };
-  const handleDismiss = async () => { setExpanded(false); await dismiss(); };
+  const handleDismiss = async () => {
+    markInteracted();
+    collapseNudge();
+    await dismiss();
+  };
   const handleReduce = async () => {
-    // dismiss this nudge and disable coach bubble category hint by turning bubble off? spec: "menurunkan prioritas kategori itu" / "mengirim event dismissed"
-    // minimal compliant: record dismissed; user can turn off in settings. We also disable bubble to be safe.
-    setExpanded(false);
+    markInteracted();
+    collapseNudge();
     await dismiss();
   };
 
   return (
     <View pointerEvents="box-none" style={styles.root}>
       {expanded && visible && nudge ? (
-        <Animated.View style={[styles.cardWrap, { opacity: expandAnim, transform: [{ translateY: expandAnim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+        <Animated.View
+          style={[styles.cardWrap, cardStyle]}
+          onTouchStart={markInteracted}
+        >
           <AiCoachBubble
             title={title}
             body={body}
@@ -137,12 +257,18 @@ export default function AiCoachFloatingWidget() {
         onPress={onFabPress}
         style={({ pressed }) => [styles.fab, { opacity: pressed ? 0.85 : 1 }]}
       >
-        <Animated.View style={[styles.fabInner, { transform: [{ scale: breath }] }]}>
+        <View style={styles.fabInner}>
           {hasAttention ? (
-            <Animated.View style={[styles.pulseDot, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }]} />
+            <Animated.View style={[styles.pulseDot, pulseStyle]} />
           ) : null}
-          <MaterialCommunityIcons name={hasAttention ? "robot-excited-outline" : "robot-outline"} size={26} color={theme.textInverse} />
-        </Animated.View>
+          <RobotFace
+            mood={mood}
+            size={34}
+            color={theme.onPrimary}
+            bg={theme.primary}
+            accessibilityLabel={t(`robotFace.mood.${mood}`)}
+          />
+        </View>
       </Pressable>
     </View>
   );
@@ -150,9 +276,19 @@ export default function AiCoachFloatingWidget() {
 
 const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
-    root: { position: "absolute", right: spacing.md, bottom: 100, alignItems: "flex-end", zIndex: 999 },
+    root: {
+      position: "absolute",
+      right: spacing.md,
+      bottom: 100,
+      alignItems: "flex-end",
+      zIndex: 999,
+    },
     cardWrap: { marginBottom: spacing.sm },
-    fab: { width: BUBBLE_SIZE, height: BUBBLE_SIZE, borderRadius: BUBBLE_SIZE / 2 },
+    fab: {
+      width: BUBBLE_SIZE,
+      height: BUBBLE_SIZE,
+      borderRadius: BUBBLE_SIZE / 2,
+    },
     fabInner: {
       width: BUBBLE_SIZE,
       height: BUBBLE_SIZE,
