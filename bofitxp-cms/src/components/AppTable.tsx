@@ -33,6 +33,7 @@ import {
 import { useState } from "react";
 import { cn } from "@/libs/utils";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { PaginationMeta } from "@/types/http.type";
 
 export type SortDirection = "asc" | "desc" | null;
 
@@ -42,15 +43,6 @@ export interface Column<T> {
   sortable?: boolean;
   className?: string;
   render?: (value: unknown, row: T, index: number) => React.ReactNode;
-}
-
-export interface PaginationMeta {
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number | null;
-  to: number | null;
 }
 
 export interface DataTableProps<T> {

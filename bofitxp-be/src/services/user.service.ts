@@ -40,11 +40,12 @@ export class UserService {
           OR: [
             { username: { contains: search, mode: "insensitive" } },
             { email: { contains: search, mode: "insensitive" } },
+            { fullName: { contains: search, mode: "insensitive" } },
           ],
         }
       : {};
 
-    const [data, total] = await prisma.$transaction([
+    const [results, total] = await prisma.$transaction([
       prisma.users.findMany({
         where,
         skip: (page - 1) * limit,
@@ -57,11 +58,12 @@ export class UserService {
 
     const pagination: Pagination = {
       current: page,
+      limit,
       total,
       totalPages: Math.ceil(total / limit),
     };
 
-    return { data, pagination };
+    return { results, pagination };
   }
 
   async createUser(payload: UsersCreateInput) {

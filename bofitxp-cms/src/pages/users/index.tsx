@@ -27,14 +27,26 @@ import AppInput from "@/components/AppInput";
 import usePushTest from "@/hooks/usePushTest";
 import { title } from "process";
 import { Spinner } from "@/components/ui/spinner";
+import { useDebounce } from "@/hooks/useDebounce";
 type ModalState = "create" | "edit" | "delete" | "detail" | null;
 
 const UserIndex = () => {
-  const { listDataUser, createUser, updateUser, deleteUser } = useUser();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isOpenBmiInfo, setIsOpenBmiInfo] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [searchInput, setSearchInput] = useState<string>("");
+  const search = useDebounce(searchInput, 400);
+
+  const { listDataUser, createUser, updateUser, deleteUser } = useUser({
+    page,
+    limit,
+    search,
+  });
+
   const {
     handlePushTest,
     loading: loadingPushTest,
@@ -63,10 +75,12 @@ const UserIndex = () => {
   };
 
   useEffect(() => {
-    const findOneUser = listDataUser?.data?.find(
-      (item) => item.id === selectedUserId,
+    const findOneUser = listDataUser?.data?.data?.find(
+      (item: User) => item.id === selectedUserId,
     );
     setSelectedUser(findOneUser as User);
+
+    console.log("FinOneUser: ", findOneUser);
   }, [selectedUserId]);
 
   const formatDate = (value: string | null | undefined) =>
@@ -141,26 +155,26 @@ const UserIndex = () => {
       label: "XP",
       sortable: true,
     },
-    {
-      key: "gender",
-      label: "Gender",
-      sortable: true,
-    },
-    {
-      key: "age",
-      label: "Age",
-      sortable: true,
-    },
-    {
-      key: "body_weight",
-      label: "Weight (kg)",
-      sortable: true,
-    },
-    {
-      key: "body_height",
-      label: "Height (cm)",
-      sortable: true,
-    },
+    // {
+    //   key: "gender",
+    //   label: "Gender",
+    //   sortable: true,
+    // },
+    // {
+    //   key: "age",
+    //   label: "Age",
+    //   sortable: true,
+    // },
+    // {
+    //   key: "body_weight",
+    //   label: "Weight (kg)",
+    //   sortable: true,
+    // },
+    // {
+    //   key: "body_height",
+    //   label: "Height (cm)",
+    //   sortable: true,
+    // },
     {
       key: "body_mass_index",
       label: "BMI",
@@ -174,34 +188,34 @@ const UserIndex = () => {
       label: "Role",
       sortable: true,
     },
-    {
-      key: "target_final",
-      label: "Fitness Target",
-      sortable: true,
-    },
+    // {
+    //   key: "target_final",
+    //   label: "Fitness Target",
+    //   sortable: true,
+    // },
 
-    {
-      key: "aiQuestGenerateCount",
-      label: "AI Quest Generate Count",
-      sortable: true,
-    },
-    {
-      key: "aiQuestGenerateLastDate",
-      label: "Last AI Quest Generate",
-      render: (value) => (value ? formatDate(value.toString()) : "-"),
-    },
-    {
-      key: "createdAt",
-      label: "Created At",
-      sortable: true,
-      render: (value) => (value ? formatDate(value.toString()) : "-"),
-    },
-    {
-      key: "updatedAt",
-      label: "Updated At",
-      sortable: true,
-      render: (value) => (value ? formatDate(value.toString()) : "-"),
-    },
+    // {
+    //   key: "aiQuestGenerateCount",
+    //   label: "AI Quest Generate Count",
+    //   sortable: true,
+    // },
+    // {
+    //   key: "aiQuestGenerateLastDate",
+    //   label: "Last AI Quest Generate",
+    //   render: (value) => (value ? formatDate(value.toString()) : "-"),
+    // },
+    // {
+    //   key: "createdAt",
+    //   label: "Created At",
+    //   sortable: true,
+    //   render: (value) => (value ? formatDate(value.toString()) : "-"),
+    // },
+    // {
+    //   key: "updatedAt",
+    //   label: "Updated At",
+    //   sortable: true,
+    //   render: (value) => (value ? formatDate(value.toString()) : "-"),
+    // },
     {
       key: "action",
       label: "Action",
@@ -282,16 +296,39 @@ const UserIndex = () => {
     },
   ];
 
+  console.log("Error List Data: ", listDataUser.error);
+
   if (listDataUser.isPending) return <div>Loading...</div>;
   if (listDataUser.isError)
     return <div>Error: {listDataUser.error.message}</div>;
+
   return (
     <div>
       <div className="flex items-center justify-between">
         <Placeholder title="Users" />
         <Button onClick={() => setModal("create")}>+ Tambah User</Button>
       </div>
-      <AppTable className="pt-4" data={listDataUser.data} columns={columns} />
+      <AppInput
+        placeholder="Cari nama lengkap / username / email..."
+        value={searchInput}
+        onChange={(e) => {
+          setSearchInput(e.target.value);
+          setPage(1);
+        }}
+      />
+
+      <AppTable
+        className="pt-4"
+        data={listDataUser.data?.data ?? []}
+        pagination={listDataUser.data?.pagination}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setLimit(size);
+          setPage(1);
+        }}
+        columns={columns}
+        loading={listDataUser.isLoading}
+      />
       <Modal
         open={isOpenBmiInfo}
         onOpenChange={() => setIsOpenBmiInfo(false)}
@@ -314,6 +351,8 @@ const UserIndex = () => {
                   ? "Detail User"
                   : "No Content"
         }
+        size="lg"
+        className={`${cn(modal === "detail" && "min-w-300!")}`}
       >
         {(modal === "create" || modal === "edit") && (
           <UserForm
@@ -391,7 +430,7 @@ const UserIndex = () => {
               </div>
             </div>
 
-            <div className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto pr-1">
+            <div className="mx-auto grid max-h-full w-full max-w-6xl grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] gap-5 overflow-y-auto pr-1">
               {[
                 {
                   title: "Akun",
@@ -460,8 +499,11 @@ const UserIndex = () => {
                   ],
                 },
               ].map((section) => (
-                <section key={section.title} className="flex flex-col gap-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <section
+                  key={section.title}
+                  className="flex min-w-0 flex-col gap-2"
+                >
+                  <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
                     {section.title}
                   </h3>
                   <dl className="divide-y rounded-lg border">
@@ -471,7 +513,7 @@ const UserIndex = () => {
                         className="grid grid-cols-3 gap-2 px-3 py-2 text-sm"
                       >
                         <dt className="text-muted-foreground">{label}</dt>
-                        <dd className="col-span-2 break-all font-medium">
+                        <dd className="col-span-2 font-medium break-all">
                           {orDash(value)}
                         </dd>
                       </div>

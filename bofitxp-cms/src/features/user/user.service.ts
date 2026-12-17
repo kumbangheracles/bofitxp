@@ -1,4 +1,5 @@
 import { api, unwrap } from "@/libs/axios";
+import { toPaginationMeta } from "@/types/http.type";
 import type {
   CreateUserInput,
   User,
@@ -18,11 +19,14 @@ export class UserService {
   async getAll(params: UserQueryParams = {}) {
     const { limit = 10, page = 1, search = "", order_by, role } = params;
 
-    const result = await api.get("/user", {
+    const res = await api.get("/user", {
       params: { limit, page, search, order_by, role },
     });
 
-    return unwrap<User[]>(result);
+    return {
+      data: res.data.results as User[],
+      pagination: toPaginationMeta(res.data.pagination),
+    };
   }
 
   async createUser(payload: CreateUserInput) {

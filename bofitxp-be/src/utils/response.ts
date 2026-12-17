@@ -11,6 +11,7 @@ export type Pagination = {
   totalPages: number;
   current: number;
   total: number;
+  limit: number;
 };
 
 export default {
@@ -107,7 +108,7 @@ export default {
   },
   pagination(
     res: Response,
-    data: any[],
+    results: any[],
     pagination: Pagination,
     message: string,
   ) {
@@ -116,7 +117,7 @@ export default {
         status: 200,
         message,
       },
-      data,
+      results,
       pagination,
     });
   },

@@ -22,18 +22,18 @@ export default {
     try {
       const { page, limit, search } = req.query;
 
-      const { data, pagination } = await userService.getAll({
+      const { results, pagination } = await userService.getAll({
         page: page ? Number(page) : undefined,
         limit: limit ? Number(limit) : undefined,
         search: typeof search === "string" ? search : undefined,
       });
 
       logger.info(
-        { count: data.length, pagination, page, limit, search },
+        { count: results.length, pagination, page, limit, search },
         "Success get all users",
       );
 
-      return response.pagination(res, data, pagination, "Success get users");
+      return response.pagination(res, results, pagination, "Success get users");
     } catch (error) {
       logger.error({ err: error, query: req.query }, "Failed to get all users");
 
