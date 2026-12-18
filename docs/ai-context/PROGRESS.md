@@ -977,7 +977,7 @@ Tujuan: kartu nudge tidak lagi tampil sebagai card melayang biasa, melainkan too
   - Width card tidak di-hardcode; diatur wrapper di widget agar bisa di-clamp.
 - `bofitxp-fe/src/components/ai-coach-floating-widget.tsx`:
   - Konstanta `CARD_W = 300`, `TOOLTIP_GAP = 12`, `POP_SPRING` (damping 13, stiffness 190, mass 0.6), dan `BUBBLE_SIZE` kini diimpor dari `COACH_FAB_SIZE`.
-  - Shared value `cardH` diisi dari `onLayout`; animasi hanya dijalankan setelah kartu terukur, dan opacity dipaksa 0 sebelum pengukuran untuk menghindari lompatan frame pertama.
+  - Shared value `cardH` diisi dari `onLayout` dan dipakai sebagai origin animasi; animasi dimulai saat `expanded` berubah, tanpa menunggu/menghapus pengukuran.
   - Transformasi scale dengan simulasi origin di ujung tail: `translateX(originX)`, `translateY(oy)`, `scale`, lalu translate balik; `oy` memakai sisi bawah kartu untuk placement `top` dan sisi atas kartu untuk placement `bottom`.
   - Buka memakai `withSpring`, tutup `withTiming(140)`, `reduceMotion` langsung set 1/0 tanpa animasi; opacity memakai `Extrapolation.CLAMP`.
   - Kartu tidak lagi di-unmount saat `expanded=false`; dirender selama `visible && nudge`, dengan `pointerEvents="none"` dan `accessibilityElementsHidden` saat tertutup.
@@ -997,6 +997,13 @@ Tujuan: kartu nudge tidak lagi tampil sebagai card melayang biasa, melainkan too
 - `tsc --noEmit` frontend: exit 0.
 - ESLint pada `ai-coach-floating-widget.tsx` dan `ai-coach-bubble.tsx`: 0 error / 0 warning.
 - ESLint seluruh `src` masih memiliki error pre-existing di file lain (terutama React Compiler pada refs/effect) sesuai catatan sebelumnya.
+
+#### Perbaikan follow-up: nudge test tidak auto-muncul
+
+- Root cause: query `coach-nudge-next` hanya refetch saat fokus/foreground, sehingga nudge yang dibuat CMS saat aplikasi sudah foreground tidak pernah di-fetch; klik FAB tanpa nudge mengarah ke `/private/ai-coach`, dan saat kembali ke home `useFocusEffect` baru me-refetch. Selain itu `sessionConsumed` boolean sticky bisa membuat query tetap disabled setelah nudge sebelumnya selesai.
+- `bofitxp-fe/src/hooks/use-coach-nudge.ts`: query selalu enabled saat terautentikasi dan tidak di halaman blocked, dengan `refetchInterval` 5 detik; konsumsi dilacak per `nudge.id` (`consumedId`) agar nudge baru otomatis tidak dianggap consumed.
+- `bofitxp-fe/src/components/ai-coach-floating-widget.tsx`: hapus effect yang men-reset `cardH` saat `nudgeId` berubah; animasi tidak lagi digate oleh pengukuran kartu. Ini menghilangkan race antara `onLayout` dan effect yang bisa membuat opacity tetap 0 sampai FAB diklik.
+- Nudge forced dari CMS kini muncul sendiri dalam ≤5 detik tanpa klik FAB; nudge normal tetap menunggu idle 6 detik.
 
 #### Yang perlu dites manual di device
 

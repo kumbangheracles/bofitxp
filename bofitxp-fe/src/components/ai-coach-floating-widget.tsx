@@ -149,10 +149,6 @@ export default function AiCoachFloatingWidget() {
       (collapsedId !== nudgeId && forceOpenId !== nudgeId));
   const hasAttention = visible && !!nudge && !expanded;
 
-  useEffect(() => {
-    cardH.set(0);
-  }, [cardH, nudgeId]);
-
   const syncPlacement = useCallback(
     (nextY: number, nextCardH: number) => {
       const nextPlacement: Placement =
@@ -314,14 +310,9 @@ export default function AiCoachFloatingWidget() {
   );
 
   useEffect(() => {
-    if (cardH.get() === 0) {
-      cancelAnimation(expandProgress);
-      expandProgress.set(0);
-      return;
-    }
     runExpandAnimation(expanded);
     return () => cancelAnimation(expandProgress);
-  }, [cardH, expandProgress, expanded, runExpandAnimation]);
+  }, [expandProgress, expanded, runExpandAnimation]);
 
   useEffect(() => {
     if (!visible || !nudgeId || keyboardVisible) return;
@@ -347,12 +338,9 @@ export default function AiCoachFloatingWidget() {
     const oy =
       placement === "top" ? cardH.value / 2 : -cardH.value / 2;
     const progress = expandProgress.value;
-    const measured = cardH.value > 0;
 
     return {
-      opacity: measured
-        ? interpolate(progress, [0, 0.5], [0, 1], Extrapolation.CLAMP)
-        : 0,
+      opacity: interpolate(progress, [0, 0.45], [0, 1], Extrapolation.CLAMP),
       transform: [
         { translateX: originX },
         { translateY: oy },
@@ -369,9 +357,7 @@ export default function AiCoachFloatingWidget() {
   const handleCardLayout = (event: LayoutChangeEvent) => {
     const nextH = event.nativeEvent.layout.height;
     if (nextH <= 0) return;
-    const firstMeasure = cardH.get() === 0;
     cardH.set(nextH);
-    if (firstMeasure) runExpandAnimation(expanded);
     syncPlacement(posY.get(), nextH);
   };
 
