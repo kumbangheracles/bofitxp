@@ -679,7 +679,7 @@ export default function ExerciseScreen() {
                 >
                   <View style={styles.historyMain}>
                     <Text style={styles.historyDate}>
-                      {new Date(item.endedAt).toLocaleDateString()}
+                      {new Date(item?.endedAt).toLocaleDateString()}
                     </Text>
                     <Text style={styles.historyMeta}>
                       {item.entries.length} exercises ·{" "}

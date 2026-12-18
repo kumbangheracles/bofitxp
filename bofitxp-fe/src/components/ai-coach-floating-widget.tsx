@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Keyboard,
+  LayoutChangeEvent,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -12,6 +13,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Animated, {
   cancelAnimation,
+  Extrapolation,
   interpolate,
   runOnJS,
   useAnimatedStyle,
@@ -28,14 +30,17 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useCoachNudge } from "@/hooks/use-coach-nudge";
 import { useNotificationPreferences } from "@/hooks/use-notification-preferences";
 import { AppTheme, spacing } from "@/constants/theme";
-import AiCoachBubble from "@/components/ai-coach-bubble";
+import AiCoachBubble, { COACH_FAB_SIZE } from "@/components/ai-coach-bubble";
 import { RobotFace, Mood } from "@/components/robot-face";
 
-const BUBBLE_SIZE = 56;
+const BUBBLE_SIZE = COACH_FAB_SIZE;
+const CARD_W = 300;
+const TOOLTIP_GAP = 12;
 const EDGE_MARGIN = spacing.md;
 const AUTO_COLLAPSE_MS = 6000;
 const POSITION_KEY = "coach-widget-position";
 const SPRING = { damping: 18, stiffness: 220, mass: 0.4 };
+const POP_SPRING = { damping: 13, stiffness: 190, mass: 0.6 };
 const ALLOWED = [
   "/private/home",
   "/private/quests",
@@ -68,6 +73,7 @@ const MOOD_BY_CODE: Record<string, Mood> = {
 };
 
 type Side = "left" | "right";
+type Placement = "top" | "bottom";
 type SavedPosition = { side: Side; y: number };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -114,13 +120,16 @@ export default function AiCoachFloatingWidget() {
     minY,
     maxY,
   );
+  const cardWidth = Math.max(0, Math.min(CARD_W, width - EDGE_MARGIN * 2));
 
   const [collapsedId, setCollapsedId] = useState<string | null>(null);
   const [forceOpenId, setForceOpenId] = useState<string | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [side, setSide] = useState<Side>("right");
+  const [placement, setPlacement] = useState<Placement>("top");
   const expandProgress = useSharedValue(0);
+  const cardH = useSharedValue(0);
   const pulse = useSharedValue(0);
   const posX = useSharedValue(maxX);
   const posY = useSharedValue(defaultY);
@@ -130,13 +139,56 @@ export default function AiCoachFloatingWidget() {
   const interactedRef = useRef(false);
   const positionLoadedRef = useRef(false);
 
-  const handleSnap = useCallback((nextSide: Side, y: number) => {
-    setSide(nextSide);
-    const payload: SavedPosition = { side: nextSide, y };
-    void AsyncStorage.setItem(POSITION_KEY, JSON.stringify(payload)).catch(
-      () => undefined,
-    );
+  const nudgeId = nudge?.id ?? null;
+  const nudgeCode = nudge?.code ?? null;
+  const expanded =
+    visible &&
+    !!nudge &&
+    !keyboardVisible &&
+    (forceOpenId === nudgeId ||
+      (collapsedId !== nudgeId && forceOpenId !== nudgeId));
+  const hasAttention = visible && !!nudge && !expanded;
+
+  useEffect(() => {
+    cardH.set(0);
+  }, [cardH, nudgeId]);
+
+  const syncPlacement = useCallback(
+    (nextY: number, nextCardH: number) => {
+      const nextPlacement: Placement =
+        nextY < nextCardH + TOOLTIP_GAP + insets.top ? "bottom" : "top";
+      setPlacement((current) => (current === nextPlacement ? current : nextPlacement));
+    },
+    [insets.top],
+  );
+
+  const collapseNudge = useCallback(() => {
+    if (!nudgeId) return;
+    setCollapsedId(nudgeId);
+    setForceOpenId(null);
+  }, [nudgeId]);
+
+  const markInteracted = useCallback(() => {
+    interactedRef.current = true;
+    if (autoCollapseTimer.current) clearTimeout(autoCollapseTimer.current);
+    autoCollapseTimer.current = null;
   }, []);
+
+  const handleSnap = useCallback(
+    (nextSide: Side, y: number) => {
+      setSide(nextSide);
+      syncPlacement(y, cardH.get());
+      const payload: SavedPosition = { side: nextSide, y };
+      void AsyncStorage.setItem(POSITION_KEY, JSON.stringify(payload)).catch(
+        () => undefined,
+      );
+    },
+    [cardH, syncPlacement],
+  );
+
+  const collapseFromGesture = useCallback(() => {
+    collapseNudge();
+  }, [collapseNudge]);
 
   const windX = useSharedValue(0);
   const windY = useSharedValue(0);
@@ -162,22 +214,23 @@ export default function AiCoachFloatingWidget() {
     .onBegin(() => {
       cancelAnimation(posX);
       cancelAnimation(posY);
-      dragStartX.value = posX.value;
-      dragStartY.value = posY.value;
+      dragStartX.set(posX.get());
+      dragStartY.set(posY.get());
+      runOnJS(collapseFromGesture)();
     })
     .onUpdate((event) => {
-      posX.value = clamp(dragStartX.value + event.translationX, minX, maxX);
-      posY.value = clamp(dragStartY.value + event.translationY, minY, maxY);
+      posX.set(clamp(dragStartX.get() + event.translationX, minX, maxX));
+      posY.set(clamp(dragStartY.get() + event.translationY, minY, maxY));
     })
     .onEnd(() => {
       const nextSide: Side =
-        posX.value + BUBBLE_SIZE / 2 < width / 2 ? "left" : "right";
+        posX.get() + BUBBLE_SIZE / 2 < width / 2 ? "left" : "right";
       const targetX = nextSide === "left" ? minX : maxX;
-      const targetY = clamp(posY.value, minY, maxY);
-      posX.value = withSpring(targetX, SPRING);
-      posY.value = withSpring(targetY, SPRING);
-      dragStartX.value = targetX;
-      dragStartY.value = targetY;
+      const targetY = clamp(posY.get(), minY, maxY);
+      posX.set(withSpring(targetX, SPRING));
+      posY.set(withSpring(targetY, SPRING));
+      dragStartX.set(targetX);
+      dragStartY.set(targetY);
       runOnJS(handleSnap)(nextSide, targetY);
     });
 
@@ -221,21 +274,12 @@ export default function AiCoachFloatingWidget() {
         const parsed = JSON.parse(raw) as SavedPosition;
         if (parsed.side !== "left" && parsed.side !== "right") return;
         setSide(parsed.side);
-        posX.value = parsed.side === "left" ? minX : maxX;
-        posY.value = clamp(Number(parsed.y) || defaultY, minY, maxY);
+        posX.set(parsed.side === "left" ? minX : maxX);
+        posY.set(clamp(Number(parsed.y) || defaultY, minY, maxY));
+        syncPlacement(posY.get(), cardH.get());
       })
       .catch(() => undefined);
-  }, [defaultY, height, maxX, maxY, minX, minY, posX, posY, width]);
-
-  const nudgeId = nudge?.id ?? null;
-  const nudgeCode = nudge?.code ?? null;
-  const expanded =
-    visible &&
-    !!nudge &&
-    !keyboardVisible &&
-    (forceOpenId === nudgeId ||
-      (collapsedId !== nudgeId && forceOpenId !== nudgeId));
-  const hasAttention = visible && !!nudge && !expanded;
+  }, [cardH, defaultY, height, maxX, maxY, minX, minY, posX, posY, syncPlacement, width]);
 
   useEffect(() => {
     if (reduceMotion || !hasAttention) {
@@ -253,17 +297,31 @@ export default function AiCoachFloatingWidget() {
     return () => cancelAnimation(pulse);
   }, [hasAttention, pulse, reduceMotion]);
 
-  useEffect(() => {
-    expandProgress.value = withTiming(expanded ? 1 : 0, {
-      duration: reduceMotion ? 0 : 180,
-    });
-  }, [expandProgress, expanded, reduceMotion]);
+  const runExpandAnimation = useCallback(
+    (nextExpanded: boolean) => {
+      cancelAnimation(expandProgress);
+      if (reduceMotion) {
+        expandProgress.set(nextExpanded ? 1 : 0);
+        return;
+      }
+      expandProgress.set(
+        nextExpanded
+          ? withSpring(1, POP_SPRING)
+          : withTiming(0, { duration: 140 }),
+      );
+    },
+    [expandProgress, reduceMotion],
+  );
 
-  const markInteracted = useCallback(() => {
-    interactedRef.current = true;
-    if (autoCollapseTimer.current) clearTimeout(autoCollapseTimer.current);
-    autoCollapseTimer.current = null;
-  }, []);
+  useEffect(() => {
+    if (cardH.get() === 0) {
+      cancelAnimation(expandProgress);
+      expandProgress.set(0);
+      return;
+    }
+    runExpandAnimation(expanded);
+    return () => cancelAnimation(expandProgress);
+  }, [cardH, expandProgress, expanded, runExpandAnimation]);
 
   useEffect(() => {
     if (!visible || !nudgeId || keyboardVisible) return;
@@ -283,21 +341,43 @@ export default function AiCoachFloatingWidget() {
     left: posX.value,
     top: posY.value,
   }));
-  const cardStyle = useAnimatedStyle(() => ({
-    opacity: expandProgress.value,
-    transform: [
-      {
-        translateY: interpolate(expandProgress.value, [0, 1], [8, 0]),
-      },
-    ],
-  }));
+  const cardStyle = useAnimatedStyle(() => {
+    const originX =
+      (side === "right" ? 1 : -1) * (cardWidth / 2 - BUBBLE_SIZE / 2);
+    const oy =
+      placement === "top" ? cardH.value / 2 : -cardH.value / 2;
+    const progress = expandProgress.value;
+    const measured = cardH.value > 0;
+
+    return {
+      opacity: measured
+        ? interpolate(progress, [0, 0.5], [0, 1], Extrapolation.CLAMP)
+        : 0,
+      transform: [
+        { translateX: originX },
+        { translateY: oy },
+        { scale: interpolate(progress, [0, 1], [0.3, 1], Extrapolation.CLAMP) },
+        { translateX: -originX },
+        { translateY: -oy },
+      ],
+    };
+  });
   const pulseStyle = useAnimatedStyle(() => ({
     opacity: interpolate(pulse.value, [0, 1], [0.4, 1]),
   }));
 
+  const handleCardLayout = (event: LayoutChangeEvent) => {
+    const nextH = event.nativeEvent.layout.height;
+    if (nextH <= 0) return;
+    const firstMeasure = cardH.get() === 0;
+    cardH.set(nextH);
+    if (firstMeasure) runExpandAnimation(expanded);
+    syncPlacement(posY.get(), nextH);
+  };
+
   const allowed = isAllowed(pathname);
   const bubbleEnabled = prefs?.bubbleEnabled !== false;
-  if (!allowed || !bubbleEnabled || keyboardVisible) return null;
+  if (!allowed || (!bubbleEnabled && !nudge?.forced) || keyboardVisible) return null;
 
   const mood: Mood = nudge
     ? ((nudge.mood as Mood | undefined) ?? MOOD_BY_CODE[nudge.code] ?? "idle")
@@ -308,26 +388,6 @@ export default function AiCoachFloatingWidget() {
   const body = nudge
     ? interpolateTemplate(t(`nudges.${nudge.code}.body`), nudge.params ?? {})
     : "";
-
-  const collapseNudge = () => {
-    if (!nudgeId) return;
-    setCollapsedId(nudgeId);
-    setForceOpenId(null);
-  };
-
-  const onFabPress = () => {
-    markInteracted();
-    if (visible && nudge && nudgeId) {
-      if (expanded) {
-        collapseNudge();
-      } else {
-        setCollapsedId(null);
-        setForceOpenId(nudgeId);
-      }
-    } else {
-      router.push("/private/ai-coach" as never);
-    }
-  };
 
   const handleOpen = async () => {
     markInteracted();
@@ -347,19 +407,41 @@ export default function AiCoachFloatingWidget() {
     await reduce(nudge?.category);
   };
 
+  const onFabPress = () => {
+    markInteracted();
+    if (visible && nudge && nudgeId) {
+      if (expanded) {
+        collapseNudge();
+      } else {
+        setCollapsedId(null);
+        setForceOpenId(nudgeId);
+      }
+    } else {
+      router.push("/private/ai-coach" as never);
+    }
+  };
+
   return (
     <View pointerEvents="box-none" style={styles.root}>
       <Animated.View style={[styles.anchor, anchorStyle]}>
-        {expanded && visible && nudge ? (
+        {visible && nudge ? (
           <Animated.View
+            pointerEvents={expanded ? "auto" : "none"}
+            accessibilityElementsHidden={!expanded}
+            importantForAccessibility={expanded ? "auto" : "no-hide-descendants"}
             style={[
               styles.cardWrap,
               side === "left" ? styles.cardLeft : styles.cardRight,
+              placement === "bottom" ? styles.cardBelow : styles.cardAbove,
+              { width: cardWidth },
               cardStyle,
             ]}
+            onLayout={handleCardLayout}
             onTouchStart={markInteracted}
           >
             <AiCoachBubble
+              side={side}
+              placement={placement}
               title={title}
               body={body}
               ctaLabel={t("nudges.cta.open")}
@@ -413,8 +495,12 @@ const createStyles = (theme: AppTheme) =>
     },
     cardWrap: {
       position: "absolute",
-      bottom: BUBBLE_SIZE + spacing.sm,
-      width: 300,
+    },
+    cardAbove: {
+      bottom: BUBBLE_SIZE + TOOLTIP_GAP,
+    },
+    cardBelow: {
+      top: BUBBLE_SIZE + TOOLTIP_GAP,
     },
     cardLeft: { left: 0 },
     cardRight: { right: 0 },

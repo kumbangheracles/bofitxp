@@ -3,7 +3,7 @@ import Placeholder from "../Placeholder";
 import { AppTable, Column } from "@/components/AppTable";
 import { useUser } from "@/features/user/useUser";
 import { useEffect, useState } from "react";
-import { User } from "@/types/user.type";
+import { User, PushTestPayload } from "@/types/user.type";
 import BmiBadge from "@/components/BmiBadge";
 import { Modal } from "@/components/ui/modal";
 import BmiClassificationCard from "@/components/BmiClassificationCard";
@@ -25,7 +25,6 @@ import { router } from "@/router";
 import { cn } from "cn";
 import AppInput from "@/components/AppInput";
 import usePushTest from "@/hooks/usePushTest";
-import { title } from "process";
 import { Spinner } from "@/components/ui/spinner";
 import { useDebounce } from "@/hooks/useDebounce";
 type ModalState = "create" | "edit" | "delete" | "detail" | null;
@@ -50,9 +49,12 @@ const UserIndex = () => {
   const {
     handlePushTest,
     loading: loadingPushTest,
-    setLoading,
     pushPayload,
     setPushPayload,
+    nudgeCode,
+    setNudgeCode,
+    loadingNudge,
+    handleTriggerNudge,
   } = usePushTest();
 
   useEffect(() => {
@@ -541,6 +543,39 @@ const UserIndex = () => {
 
             <hr />
             <div className="mt-2 flex items-center flex-col gap-3">
+              <h4 className="text-sm font-semibold">Test coach bubble (nudge in-app)</h4>
+              <p className="text-muted-foreground text-xs text-center max-w-md">
+                Buat nudge in-app untuk user ini. Buka app (foreground) di screen Home/Quests/Exercise/Account, tunggu ~6 detik idle, bubble muncul.
+              </p>
+              <div className="flex flex-col w-auto gap-4">
+                <AppSelect
+                  label="Nudge code"
+                  value={nudgeCode}
+                  onValueChange={(v) => setNudgeCode(v)}
+                  options={[
+                    { value: "STREAK_AT_RISK", label: "STREAK_AT_RISK (streak berisiko)" },
+                    { value: "streak_almost", label: "streak_almost (milestone dekat)" },
+                    { value: "QUEST_PENDING", label: "QUEST_PENDING (quest pending)" },
+                    { value: "INACTIVE_N_DAYS", label: "INACTIVE_N_DAYS (inactive)" },
+                    { value: "COMEBACK", label: "COMEBACK" },
+                    { value: "level_close", label: "level_close (hampir level up)" },
+                    { value: "workout_done", label: "workout_done (cheer)" },
+                    { value: "NEW_PR_CELEBRATE", label: "NEW_PR_CELEBRATE" },
+                    { value: "WEEKLY_SUMMARY_READY", label: "WEEKLY_SUMMARY_READY" },
+                    { value: "VOLUME_DROP", label: "VOLUME_DROP" },
+                  ]}
+                />
+                <Button
+                  disabled={loadingNudge || !selectedUser?.id}
+                  onClick={() => handleTriggerNudge(selectedUser?.id as string, nudgeCode)}
+                >
+                  {loadingNudge ? <Spinner /> : "Trigger Nudge Bubble"}
+                </Button>
+              </div>
+            </div>
+
+            <hr />
+            <div className="mt-2 flex items-center flex-col gap-3">
               <h4 className="text-sm font-semibold">Test push</h4>
               <div className="flex flex-col w-auto gap-4">
                 <AppInput
@@ -564,6 +599,10 @@ const UserIndex = () => {
 
                 <AppSelect
                   label="channel ID"
+                  value={pushPayload.channelId}
+                  onValueChange={(v) =>
+                    setPushPayload({ ...pushPayload, channelId: v as PushTestPayload["channelId"] })
+                  }
                   options={[
                     { value: "coach", label: "Coach" },
                     { value: "streak", label: "Streak" },
@@ -573,6 +612,8 @@ const UserIndex = () => {
                 />
                 <AppSelect
                   label="Deep Link"
+                  value={pushPayload.deepLink}
+                  onValueChange={(v) => setPushPayload({ ...pushPayload, deepLink: v })}
                   options={[
                     { label: "home", value: "/private/(tabs)/home" },
                     { label: "quests", value: "/private/(tabs)/quests" },

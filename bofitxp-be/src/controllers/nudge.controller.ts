@@ -2,7 +2,8 @@ import { Request, Response } from "express";
 import { IReqUser } from "../middlewares/auth.middleware";
 import nudgeEngineService from "../services/nudgeEngine.service";
 import response from "../utils/response";
-import { nudgeEventSchema, nudgeIdParamsSchema } from "../validation/nudge.validation";
+import { nudgeEventSchema, nudgeIdParamsSchema, triggerNudgeSchema } from "../validation/nudge.validation";
+import { NudgeCode } from "../constants/nudgeCatalog";
 
 export default {
   async next(req: Request, res: Response) {
@@ -36,6 +37,16 @@ export default {
       return response.success(res, nudge, "Nudge event recorded");
     } catch (error) {
       return response.error(res, error, "Failed to record nudge event");
+    }
+  },
+
+  async trigger(req: Request, res: Response) {
+    try {
+      const payload = await triggerNudgeSchema.validate(req.body ?? {}, { abortEarly: false });
+      const result = await nudgeEngineService.forceCreateInApp(payload.userId, payload.code as NudgeCode);
+      return response.success(res, result, "Nudge triggered");
+    } catch (error) {
+      return response.error(res, error, "Failed to trigger nudge");
     }
   },
 };

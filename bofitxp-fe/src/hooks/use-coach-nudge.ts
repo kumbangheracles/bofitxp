@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
-import { usePathname } from "expo-router";
+import { useFocusEffect, usePathname } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addNotificationReceivedListener } from "@/helpers/pushNotifications";
 import { useAuth } from "@/context/AuthContext";
@@ -28,6 +28,7 @@ export function useCoachNudge() {
   const shownRef = useRef<string | null>(null);
 
   const idleReady = idleReadyState && idlePath === pathname;
+  const isBlocked = isBlockedPath(pathname);
 
   // 6s idle gate per screen
   useEffect(() => {
@@ -41,10 +42,27 @@ export function useCoachNudge() {
     };
   }, [pathname]);
 
-  // re-arm on foreground; foreground push -> convert to in-app by refetching
+  // re-arm on focus/foreground so a freshly triggered test nudge can appear
+  useFocusEffect(
+    useCallback(() => {
+      setSessionConsumed(false);
+      setIdleReadyState(false);
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+      idleTimer.current = setTimeout(() => {
+        setIdlePath(pathname);
+        setIdleReadyState(true);
+      }, 6000);
+      void queryClient.invalidateQueries({ queryKey: ["coach-nudge-next"] });
+      return () => {
+        if (idleTimer.current) clearTimeout(idleTimer.current);
+      };
+    }, [pathname, queryClient]),
+  );
+
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") {
+        setSessionConsumed(false);
         setIdleReadyState(false);
         if (idleTimer.current) clearTimeout(idleTimer.current);
         idleTimer.current = setTimeout(() => {
@@ -66,16 +84,13 @@ export function useCoachNudge() {
   const query = useQuery({
     queryKey: ["coach-nudge-next"],
     queryFn: () => nudgeService.next(),
-    enabled:
-      isAuthenticated &&
-      !sessionConsumed &&
-      idleReady &&
-      !isBlockedPath(pathname),
+    enabled: isAuthenticated && !sessionConsumed && !isBlocked,
     refetchOnWindowFocus: true,
-    staleTime: 30_000,
+    staleTime: 0,
   });
 
   const nudge: Nudge | null = query.data ?? null;
+  const readyToShow = !!nudge && (idleReady || !!nudge.forced);
 
   const record = useCallback(
     async (event: NudgeEvent, id?: string, category?: string) => {
@@ -88,17 +103,11 @@ export function useCoachNudge() {
 
   // mark shown once per nudge
   useEffect(() => {
-    if (
-      nudge &&
-      shownRef.current !== nudge.id &&
-      !isBlockedPath(pathname) &&
-      idleReady &&
-      !sessionConsumed
-    ) {
+    if (nudge && shownRef.current !== nudge.id && !isBlocked && readyToShow && !sessionConsumed) {
       shownRef.current = nudge.id;
       void record("shown", nudge.id);
     }
-  }, [nudge, pathname, idleReady, sessionConsumed, record]);
+  }, [nudge, isBlocked, readyToShow, sessionConsumed, record]);
 
   const dismiss = useCallback(async () => {
     await record("dismissed");
@@ -124,14 +133,15 @@ export function useCoachNudge() {
       setSessionConsumed(true);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["coach-nudge-next"] }),
-        queryClient.invalidateQueries({ queryKey: ["notification-preferences"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["notification-preferences"],
+        }),
       ]);
     },
     [nudge?.category, queryClient, record],
   );
 
-  const visible =
-    !!nudge && !sessionConsumed && idleReady && !isBlockedPath(pathname);
+  const visible = !!nudge && !sessionConsumed && readyToShow && !isBlocked;
 
   return {
     nudge,

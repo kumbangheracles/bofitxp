@@ -5,6 +5,7 @@ import type {
   User,
   UpdateUserPayload,
   PushTestPayload,
+  TriggerNudgePayload,
 } from "@/types/user.type";
 
 export interface UserQueryParams {
@@ -46,6 +47,11 @@ export class UserService {
 
   async pushTest(payload: PushTestPayload) {
     const result = await api.post("/push/test", payload);
+    return unwrap(result);
+  }
+
+  async triggerNudge(payload: TriggerNudgePayload) {
+    const result = await api.post("/admin/nudges/trigger", payload);
     return unwrap(result);
   }
 }

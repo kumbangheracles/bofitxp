@@ -963,6 +963,51 @@ Setelah audit FE/BE, keputusan implementasi adalah memperpanjang model `AiCoachR
 - Verifikasi runtime device/simulator belum dilakukan: drag/snap, auto-collapse, tampilan mood, dan alur nudge end-to-end masih perlu dicek manual.
 - Perubahan unrelated (`bofitxp-be/src/services/user.service.ts`, CMS user files, dan `PROGRESS.md` root yang dihapus) sengaja tidak di-stage.
 
+### Perubahan terbaru (2026-12-18): AI Coach nudge jadi tooltip pop dari FAB
+
+Tujuan: kartu nudge tidak lagi tampil sebagai card melayang biasa, melainkan tooltip yang "keluar" dari robot FAB, dengan ekor yang menunjuk ke tengah FAB dan animasi spring saat buka plus fade/scale cepat saat tutup.
+
+#### Perubahan yang dibuat
+
+- `bofitxp-fe/src/components/ai-coach-bubble.tsx`:
+  - Menambah prop `side?: "left" | "right"` dan `placement?: "top" | "bottom"` (default `right` / `top`).
+  - Mengekspor `COACH_FAB_SIZE = 56` sebagai sumber tunggal ukuran FAB; konstanta `TAIL = 12` dipakai lokal.
+  - Tail dirender sebagai child terakhir di dalam card: kotak `12x12` absolut, `theme.surface`, rotasi 45°, border hanya pada dua sisi yang membentuk arrow, dan `pointerEvents="none"`.
+  - Posisi tail mengikuti snap kiri/kanan (`right`/`left: FAB_SIZE / 2 - TAIL / 2`) dan placement atas/bawah (border bawah+kanan vs atas+kiri).
+  - Width card tidak di-hardcode; diatur wrapper di widget agar bisa di-clamp.
+- `bofitxp-fe/src/components/ai-coach-floating-widget.tsx`:
+  - Konstanta `CARD_W = 300`, `TOOLTIP_GAP = 12`, `POP_SPRING` (damping 13, stiffness 190, mass 0.6), dan `BUBBLE_SIZE` kini diimpor dari `COACH_FAB_SIZE`.
+  - Shared value `cardH` diisi dari `onLayout`; animasi hanya dijalankan setelah kartu terukur, dan opacity dipaksa 0 sebelum pengukuran untuk menghindari lompatan frame pertama.
+  - Transformasi scale dengan simulasi origin di ujung tail: `translateX(originX)`, `translateY(oy)`, `scale`, lalu translate balik; `oy` memakai sisi bawah kartu untuk placement `top` dan sisi atas kartu untuk placement `bottom`.
+  - Buka memakai `withSpring`, tutup `withTiming(140)`, `reduceMotion` langsung set 1/0 tanpa animasi; opacity memakai `Extrapolation.CLAMP`.
+  - Kartu tidak lagi di-unmount saat `expanded=false`; dirender selama `visible && nudge`, dengan `pointerEvents="none"` dan `accessibilityElementsHidden` saat tertutup.
+  - Drag FAB langsung mencollapse kartu lewat `runOnJS`; snap/persist posisi tetap memakai `handleSnap`.
+  - Placement dihitung ulang saat layout, snap, dan restore posisi; kalau FAB terlalu dekat atas, kartu dipindah ke bawah FAB dan tail ikut membalik.
+  - Lebar kartu di-clamp ke `width - EDGE_MARGIN * 2` agar tidak keluar layar kecil.
+  - Mutasi shared value memakai `get()`/`set()` (compiler-safe), bukan `.value` pada callback hook/gesture.
+
+#### Asumsi
+
+- Tooltip dianggap "menempel" ke FAB ketika card sejajar dengan tepi FAB (kanan/left mengikuti snap), sehingga tengah tail otomatis berada di tengah FAB.
+- Flip ke bawah dipicu saat `posY < cardH + TOOLTIP_GAP + insets.top`; flip ke atas dipakai untuk posisi lain.
+- Auto-collapse 6 detik, `collapsedId/forceOpenId`, keyboard hide, `ALLOWED/BLOCKED`, `bubbleEnabled`, pulse, wind/`RobotFace`, dan logika drag/snap tidak diubah.
+
+#### Verifikasi
+
+- `tsc --noEmit` frontend: exit 0.
+- ESLint pada `ai-coach-floating-widget.tsx` dan `ai-coach-bubble.tsx`: 0 error / 0 warning.
+- ESLint seluruh `src` masih memiliki error pre-existing di file lain (terutama React Compiler pada refs/effect) sesuai catatan sebelumnya.
+
+#### Yang perlu dites manual di device
+
+- Android + iOS: snap FAB kiri/kanan, tail tetap menunjuk ke tengah FAB dan card tetap di dalam layar.
+- FAB di dekat atas layar: kartu pindah ke bawah FAB, tail dan origin animasi mengikuti.
+- Layar kecil: lebar kartu ter-clamp, teks/CTA tidak terpotong.
+- Dark/light theme: warna card, border tail, dan teks memakai token tema.
+- Reduce Motion ON: tidak ada spring/scale, kartu langsung tampil/hilang.
+- Drag saat kartu terbuka: kartu langsung collapse tanpa mengubah perilaku tap FAB.
+- Auto-collapse 6 detik, tap CTA open/later/reduce, dan keyboard.hide masih bekerja seperti sebelumnya.
+
 ## Kesimpulan
 
-Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. AI Coach bubble sekarang memiliki ekspresi, interaksi drag, dan nudge kontekstual yang terhubung ke aturan backend. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.
+Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. AI Coach bubble sekarang memiliki ekspresi, interaksi drag, tooltip pop dengan ekor yang menempel ke FAB, dan nudge kontekstual yang terhubung ke aturan backend. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.

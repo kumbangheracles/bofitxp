@@ -616,6 +616,31 @@ router.post(
   pushDeviceController.testSend,
 );
 
+/**
+ * #swagger.tags = ['AI Coach']
+ * #swagger.summary = 'Trigger nudge in-app (admin, untuk test UI)'
+ * #swagger.description = 'Membuat nudge in-app langsung untuk user target agar bubble coach muncul di app. Hanya untuk pengujian.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = {
+ *   required: true,
+ *   schema: {
+ *     type: 'object',
+ *     properties: {
+ *       userId: { type: 'string', description: 'ID user tujuan' },
+ *       code: { type: 'string', description: 'Kode nudge (contoh: STREAK_AT_RISK, workout_done, level_close)' }
+ *     },
+ *     required: ['userId']
+ *   }
+ * }
+ * #swagger.responses[200] = { description: 'Nudge dibuat' }
+ */
+router.post(
+  "/admin/nudges/trigger",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  nudgeController.trigger,
+);
+
 // Workout Sessions
 /**
  * #swagger.tags = ['Workout']

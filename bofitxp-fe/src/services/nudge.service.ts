@@ -21,6 +21,7 @@ export type Nudge = {
   params: Record<string, string | number>;
   expiresAt: string | null;
   status: string;
+  forced?: boolean;
 };
 
 export class NudgeService {
@@ -29,11 +30,7 @@ export class NudgeService {
     return (result.data?.data ?? null) as Nudge | null;
   }
 
-  async event(
-    id: string,
-    event: NudgeEvent,
-    category?: string,
-  ): Promise<void> {
+  async event(id: string, event: NudgeEvent, category?: string): Promise<void> {
     await instance.post(`/ai-coach/nudges/${id}/events`, {
       event,
       ...(category ? { category } : {}),

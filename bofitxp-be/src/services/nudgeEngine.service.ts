@@ -267,6 +267,43 @@ export class NudgeEngineService {
     return { created: true, channel, code: candidate.code };
   }
 
+  async forceCreateInApp(
+    userId: string,
+    code: NudgeCode,
+    now: Date = new Date(),
+  ): Promise<EvaluateResult> {
+    const user = await db.users.findUnique({
+      where: { id: userId },
+      select: { timezone: true },
+    });
+    if (!user) return { created: false, reason: "user_not_found" };
+    const rule = NUDGE_CATALOG[code];
+    if (!rule) return { created: false, reason: "invalid_code" };
+    const tz = user.timezone || "Asia/Jakarta";
+    const dateKey = formatDateInTimezone(now, tz);
+    const row = await db.aiCoachReminder.create({
+      data: {
+        userId,
+        type: this.mapType(code),
+        title: code,
+        body: code,
+        status: "PENDING",
+        scheduledAt: now,
+        code,
+        category: rule.category,
+        mood: rule.mood,
+        channel: "IN_APP",
+        priority: rule.priority,
+        expiresAt: new Date(now.getTime() + rule.expiresAfterHours * 60 * 60 * 1000),
+        deepLink: rule.deepLink,
+        dateKey,
+        dedupeKey: `force:${userId}:${code}:${now.getTime()}`,
+        metadata: { params: {}, version: 1, forced: true },
+      },
+    });
+    return { created: true, channel: "IN_APP", code, id: row.id } as any;
+  }
+
   async createDirectNudge(
     userId: string,
     candidate: NudgeCandidate,
@@ -443,7 +480,7 @@ export class NudgeEngineService {
       where: { id: userId },
       select: { timezone: true, bubbleEnabled: true, mutedCoachCategories: true },
     });
-    if (!user || user.bubbleEnabled === false) return null;
+    if (!user) return null;
     const tz = user.timezone || "Asia/Jakarta";
     const recentPushCutoff = new Date(now.getTime() - 10 * 60 * 1000);
     const rows = await db.aiCoachReminder.findMany({
@@ -464,8 +501,10 @@ export class NudgeEngineService {
       take: 10,
     });
     for (const row of rows) {
-      if (!isCategoryEnabled(user, row.category ?? "coach")) continue;
-      const valid = await this.isStillRelevant(userId, row, now, tz);
+      const forced = !!(row.metadata && typeof row.metadata === "object" && (row.metadata as any).forced);
+      if (!forced && user.bubbleEnabled === false) continue;
+      if (!forced && !isCategoryEnabled(user, row.category ?? "coach")) continue;
+      const valid = forced ? true : await this.isStillRelevant(userId, row, now, tz);
       if (valid) return this.toNudgeView(row);
       await db.aiCoachReminder
         .update({ where: { id: row.id }, data: { status: "EXPIRED" } })
@@ -584,6 +623,7 @@ export class NudgeEngineService {
       params,
       expiresAt: row.expiresAt,
       status: row.status,
+      forced: !!(row.metadata && typeof row.metadata === "object" && (row.metadata as any).forced),
     };
   }
   private mapType(code: NudgeCode) {

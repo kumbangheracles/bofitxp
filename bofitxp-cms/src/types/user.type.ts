@@ -99,3 +99,8 @@ export interface PushTestPayload {
   channelId: "streak" | "quests" | "summary" | "coach";
   deepLink: string;
 }
+
+export interface TriggerNudgePayload {
+  userId: string;
+  code: string;
+}
