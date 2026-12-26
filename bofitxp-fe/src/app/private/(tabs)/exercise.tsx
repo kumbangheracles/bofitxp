@@ -30,6 +30,11 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { useActiveWorkout } from "@/hooks/use-active-workout";
 import { useWorkoutHistory } from "@/hooks/use-workouts";
+import { useAuth } from "@/context/AuthContext";
+import customRoutineExerciseService, {
+  type RoutineExerciseInput,
+} from "@/services/customRoutineExercise.service";
+import { showError } from "@/utils/toast";
 import CustomRoutineExercisePicker from "@/components/CustomRoutineExercisePicker";
 import RoutineTab from "@/components/Exercise/Routine";
 import Toast from "react-native-toast-message";
@@ -269,6 +274,7 @@ export default function ExerciseScreen() {
   const [customRoutines, setCustomRoutines] = useState<CustomRoutine[]>([]);
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const [backendRoutineId, setBackendRoutineId] = useState<string | null>(null);
   const [tab, setTab] = useState<"katalog" | "routine" | "riwayat">("katalog");
   const [showCreateRoutineModal, setShowCreateRoutineModal] = useState(false);
 
@@ -282,16 +288,46 @@ export default function ExerciseScreen() {
       const storedRoutines = await getStoredCustomRoutines();
       const storedActiveId = await getSelectedDailyRoutineId();
 
+      // Ambil custom routine dari backend (1 routine per user)
+      let backendRoutine: CustomRoutine | null = null;
+      try {
+        const backend = await customRoutineExerciseService.getOrCreate();
+        if (backend) {
+          backendRoutine = {
+            id: backend.id,
+            name: backend.name,
+            exercises: backend.exercises,
+            xpReward: backend.exercises.reduce((sum, ex) => {
+              const exercise = exerciseCatalog.find(
+                (entry) => entry.id === ex.exerciseId,
+              );
+              if (!exercise) return sum;
+              return sum + getAiReward(exercise).xp;
+            }, 0),
+            createdAt: backend.createdAt,
+            completedAt: backend.completedAt,
+          };
+          setBackendRoutineId(backend.id);
+        }
+      } catch (error) {
+        console.warn("Failed to fetch custom routine from backend:", error);
+      }
+
+      // Gabungkan routine dari backend ke daftar lokal (hindari duplikat)
+      const mergedRoutines = backendRoutine
+        ? [backendRoutine, ...storedRoutines.filter((r) => r.id !== backendRoutine.id)]
+        : storedRoutines;
+
       setCustomRoutines((current) => {
-        if (!current.length) return storedRoutines;
+        if (!current.length) return mergedRoutines;
         const existingIds = new Set(current.map((routine) => routine.id));
-        const missing = storedRoutines.filter(
+        const missing = mergedRoutines.filter(
           (routine) => !existingIds.has(routine.id),
         );
         return missing.length ? [...current, ...missing] : current;
       });
       setActiveRoutineId(
-        storedRoutines.some((routine) => routine.id === storedActiveId)
+        mergedRoutines.some((routine) => routine.id === storedActiveId)
           ? storedActiveId
           : null,
       );
@@ -336,12 +372,28 @@ export default function ExerciseScreen() {
         {
           text: t("exercise.delete"),
           style: "destructive",
-          onPress: () => {
+          onPress: async () => {
+            const wasActive = activeRoutineId === routineId;
             setCustomRoutines((current) =>
               current.filter((routine) => routine.id !== routineId),
             );
-            if (activeRoutineId === routineId) {
+            if (wasActive) {
               setActiveRoutineId(null);
+            }
+            if (backendRoutineId === routineId) {
+              setBackendRoutineId(null);
+              try {
+                await customRoutineExerciseService.delete();
+              } catch (error) {
+                console.warn(
+                  "Failed to delete custom routine from backend:",
+                  error,
+                );
+                showError(
+                  t("exercise.syncError"),
+                  t("exercise.syncErrorMessage"),
+                );
+              }
             }
           },
         },
@@ -393,6 +445,31 @@ export default function ExerciseScreen() {
     setCustomName(t("exercise.myWorkout"));
     setActiveRoutineId(nextRoutine.id);
     showSuccess(t("workout.saved"));
+
+    // Sync ke backend (1 routine per user)
+    void customRoutineExerciseService
+      .update({
+        name: nextRoutine.name,
+        exercises: nextRoutine.exercises as RoutineExerciseInput[],
+      })
+      .then((backendRoutine) => {
+        if (backendRoutine) {
+          setBackendRoutineId(backendRoutine.id);
+          // Sinkronkan ID backend ke routine lokal
+          setCustomRoutines((current) =>
+            current.map((r) =>
+              r.id === nextRoutine.id
+                ? { ...r, id: backendRoutine.id }
+                : r,
+            ),
+          );
+        }
+      })
+      .catch((error) => {
+        console.warn("Failed to sync custom routine to backend:", error);
+        showError(t("exercise.syncError"), t("exercise.syncErrorMessage"));
+      });
+
     return true;
   };
 
@@ -670,8 +747,8 @@ export default function ExerciseScreen() {
             <>
               {historySessions.map((item) => (
                 <Pressable
-                  key={item.id}
-                  onPress={() => goTo(`/private/workout/detail/${item.id}`)}
+                  key={item?.id}
+                  onPress={() => goTo(`/private/workout/detail/${item?.id}`)}
                   style={({ pressed }) => [
                     styles.historyRow,
                     { borderColor: theme.border, opacity: pressed ? 0.6 : 1 },
@@ -682,9 +759,10 @@ export default function ExerciseScreen() {
                       {new Date(item?.endedAt).toLocaleDateString()}
                     </Text>
                     <Text style={styles.historyMeta}>
-                      {item.entries.length} exercises ·{" "}
-                      {Math.floor(item.durationSec / 60)} min ·{" "}
-                      {item.totalVolumeKg.toFixed(1)} kg · +{item.xpEarned} XP
+                      {item?.entries?.length} exercises ·{" "}
+                      {Math.floor(item?.durationSec / 60)} min ·{" "}
+                      {item?.totalVolumeKg?.toFixed(1)} kg · +{item?.xpEarned}{" "}
+                      XP
                     </Text>
                   </View>
                   <MaterialCommunityIcons

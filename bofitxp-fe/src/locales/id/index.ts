@@ -214,6 +214,8 @@ export default {
     selectExercise: "Pilih latihan untuk dibangun jadi routine.",
     workoutNumber: "Latihan {{n}}",
     myWorkout: "Latihan Saya",
+    syncError: "Sinkronisasi gagal",
+    syncErrorMessage: "Routine tersimpan lokal, tapi gagal disimpan ke server.",
     tabKatalog: "Katalog",
     tabRoutine: "Routine",
     tabRiwayat: "Riwayat",

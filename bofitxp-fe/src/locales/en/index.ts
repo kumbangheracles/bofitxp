@@ -215,6 +215,8 @@ export default {
     selectExercise: "Select exercises to build into a routine.",
     workoutNumber: "Workout {{n}}",
     myWorkout: "My Workout",
+    syncError: "Sync failed",
+    syncErrorMessage: "Routine saved locally, but failed to save to server.",
     continueWorkout: "Continue Workout",
     startEmptyWorkout: "Start Empty Workout",
     startFromRoutine: "Start from My Routine",
