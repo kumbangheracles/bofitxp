@@ -401,7 +401,8 @@ export const ModelName = {
   WorkoutSession: 'WorkoutSession',
   PersonalRecord: 'PersonalRecord',
   PushDevice: 'PushDevice',
-  PushTicket: 'PushTicket'
+  PushTicket: 'PushTicket',
+  Faq_table: 'Faq_table'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "users" | "userSession" | "customRoutineExercise" | "quests" | "userQuest" | "aiCoachSession" | "aiCoachMessage" | "aiCoachReminder" | "workoutSession" | "personalRecord" | "pushDevice" | "pushTicket"
+    modelProps: "users" | "userSession" | "customRoutineExercise" | "quests" | "userQuest" | "aiCoachSession" | "aiCoachMessage" | "aiCoachReminder" | "workoutSession" | "personalRecord" | "pushDevice" | "pushTicket" | "faq_table"
     txIsolationLevel: never
   }
   model: {
@@ -1309,6 +1310,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Faq_table: {
+      payload: Prisma.$Faq_tablePayload<ExtArgs>
+      fields: Prisma.Faq_tableFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.Faq_tableFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.Faq_tableFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>
+        }
+        findFirst: {
+          args: Prisma.Faq_tableFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.Faq_tableFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>
+        }
+        findMany: {
+          args: Prisma.Faq_tableFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>[]
+        }
+        create: {
+          args: Prisma.Faq_tableCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>
+        }
+        createMany: {
+          args: Prisma.Faq_tableCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.Faq_tableDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>
+        }
+        update: {
+          args: Prisma.Faq_tableUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>
+        }
+        deleteMany: {
+          args: Prisma.Faq_tableDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.Faq_tableUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.Faq_tableUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Faq_tablePayload>
+        }
+        aggregate: {
+          args: Prisma.Faq_tableAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFaq_table>
+        }
+        groupBy: {
+          args: Prisma.Faq_tableGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Faq_tableGroupByOutputType>[]
+        }
+        findRaw: {
+          args: Prisma.Faq_tableFindRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        aggregateRaw: {
+          args: Prisma.Faq_tableAggregateRawArgs<ExtArgs>
+          result: Prisma.JsonObject
+        }
+        count: {
+          args: Prisma.Faq_tableCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Faq_tableCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1547,6 +1622,18 @@ export const PushTicketScalarFieldEnum = {
 } as const
 
 export type PushTicketScalarFieldEnum = (typeof PushTicketScalarFieldEnum)[keyof typeof PushTicketScalarFieldEnum]
+
+
+export const Faq_tableScalarFieldEnum = {
+  id: 'id',
+  question: 'question',
+  answer: 'answer',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Faq_tableScalarFieldEnum = (typeof Faq_tableScalarFieldEnum)[keyof typeof Faq_tableScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1892,6 +1979,7 @@ export type GlobalOmitConfig = {
   personalRecord?: Prisma.PersonalRecordOmit
   pushDevice?: Prisma.PushDeviceOmit
   pushTicket?: Prisma.PushTicketOmit
+  faq_table?: Prisma.Faq_tableOmit
 }
 
 /* Types for Logging */

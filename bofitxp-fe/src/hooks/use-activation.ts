@@ -3,8 +3,10 @@ import { AuthService } from "@/services/auth.service";
 import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { UserProps } from "@/types/user.type";
+import { useAppAlert } from "@/context/AppAlertContext";
 const useActivation = () => {
   const authServices = new AuthService();
+  const { showAlert } = useAppAlert();
   const {
     control,
     handleSubmit,
@@ -20,14 +22,14 @@ const useActivation = () => {
         setError("root", {
           message: error.message,
         });
-        //   setToaster({ type: "error", message: error.message });
-        alert(error.message);
+        showAlert({ message: error.message });
       },
       onSuccess: () => {
         reset();
-        alert("Account Activation Success.");
-        //   setToaster({ type: "success", message: "Register success" });
-        router.push("/public/login");
+        showAlert({
+          message: "Account Activation Success.",
+          onConfirm: () => router.push("/public/login"),
+        });
       },
     });
 

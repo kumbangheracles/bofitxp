@@ -12,6 +12,7 @@ import {
 } from "@shopify/react-native-skia";
 import { View } from "react-native";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
+import { palette } from "@/constants/theme";
 
 // Kecepatan gerak robot dalam px/detik
 export type Wind = { x: SharedValue<number>; y: SharedValue<number> };
@@ -39,7 +40,7 @@ const GOO = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 30, -14.5];
 
 export function FireAura({
   size,
-  color = "#ff9900",
+  color = palette.violetHover,
   reduceMotion,
   wind,
 }: {

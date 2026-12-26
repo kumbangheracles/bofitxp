@@ -261,6 +261,8 @@ export default {
     languageEn: "English",
     settings: "Settings",
     faq: "FAQ",
+    faqSubtitle: "Frequently asked questions about BofitXP",
+    faqEmpty: "No FAQs available yet",
     bmiClassification: "BMI Classification",
     logout: "Logout",
     loggingOut: "Logging out...",

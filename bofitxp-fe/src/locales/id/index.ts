@@ -254,6 +254,8 @@ export default {
     languageEn: "English",
     settings: "Pengaturan",
     faq: "FAQ",
+    faqSubtitle: "Pertanyaan yang sering ditanyakan tentang BofitXP",
+    faqEmpty: "Belum ada FAQ yang tersedia",
     pageTitle: "Akun",
     sectionProfile: "Profil",
     bmiClassification: "Klasifikasi BMI",

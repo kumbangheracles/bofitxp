@@ -116,3 +116,8 @@ export type PushDevice = Prisma.PushDeviceModel
  * 
  */
 export type PushTicket = Prisma.PushTicketModel
+/**
+ * Model Faq_table
+ * 
+ */
+export type Faq_table = Prisma.Faq_tableModel

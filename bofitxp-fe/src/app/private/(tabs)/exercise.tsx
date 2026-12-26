@@ -10,14 +10,7 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { showSuccess } from "@/utils/toast";
 import {
   CustomRoutine,
@@ -38,6 +31,7 @@ import { showError } from "@/utils/toast";
 import CustomRoutineExercisePicker from "@/components/CustomRoutineExercisePicker";
 import RoutineTab from "@/components/Exercise/Routine";
 import Toast from "react-native-toast-message";
+import { useAppAlert } from "@/context/AppAlertContext";
 
 type EquipmentType = "equipment" | "bodyweight";
 type Difficulty = "beginner" | "intermediate" | "advanced";
@@ -223,6 +217,7 @@ export const getAiReward = (exercise: ExerciseItem) => {
 export default function ExerciseScreen() {
   const theme = useAppTheme();
   const { t } = useTranslation();
+  const { showAlert } = useAppAlert();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const muscleGroups: ("all" | MuscleGroup)[] = [
@@ -313,22 +308,54 @@ export default function ExerciseScreen() {
         console.warn("Failed to fetch custom routine from backend:", error);
       }
 
-      // Gabungkan routine dari backend ke daftar lokal (hindari duplikat)
-      const mergedRoutines = backendRoutine
-        ? [backendRoutine, ...storedRoutines.filter((r) => r.id !== backendRoutine.id)]
-        : storedRoutines;
+      const routineKey = (routine: {
+        name: string;
+        exercises: RoutineExercise[];
+      }) => JSON.stringify([routine.name, routine.exercises]);
 
-      setCustomRoutines((current) => {
-        if (!current.length) return mergedRoutines;
-        const existingIds = new Set(current.map((routine) => routine.id));
-        const missing = mergedRoutines.filter(
-          (routine) => !existingIds.has(routine.id),
-        );
-        return missing.length ? [...current, ...missing] : current;
+      const normalizedRoutines: CustomRoutine[] = [];
+      const seenIds = new Set<string>();
+      let resolvedActiveId = storedActiveId;
+
+      storedRoutines.forEach((routine, index) => {
+        const isLegacyBackendId = backendRoutine?.id === routine.id;
+        const id = isLegacyBackendId
+          ? `routine-${routine.createdAt}-${index}`
+          : routine.id;
+        if (seenIds.has(id)) return;
+        if (isLegacyBackendId && resolvedActiveId === routine.id) {
+          resolvedActiveId = id;
+        }
+        seenIds.add(id);
+        normalizedRoutines.push(isLegacyBackendId ? { ...routine, id } : routine);
       });
+
+      const syncedRoutine =
+        backendRoutine && backendRoutine.exercises.length > 0
+          ? normalizedRoutines.find(
+              (routine) => routineKey(routine) === routineKey(backendRoutine),
+            ) ?? { ...backendRoutine, id: `routine-backend-${backendRoutine.id}` }
+          : null;
+
+      if (
+        syncedRoutine &&
+        !normalizedRoutines.some((routine) => routine.id === syncedRoutine.id)
+      ) {
+        normalizedRoutines.unshift(syncedRoutine);
+      }
+
+      if (
+        !normalizedRoutines.some((routine) => routine.id === resolvedActiveId) &&
+        syncedRoutine
+      ) {
+        resolvedActiveId = syncedRoutine.id;
+      }
+
+      setCustomRoutines(normalizedRoutines);
+      setBackendRoutineId(backendRoutine?.id ?? null);
       setActiveRoutineId(
-        mergedRoutines.some((routine) => routine.id === storedActiveId)
-          ? storedActiveId
+        normalizedRoutines.some((routine) => routine.id === resolvedActiveId)
+          ? resolvedActiveId
           : null,
       );
       setHasHydrated(true);
@@ -360,45 +387,52 @@ export default function ExerciseScreen() {
       return;
     }
 
-    setActiveRoutineId((current) => (current === routineId ? null : routineId));
+    const routine = customRoutines.find((item) => item.id === routineId);
+    if (!routine) return;
+
+    setActiveRoutineId(routineId);
+    void customRoutineExerciseService
+      .update({
+        name: routine.name,
+        exercises: routine.exercises as RoutineExerciseInput[],
+      })
+      .then((backendRoutine) => {
+        if (backendRoutine) {
+          setBackendRoutineId(backendRoutine.id);
+        }
+      })
+      .catch((error) => {
+        console.warn("Failed to sync custom routine to backend:", error);
+        showError(t("exercise.syncError"), t("exercise.syncErrorMessage"));
+      });
   };
 
   const handleDeleteCustomRoutine = (routineId: string) => {
-    Alert.alert(
-      t("exercise.deleteConfirm"),
-      t("exercise.deleteConfirmMessage"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("exercise.delete"),
-          style: "destructive",
-          onPress: async () => {
-            const wasActive = activeRoutineId === routineId;
-            setCustomRoutines((current) =>
-              current.filter((routine) => routine.id !== routineId),
-            );
-            if (wasActive) {
-              setActiveRoutineId(null);
-            }
-            if (backendRoutineId === routineId) {
-              setBackendRoutineId(null);
-              try {
-                await customRoutineExerciseService.delete();
-              } catch (error) {
-                console.warn(
-                  "Failed to delete custom routine from backend:",
-                  error,
-                );
-                showError(
-                  t("exercise.syncError"),
-                  t("exercise.syncErrorMessage"),
-                );
-              }
-            }
-          },
-        },
-      ],
-    );
+    showAlert({
+      title: t("exercise.deleteConfirm"),
+      message: t("exercise.deleteConfirmMessage"),
+      cancelText: t("common.cancel"),
+      confirmText: t("exercise.delete"),
+      confirmVariant: "danger",
+      onConfirm: async () => {
+        const wasActive = activeRoutineId === routineId;
+        setCustomRoutines((current) =>
+          current.filter((routine) => routine.id !== routineId),
+        );
+        if (wasActive) {
+          setActiveRoutineId(null);
+        }
+        if (wasActive && backendRoutineId) {
+          setBackendRoutineId(null);
+          try {
+            await customRoutineExerciseService.delete();
+          } catch (error) {
+            console.warn("Failed to delete custom routine from backend:", error);
+            showError(t("exercise.syncError"), t("exercise.syncErrorMessage"));
+          }
+        }
+      },
+    });
   };
 
   const filteredExercises = useMemo(() => {
@@ -455,14 +489,6 @@ export default function ExerciseScreen() {
       .then((backendRoutine) => {
         if (backendRoutine) {
           setBackendRoutineId(backendRoutine.id);
-          // Sinkronkan ID backend ke routine lokal
-          setCustomRoutines((current) =>
-            current.map((r) =>
-              r.id === nextRoutine.id
-                ? { ...r, id: backendRoutine.id }
-                : r,
-            ),
-          );
         }
       })
       .catch((error) => {

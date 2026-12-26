@@ -8,6 +8,7 @@ import Register from "@/pages/Register";
 import Activation from "@/pages/Activation";
 import Placeholder from "@/pages/Placeholder";
 import UserIndex from "./pages/users";
+import FaqIndex from "./pages/faq";
 
 export const router = createBrowserRouter([
   {
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
           { path: "/", element: <Placeholder title="Dashboards" /> },
           { path: "/product", element: <Placeholder title="Products" /> },
           { path: "/users", element: <UserIndex /> },
+          { path: "/faq", element: <FaqIndex /> },
           { path: "/customers", element: <Placeholder title="Customers" /> },
         ],
       },

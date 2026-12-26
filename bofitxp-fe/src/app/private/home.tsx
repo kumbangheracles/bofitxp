@@ -13,9 +13,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { useTranslation } from "@/hooks/use-translation";
+import { useAppAlert } from "@/context/AppAlertContext";
 const HomeScreen = () => {
   const theme = useAppTheme();
   const { t } = useTranslation();
+  const { showAlert } = useAppAlert();
   const authService = new AuthService();
   const [code, setCode] = useState<UserProps["activationCode"]>("");
   const [error, setError] = useState<string>();
@@ -26,7 +28,7 @@ const HomeScreen = () => {
     try {
       const savedEmail = await SecureStore.getItemAsync("email_activation");
       if (!savedEmail) {
-        alert(t("auth.activationEmailMissing"));
+        showAlert({ message: t("auth.activationEmailMissing") });
         return;
       }
       if (type === "activation") {
@@ -34,14 +36,15 @@ const HomeScreen = () => {
           code as UserProps["activationCode"],
         );
         if (res) {
-          alert(t("auth.accountActivated"));
-
-          router.push("/public/login");
+          showAlert({
+            message: t("auth.accountActivated"),
+            onConfirm: () => router.push("/public/login"),
+          });
         }
       } else if (type === "resendActivationCode") {
         const res = await authService.resendActivationCode(savedEmail);
         if (res) {
-          alert(t("auth.resendSuccess"));
+          showAlert({ message: t("auth.resendSuccess") });
         }
       }
     } catch (error) {

@@ -14,6 +14,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import Svg, { Circle, Ellipse, Path } from "react-native-svg";
+import { palette } from "@/constants/theme";
 import { FireAura, type Wind } from "./fire-aura";
 
 export type Mood =
@@ -26,9 +27,9 @@ export type Mood =
 
 type FireColors = { outer: string; inner: string; glow: string };
 const DEFAULT_FIRE: FireColors = {
-  outer: "#8B5CF6",
-  inner: "#A78BFA",
-  glow: "#A78BFA",
+  outer: palette.violetHover,
+  inner: palette.violetLabel,
+  glow: palette.violetLabel,
 };
 
 type Props = {

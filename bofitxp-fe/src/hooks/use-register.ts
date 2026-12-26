@@ -9,8 +9,10 @@ import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import i18n from "@/i18n";
+import { useAppAlert } from "@/context/AppAlertContext";
 const useRegister = () => {
   const authServices = new AuthService();
+  const { showAlert } = useAppAlert();
   const {
     control,
     handleSubmit,
@@ -27,13 +29,10 @@ const useRegister = () => {
       setError("root", {
         message: error.message,
       });
-      //   setToaster({ type: "error", message: error.message });
-      alert(error.message);
+      showAlert({ message: error.message });
     },
     onSuccess: (_, variables) => {
       const registeredEmail = variables.email;
-
-      alert(i18n.t("auth.registerSuccess"));
 
       if (registeredEmail) {
         SecureStore.setItemAsync("email_activation", registeredEmail);
@@ -41,7 +40,10 @@ const useRegister = () => {
 
       reset();
 
-      router.push("/public/activation");
+      showAlert({
+        message: i18n.t("auth.registerSuccess"),
+        onConfirm: () => router.push("/public/activation"),
+      });
     },
   });
 

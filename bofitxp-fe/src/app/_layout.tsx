@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useToastConfig } from "@/components/app-toast";
 import GlobalToastManager from "@/components/CustomToastManager";
 import { CustomToastProvider } from "@/context/CostumToastProvider";
+import { AppAlertProvider } from "@/context/AppAlertContext";
 import { GlobalSatateProvider } from "@/context/GlobalStateContext";
 import { Colors } from "@/constants/theme";
 import BmiModal from "@/components/BmiModal";
@@ -36,11 +37,13 @@ export default function RootLayout() {
             >
               <StyledProvider theme={appTheme}>
                 <CustomToastProvider>
-                  <GlobalToastManager />
-                  <AnimatedSplashOverlay />
-                  <Stack screenOptions={{ headerShown: false }}></Stack>
-                  <Toast config={toastConfig} />
-                  <BmiModal />
+                  <AppAlertProvider>
+                    <GlobalToastManager />
+                    <AnimatedSplashOverlay />
+                    <Stack screenOptions={{ headerShown: false }}></Stack>
+                    <Toast config={toastConfig} />
+                    <BmiModal />
+                  </AppAlertProvider>
                 </CustomToastProvider>
               </StyledProvider>
             </ThemeProvider>

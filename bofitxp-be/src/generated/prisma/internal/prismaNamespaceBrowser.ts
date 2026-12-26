@@ -60,7 +60,8 @@ export const ModelName = {
   WorkoutSession: 'WorkoutSession',
   PersonalRecord: 'PersonalRecord',
   PushDevice: 'PushDevice',
-  PushTicket: 'PushTicket'
+  PushTicket: 'PushTicket',
+  Faq_table: 'Faq_table'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -290,6 +291,18 @@ export const PushTicketScalarFieldEnum = {
 } as const
 
 export type PushTicketScalarFieldEnum = (typeof PushTicketScalarFieldEnum)[keyof typeof PushTicketScalarFieldEnum]
+
+
+export const Faq_tableScalarFieldEnum = {
+  id: 'id',
+  question: 'question',
+  answer: 'answer',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Faq_tableScalarFieldEnum = (typeof Faq_tableScalarFieldEnum)[keyof typeof Faq_tableScalarFieldEnum]
 
 
 export const SortOrder = {

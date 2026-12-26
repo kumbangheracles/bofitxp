@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -30,6 +29,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useActiveWorkout } from "@/hooks/use-active-workout";
 import { useCreateWorkout } from "@/hooks/use-workouts";
 import { showError, showSuccess } from "@/utils/toast";
+import { useAppAlert } from "@/context/AppAlertContext";
 
 const REST_SECONDS = 90;
 
@@ -93,6 +93,7 @@ function NumberField({
 export default function ActiveWorkoutScreen() {
   const theme = useAppTheme();
   const { t } = useTranslation();
+  const { showAlert } = useAppAlert();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const workout = useActiveWorkout();
@@ -156,24 +157,18 @@ export default function ActiveWorkoutScreen() {
   };
 
   const confirmDiscard = () =>
-    Alert.alert(
-      t("workout.discardConfirm"),
-      t("workout.discardConfirmMessage"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("workout.discard"),
-          style: "destructive",
-          onPress: () => {
-            skipRest();
-            workout.discard();
-            (router.replace as (href: string) => void)(
-              "/private/(tabs)/exercise",
-            );
-          },
-        },
-      ],
-    );
+    showAlert({
+      title: t("workout.discardConfirm"),
+      message: t("workout.discardConfirmMessage"),
+      cancelText: t("common.cancel"),
+      confirmText: t("workout.discard"),
+      confirmVariant: "danger",
+      onConfirm: () => {
+        skipRest();
+        workout.discard();
+        (router.replace as (href: string) => void)("/private/(tabs)/exercise");
+      },
+    });
 
   if (!workout.hydrated) return <View style={styles.screen} />;
 

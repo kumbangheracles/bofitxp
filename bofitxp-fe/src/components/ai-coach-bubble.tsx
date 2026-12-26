@@ -219,7 +219,7 @@ const createStyles = (theme: AppTheme) =>
       justifyContent: "center",
     },
     primaryText: {
-      color: theme.textInverse,
+      color: theme.onPrimary,
       fontSize: fontSize.sm,
       fontWeight: fontWeight.semibold,
     },
@@ -227,6 +227,7 @@ const createStyles = (theme: AppTheme) =>
       minHeight: 44,
       paddingHorizontal: spacing.md,
       borderRadius: radius.md,
+      backgroundColor: theme.elevated,
       alignItems: "center",
       justifyContent: "center",
     },

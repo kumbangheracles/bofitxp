@@ -456,6 +456,11 @@ export default function AiCoachFloatingWidget() {
                 size={34}
                 color={theme.onPrimary}
                 bg={theme.primary}
+                fireColors={{
+                  outer: theme.primaryHover,
+                  inner: theme.primaryLabel,
+                  glow: theme.primaryLabel,
+                }}
                 wind={wind}
                 accessibilityLabel={t(`robotFace.mood.${mood}`)}
               />

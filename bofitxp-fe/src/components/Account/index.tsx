@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   View,
   Text,
   Image,
@@ -38,6 +37,7 @@ import {
   requestPushPermissions,
 } from "@/helpers/pushNotifications";
 import pushService from "@/services/push.service";
+import { useAppAlert } from "@/context/AppAlertContext";
 
 interface MenuItem {
   id: string;
@@ -57,6 +57,7 @@ const AccountIndex = () => {
   const scheme = useColorScheme();
   const router = useRouter();
   const { authUser, logout } = useAuth();
+  const { showAlert } = useAppAlert();
 
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
   const [isOpenBmiInfo, setIsOpenBmiInfo] = useState<boolean>(false);
@@ -91,20 +92,20 @@ const AccountIndex = () => {
 
     if (IS_EXPO_GO) {
       await saveEnabled();
-      Alert.alert(
-        t("notifications.settingsTitle"),
-        t("notifications.unavailableInExpoGo"),
-      );
+      showAlert({
+        title: t("notifications.settingsTitle"),
+        message: t("notifications.unavailableInExpoGo"),
+      });
       return true;
     }
 
     const current = await getPushPermissions();
     if (!current) {
       await saveEnabled();
-      Alert.alert(
-        t("notifications.settingsTitle"),
-        t("notifications.unavailable"),
-      );
+      showAlert({
+        title: t("notifications.settingsTitle"),
+        message: t("notifications.unavailable"),
+      });
       return true;
     }
 
@@ -124,75 +125,67 @@ const AccountIndex = () => {
 
     if (!current.canAskAgain) {
       setPushPermission("denied");
-      Alert.alert(
-        t("notifications.settingsTitle"),
-        t("notifications.permissionDenied"),
-        [
-          { text: t("common.close"), style: "cancel" },
-          {
-            text: t("account.settings"),
-            onPress: () => {
-              void Linking.openSettings().catch(() => {});
-            },
-          },
-        ],
-      );
+      showAlert({
+        title: t("notifications.settingsTitle"),
+        message: t("notifications.permissionDenied"),
+        cancelText: t("common.close"),
+        confirmText: t("account.settings"),
+        onConfirm: () => {
+          void Linking.openSettings().catch(() => {});
+        },
+      });
       return false;
     }
 
     return await new Promise<boolean>((resolve) => {
-      Alert.alert(
-        t("notifications.primingTitle"),
-        t("notifications.primingBody"),
-        [
-          {
-            text: t("notifications.primingLater"),
-            style: "cancel",
-            onPress: () => resolve(false),
-          },
-          {
-            text: t("notifications.primingAllow"),
-            onPress: () => {
-              void (async () => {
-                try {
-                  const asked = await requestPushPermissions();
-                  if (!asked) {
-                    await saveEnabled();
-                    Alert.alert(
-                      t("notifications.settingsTitle"),
-                      t("notifications.unavailable"),
-                    );
-                    resolve(true);
-                    return;
-                  }
-                  const granted = asked.granted;
-                  setPushPermission(granted ? "granted" : "denied");
-                  if (!granted) {
-                    resolve(false);
-                    return;
-                  }
-                  await saveEnabled();
-                  try {
-                    await pushService.registerDevice();
-                  } catch (e) {
-                    console.warn("register push device failed:", e);
-                  }
-                  resolve(true);
-                } catch (e: any) {
-                  console.warn("push permission enable failed:", e);
-                  const msg =
-                    e?.response?.data?.meta?.message ||
-                    e?.message ||
-                    t("common.error");
-                  Alert.alert(t("notifications.settingsTitle"), String(msg));
-                  resolve(false);
-                }
-              })();
-            },
-          },
-        ],
-        { cancelable: true, onDismiss: () => resolve(false) },
-      );
+      showAlert({
+        title: t("notifications.primingTitle"),
+        message: t("notifications.primingBody"),
+        cancelText: t("notifications.primingLater"),
+        onCancel: () => resolve(false),
+        confirmText: t("notifications.primingAllow"),
+        onConfirm: () => {
+          void (async () => {
+            try {
+              const asked = await requestPushPermissions();
+              if (!asked) {
+                await saveEnabled();
+                showAlert({
+                  title: t("notifications.settingsTitle"),
+                  message: t("notifications.unavailable"),
+                });
+                resolve(true);
+                return;
+              }
+              const granted = asked.granted;
+              setPushPermission(granted ? "granted" : "denied");
+              if (!granted) {
+                resolve(false);
+                return;
+              }
+              await saveEnabled();
+              try {
+                await pushService.registerDevice();
+              } catch (e) {
+                console.warn("register push device failed:", e);
+              }
+              resolve(true);
+            } catch (e: any) {
+              console.warn("push permission enable failed:", e);
+              const msg =
+                e?.response?.data?.meta?.message ||
+                e?.message ||
+                t("common.error");
+              showAlert({
+                title: t("notifications.settingsTitle"),
+                message: String(msg),
+              });
+              resolve(false);
+            }
+          })();
+        },
+        onDismiss: () => resolve(false),
+      });
     });
   };
 
@@ -247,11 +240,13 @@ const AccountIndex = () => {
       id: "settings",
       label: t("account.settings"),
       icon: "cog-outline",
+      onPress: () => router.push("/private/settings"),
     },
     {
       id: "faq",
       label: t("account.faq"),
       icon: "help-circle-outline",
+      onPress: () => router.push("/private/settings"),
     },
     {
       id: "language",
@@ -433,7 +428,10 @@ const AccountIndex = () => {
                     e?.response?.data?.meta?.message ||
                     e?.message ||
                     t("common.error");
-                  Alert.alert(t("notifications.settingsTitle"), String(msg));
+                  showAlert({
+                    title: t("notifications.settingsTitle"),
+                    message: String(msg),
+                  });
                 } finally {
                   setIsPushUpdating(false);
                 }
@@ -480,7 +478,10 @@ const AccountIndex = () => {
                     await updateNotifPrefs({ [key]: v } as any);
                   } catch (e) {
                     console.warn("notification pref toggle failed:", e);
-                    Alert.alert(t("notifications.settingsTitle"), t("common.error"));
+                    showAlert({
+                      title: t("notifications.settingsTitle"),
+                      message: t("common.error"),
+                    });
                   }
                 })();
               }}

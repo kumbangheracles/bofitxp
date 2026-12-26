@@ -17,6 +17,7 @@ import aclMiddleware from "../middlewares/acl.middleware";
 import workoutController from "../controllers/workout.controller";
 import streakController from "../controllers/streak.controller";
 import summaryController from "../controllers/summary.controller";
+import faqController from "../controllers/faq.controller";
 const router = exporess.Router();
 
 /**
@@ -750,6 +751,58 @@ router.get(
   authMiddleware,
   aclMiddleware(["ADMIN", "MEMBER"]),
   summaryController.getWeekly,
+);
+
+router.get(
+  "/faq",
+  authMiddleware,
+  faqController.getAll,
+);
+
+router.get(
+  "/faq/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  faqController.getById,
+);
+
+router.post(
+  "/faq",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  faqController.create,
+);
+
+router.patch(
+  "/faq/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  faqController.update,
+);
+
+router.delete(
+  "/faq/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  faqController.remove,
+);
+
+/**
+ * #swagger.tags = ['FAQ']
+ * #swagger.summary = 'Ubah status aktif FAQ (admin)'
+ * #swagger.description = 'Mengaktifkan atau menonaktifkan FAQ agar tampil atau disembunyi di aplikasi.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { status: { type: 'boolean', description: 'true = aktif / false = nonaktif' } }, required: ['status'] } }
+ * #swagger.responses[200] = { description: 'Status FAQ berhasil diubah' }
+ * #swagger.responses[400] = { description: 'Payload tidak valid' }
+ * #swagger.responses[404] = { description: 'FAQ tidak ditemukan' }
+ */
+router.patch(
+  "/faq/:id/status",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  faqController.toggleStatus,
 );
 
 export default router;
