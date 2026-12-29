@@ -6,6 +6,8 @@ import {
 import logger from "../utils/pino";
 import { IReqUser } from "../middlewares/auth.middleware";
 import prisma from "../utils/prisma";
+import { Role } from "../generated/prisma/enums";
+import { planService } from "../services/plan.service";
 const userQuestService = new UserQuestService();
 export default {
   async generateQuests(req: Request, res: Response) {
@@ -38,12 +40,9 @@ export default {
         const lastDate = user?.aiQuestGenerateLastDate
           ? new Date(user.aiQuestGenerateLastDate)
           : null;
-        const isSameDay =
-          lastDate && lastDate.getTime() === today.getTime();
+        const isSameDay = lastDate && lastDate.getTime() === today.getTime();
 
-        const currentCount = isSameDay
-          ? user?.aiQuestGenerateCount ?? 0
-          : 0;
+        const currentCount = isSameDay ? (user?.aiQuestGenerateCount ?? 0) : 0;
 
         if (currentCount >= 5) {
           return res.status(429).json({
@@ -132,6 +131,95 @@ export default {
       });
     }
   },
+  async generateQuestsV2(req: Request, res: Response) {
+    const user = (req as IReqUser).user;
+    if (!user?.id)
+      return res.status(403).json({ message: "Unauthorized", data: null });
+
+    const userId = user.id;
+    const category = req.query.quest_category?.toString() || "daily";
+    const defaults: Record<string, number> = {
+      daily: 5,
+      weekly: 3,
+      special: 2,
+    };
+    if (!(category in defaults)) {
+      return res
+        .status(400)
+        .json({ message: "Invalid quest category", data: null });
+    }
+
+    let reserved = false;
+    try {
+      const plan = await planService.getPlan(userId, user.role as Role);
+      if (!plan.categories.includes(category)) {
+        return res.status(403).json({
+          message: "Fitur khusus Pro",
+          data: { code: "PRO_REQUIRED" },
+        });
+      }
+
+      if (user.role === "MEMBER") {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // reset kalau sudah ganti hari
+        await prisma.users.updateMany({
+          where: {
+            id: userId,
+            OR: [
+              { aiQuestGenerateLastDate: { isSet: false } },
+              { aiQuestGenerateLastDate: null },
+              { aiQuestGenerateLastDate: { lt: today } },
+            ],
+          },
+          data: { aiQuestGenerateCount: 0, aiQuestGenerateLastDate: today },
+        });
+
+        // cek limit dan tambah sekaligus
+        const { count } = await prisma.users.updateMany({
+          where: {
+            id: userId,
+            aiQuestGenerateCount: { lt: plan.dailyGenerate },
+          },
+          data: { aiQuestGenerateCount: { increment: 1 } },
+        });
+        if (!count) {
+          return res.status(429).json({
+            message: "Batas generate quest harian tercapai",
+            data: null,
+          });
+        }
+        reserved = true;
+      }
+
+      const max = defaults[category];
+      const total = Math.min(
+        Math.max(Math.trunc(Number(req.query.total)) || max, 1),
+        max,
+      );
+      const generate = {
+        daily: () => userQuestService.generateQuestsDaily(userId, total),
+        weekly: () => userQuestService.generateQuestsWeekly(userId, total),
+        special: () => userQuestService.generateQuestsSpecial(userId, total),
+      }[category as "daily" | "weekly" | "special"];
+
+      const result = await generate();
+      return res
+        .status(200)
+        .json({ message: result.message, data: result.quests });
+    } catch (error: any) {
+      if (reserved) {
+        // generate gagal, kembalikan kuota
+        await prisma.users.update({
+          where: { id: userId },
+          data: { aiQuestGenerateCount: { decrement: 1 } },
+        });
+      }
+      logger.error({ err: error, category }, "Failed generate quests");
+      return res.status(400).json({ message: error.message, data: null });
+    }
+  },
 
   async finishedQuest(req: Request, res: Response) {
     try {
@@ -177,7 +265,16 @@ export default {
           data: null,
         });
       }
-
+      const plan = await planService.getPlan(
+        userId,
+        (req as IReqUser).user?.role as Role,
+      );
+      if (!plan.categories.includes(String(quest_category ?? "daily"))) {
+        return res.status(403).json({
+          message: "Pro plan required!.",
+          data: { code: "PRO_REQUIRED" },
+        });
+      }
       const results =
         (await userQuestService.ensureQuestCategoryForUser(
           userId,

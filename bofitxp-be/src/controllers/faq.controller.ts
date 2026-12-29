@@ -14,6 +14,16 @@ const parseStatus = (value: unknown): boolean | undefined => {
   return undefined;
 };
 
+const notFound = (res: Response, message: string) =>
+  res.status(404).json({ meta: { status: 404, message }, data: null });
+
+const handleFaqError = (res: Response, error: unknown, fallback: string) => {
+  if (error instanceof Error && error.message === "FAQ not found") {
+    return notFound(res, error.message);
+  }
+  return response.error(res, error, fallback);
+};
+
 export default {
   async getAll(req: Request, res: Response) {
     try {
@@ -38,11 +48,11 @@ export default {
         abortEarly: false,
       });
       const faq = await faqService.getById(id);
-      if (!faq) return response.error(res, new Error("FAQ not found"), "FAQ not found");
+      if (!faq) return notFound(res, "FAQ not found");
 
       return response.success(res, faq, "Success get faq");
     } catch (error) {
-      return response.error(res, error, "Failed get faq");
+      return handleFaqError(res, error, "Failed get faq");
     }
   },
 
@@ -71,7 +81,7 @@ export default {
 
       return response.success(res, data, "Success update faq");
     } catch (error) {
-      return response.error(res, error, "Failed update faq");
+      return handleFaqError(res, error, "Failed update faq");
     }
   },
 
@@ -84,7 +94,7 @@ export default {
 
       return response.success(res, data, "Success delete faq");
     } catch (error) {
-      return response.error(res, error, "Failed delete faq");
+      return handleFaqError(res, error, "Failed delete faq");
     }
   },
 
@@ -96,14 +106,12 @@ export default {
       const { status } = await faqStatusSchema.validate(req.body ?? {}, {
         abortEarly: false,
       });
-      const faq = await faqService.getById(id);
-      if (!faq) return response.error(res, new Error("FAQ not found"), "FAQ not found");
 
       const data = await faqService.toggleStatus(id, status);
 
       return response.success(res, data, "Success toggle faq status");
     } catch (error) {
-      return response.error(res, error, "Failed toggle faq status");
+      return handleFaqError(res, error, "Failed toggle faq status");
     }
-  }
+  },
 };

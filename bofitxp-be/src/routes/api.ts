@@ -18,6 +18,7 @@ import workoutController from "../controllers/workout.controller";
 import streakController from "../controllers/streak.controller";
 import summaryController from "../controllers/summary.controller";
 import faqController from "../controllers/faq.controller";
+import subscriptionController from "../controllers/subscription.controller";
 const router = exporess.Router();
 
 /**
@@ -753,11 +754,7 @@ router.get(
   summaryController.getWeekly,
 );
 
-router.get(
-  "/faq",
-  authMiddleware,
-  faqController.getAll,
-);
+router.get("/faq", authMiddleware, faqController.getAll);
 
 router.get(
   "/faq/:id",
@@ -766,6 +763,37 @@ router.get(
   faqController.getById,
 );
 
+/**
+ * #swagger.tags = ['FAQ']
+ * #swagger.summary = 'Create FAQ'
+ * #swagger.description = 'Membuat FAQ baru.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = {
+ *   required: true,
+ *   schema: {
+ *     type: 'object',
+ *     properties: {
+ *       question: {
+ *         type: 'string',
+ *         example: 'Apa itu BoFitXP?'
+ *       },
+ *       answer: {
+ *         type: 'string',
+ *         example: 'BoFitXP adalah aplikasi fitness berbasis gamifikasi.'
+ *       },
+ *       status: {
+ *         type: 'boolean',
+ *         example: true
+ *       }
+ *     },
+ *     required: ['question', 'answer']
+ *   }
+ * }
+ * #swagger.responses[200] = { description: 'FAQ berhasil dibuat' }
+ * #swagger.responses[400] = { description: 'Payload tidak valid atau question sudah digunakan' }
+ * #swagger.responses[401] = { description: 'Unauthorized' }
+ * #swagger.responses[403] = { description: 'Forbidden - Admin only' }
+ */
 router.post(
   "/faq",
   authMiddleware,
@@ -805,4 +833,87 @@ router.patch(
   faqController.toggleStatus,
 );
 
+/**
+ * #swagger.tags = ['Subscription']
+ * #swagger.summary = 'List subscription (admin)'
+ * #swagger.description = 'Menampilkan daftar subscription dengan search user, filter source/status, dan pagination.'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{ name: 'page', in: 'query', required: false, schema: { type: 'integer' } }, { name: 'limit', in: 'query', required: false, schema: { type: 'integer' } }, { name: 'search', in: 'query', required: false, schema: { type: 'string' } }, { name: 'source', in: 'query', required: false, schema: { type: 'string', enum: ['ADMIN_GRANT', 'GOOGLE_PLAY', 'APP_STORE'] } }, { name: 'status', in: 'query', required: false, schema: { type: 'string', enum: ['active', 'expired'] } }]
+ * #swagger.responses[200] = { description: 'Daftar subscription berhasil diambil' }
+ */
+router.get(
+  "/subs",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.getAll,
+);
+
+/**
+ * #swagger.tags = ['Subscription']
+ * #swagger.summary = 'Detail subscription (admin)'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }]
+ * #swagger.responses[200] = { description: 'Detail subscription berhasil diambil' }
+ */
+router.get(
+  "/subs/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.getById,
+);
+
+/**
+ * #swagger.tags = ['Subscription']
+ * #swagger.summary = 'Create subscription (admin)'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.requestBody = { required: true, schema: { type: 'object', properties: { userId: { type: 'string' }, source: { type: 'string', enum: ['ADMIN_GRANT', 'GOOGLE_PLAY', 'APP_STORE'] }, startsAt: { type: 'string', format: 'date-time' }, expiresAt: { type: 'string', format: 'date-time' } }, required: ['userId', 'expiresAt'] } }
+ * #swagger.responses[200] = { description: 'Subscription berhasil dibuat' }
+ */
+router.post(
+  "/subs",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.create,
+);
+
+/**
+ * #swagger.tags = ['Subscription']
+ * #swagger.summary = 'Update subscription (admin)'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }]
+ * #swagger.responses[200] = { description: 'Subscription berhasil diperbarui' }
+ */
+router.patch(
+  "/subs/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.update,
+);
+
+/**
+ * #swagger.tags = ['Subscription']
+ * #swagger.summary = 'Delete subscription (admin)'
+ * #swagger.security = [{ "bearerAuth": [] }]
+ * #swagger.parameters = [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }]
+ * #swagger.responses[200] = { description: 'Subscription berhasil dihapus' }
+ */
+router.delete(
+  "/subs/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.remove,
+);
+
+router.post(
+  "/subs/admin/grant/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.grant,
+);
+router.delete(
+  "/subs/admin/revoke/:id",
+  authMiddleware,
+  aclMiddleware(["ADMIN"]),
+  subscriptionController.revoke,
+);
 export default router;

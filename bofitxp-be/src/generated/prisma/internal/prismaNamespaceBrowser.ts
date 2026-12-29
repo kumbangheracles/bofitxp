@@ -61,7 +61,8 @@ export const ModelName = {
   PersonalRecord: 'PersonalRecord',
   PushDevice: 'PushDevice',
   PushTicket: 'PushTicket',
-  Faq_table: 'Faq_table'
+  Faq_table: 'Faq_table',
+  Subscription: 'Subscription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -303,6 +304,17 @@ export const Faq_tableScalarFieldEnum = {
 } as const
 
 export type Faq_tableScalarFieldEnum = (typeof Faq_tableScalarFieldEnum)[keyof typeof Faq_tableScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  source: 'source',
+  startsAt: 'startsAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
 
 
 export const SortOrder = {

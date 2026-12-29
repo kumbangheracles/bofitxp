@@ -69,8 +69,11 @@ const AccountIndex = () => {
     "granted" | "denied" | "undetermined"
   >("undetermined");
   const [isPushUpdating, setIsPushUpdating] = useState(false);
-  const { data: notifPrefs, update: updateNotifPrefs, isLoading: isNotifPrefsLoading } =
-    useNotificationPreferences();
+  const {
+    data: notifPrefs,
+    update: updateNotifPrefs,
+    isLoading: isNotifPrefsLoading,
+  } = useNotificationPreferences();
   const isDarkMode = scheme === "dark";
   useEffect(() => {
     void (async () => {
@@ -236,17 +239,23 @@ const AccountIndex = () => {
       icon: isDarkMode ? "weather-sunny" : "weather-night",
       onPress: () => Appearance.setColorScheme(isDarkMode ? "light" : "dark"),
     },
-    {
-      id: "settings",
-      label: t("account.settings"),
-      icon: "cog-outline",
-      onPress: () => router.push("/private/settings"),
-    },
+    // {
+    //   id: "settings",
+    //   label: t("account.settings"),
+    //   icon: "cog-outline",
+    //   onPress: () => router.push("/private/settings"),
+    // },
     {
       id: "faq",
       label: t("account.faq"),
       icon: "help-circle-outline",
       onPress: () => router.push("/private/settings"),
+    },
+    {
+      id: "upgrade-plan",
+      label: "Upgrade Plan",
+      icon: "help-circle-outline",
+      onPress: () => router.push("/private/upgrade-plan"),
     },
     {
       id: "language",
@@ -417,7 +426,9 @@ const AccountIndex = () => {
                   if (v) {
                     const ok = await applyPushPermission();
                     if (!ok) {
-                      await updateNotifPrefs({ pushEnabled: false }).catch(() => {});
+                      await updateNotifPrefs({ pushEnabled: false }).catch(
+                        () => {},
+                      );
                     }
                   } else {
                     await updateNotifPrefs({ pushEnabled: false });

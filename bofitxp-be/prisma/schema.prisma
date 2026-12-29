@@ -82,6 +82,7 @@ model Users {
   mutedCoachCategories String[] @default([])
 
   pushDevices PushDevice[]
+  subscriptions Subscription[]
 }
 
 model UserSession {
@@ -357,6 +358,23 @@ model Faq_table{
   status Boolean @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+enum SubscriptionSource {
+  ADMIN_GRANT
+  GOOGLE_PLAY
+  APP_STORE
+}
+
+model Subscription {
+  id        String             @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String             @db.ObjectId
+  user      Users              @relation(fields: [userId], references: [id])
+  source    SubscriptionSource
+  startsAt  DateTime           @default(now())
+  expiresAt DateTime
+
+  @@index([userId, expiresAt])
 }
 
 // model Habits {

@@ -19,7 +19,7 @@ import {
   updateUserSchema,
   type UserDTO,
 } from "../validation/user.validation";
-import { Role } from "../generated/prisma/enums";
+import { Role, SubscriptionSource } from "../generated/prisma/enums";
 import { renderMailHtml, sendMail } from "./mailer.service";
 import { Pagination } from "../utils/response";
 

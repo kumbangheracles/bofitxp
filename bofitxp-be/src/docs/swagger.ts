@@ -137,6 +137,45 @@ const doc = {
           confirmPassword: { type: "string", example: "NewPassword123!" },
         },
       },
+
+      FaqCreateRequest: {
+        type: "object",
+        required: ["question", "answer"],
+        properties: {
+          question: {
+            type: "string",
+            example: "Apa itu BoFitXP?",
+          },
+          answer: {
+            type: "string",
+            example:
+              "BoFitXP adalah aplikasi fitness berbasis gamifikasi untuk membantu pengguna membangun kebiasaan hidup sehat.",
+          },
+          status: {
+            type: "boolean",
+            example: true,
+          },
+        },
+      },
+
+      FaqUpdateRequest: {
+        type: "object",
+        properties: {
+          question: {
+            type: "string",
+            example: "Bagaimana cara mendapatkan XP?",
+          },
+          answer: {
+            type: "string",
+            example:
+              "Pengguna mendapatkan XP dengan menyelesaikan quest harian, mingguan, dan special.",
+          },
+          status: {
+            type: "boolean",
+            example: true,
+          },
+        },
+      },
     },
   },
 };
@@ -165,7 +204,11 @@ swaggerAutogen({ openapi: "3.0.0" })(outputFile, endpointsFiles, doc)
                     ? "Exercise"
                     : route.startsWith("/summary")
                       ? "Summary"
-                      : "Default";
+                      : route.startsWith("/faq")
+                        ? "FAQ"
+                        : route.startsWith("/streak")
+                          ? "Streak"
+                          : "Default";
 
       Object.values(methods as Record<string, any>).forEach(
         (operation: any) => {

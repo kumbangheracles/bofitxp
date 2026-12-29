@@ -54,6 +54,16 @@ export class UserService {
     const result = await api.post("/admin/nudges/trigger", payload);
     return unwrap(result);
   }
+
+  async grantSubscription(id: string, days: number) {
+    const result = await api.post(`/subs/admin/grant/${id}`, { days });
+    return unwrap(result);
+  }
+
+  async revokeSubscription(id: string) {
+    const result = await api.delete(`/subs/admin/revoke/${id}`);
+    return unwrap(result);
+  }
 }
 
 export const userService = new UserService();

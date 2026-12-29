@@ -1018,3 +1018,108 @@ Tujuan: kartu nudge tidak lagi tampil sebagai card melayang biasa, melainkan too
 ## Kesimpulan
 
 Fitur utama BoFitXP sudah terbentuk dengan bukti konkret di source code dan test yang terfokus. Logika streak dan challenge secara teknis sudah ada dan terhubung ke toast UI. AI Coach bubble sekarang memiliki ekspresi, interaksi drag, tooltip pop dengan ekor yang menempel ke FAB, dan nudge kontekstual yang terhubung ke aturan backend. Verifikasi real-device / black-box masih diperlukan untuk menutup gap end-to-end di layer mobile app.
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-28): Integrasi Subscription Grant/Revoke di CMS User Detail Modal
+
+Tanggal: 2026-12-28
+
+Masalah yang ditemukan:
+- Backend sudah menyediakan endpoint `POST /subs/admin/grant/:id` dan `POST /subs/admin/revoke/:id` (dilindungi ACL ADMIN) untuk grant/cabut Pro plan ke user, tetapi CMS belum memiliki UI untuk memanggilnya.
+- Admin harus bisa mengatur status Pro user langsung dari modal detail user di halaman Users CMS.
+
+Perbaikan yang sudah dibuat:
+
+**Backend (sudah ada sebelumnya):**
+- `bofitxp-be/src/controllers/subscription.controller.ts` — `grant(req, res)` memanggil `planService.grantProPlanToUser(id, days)` dan `revoke(req, res)` memanggil `planService.revokeGrantedPro(id)`.
+- `bofitxp-be/src/services/plan.service.ts` — `grantProPlanToUser` membuat `Subscription` dengan `source: "ADMIN_GRANT"`; `revokeGrantedPro` meng-`expiresAt` ke now untuk subscription aktif dengan `source: "ADMIN_GRANT"`.
+- `bofitxp-be/src/routes/api.ts` — route `POST /subs/admin/grant/:id` dan `POST /subs/admin/revoke/:id` dengan `authMiddleware` + `aclMiddleware(["ADMIN"])`.
+
+**CMS (baru):**
+- `bofitxp-cms/src/features/user/user.service.ts` — method `grantSubscription(id, days)` → `POST /subs/admin/grant/{id}` body `{ days }`; method `revokeSubscription(id)` → `POST /subs/admin/revoke/{id}`.
+- `bofitxp-cms/src/features/user/useUser.ts` — mutations `grantSubscription` dan `revokeSubscription` dengan invalidate query `userKeys.all` + toast sukses/error.
+- `bofitxp-cms/src/pages/users/index.tsx`:
+  - Section **Subscription** baru di modal detail user, menampilkan status Pro/Free (berdasarkan `expireAt`), tanggal expired, dan tombol aksi.
+  - Tombol **"Grant Pro"** (jika user Free/expired) membuka dialog input jumlah hari (1–365, default 30).
+  - Tombol **"Cabut Pro"** (destructive, jika user sedang Pro aktif) langsung memanggil revoke.
+  - Dialog Grant Pro Plan dengan input angka hari dan tombol Grant.
+
+Bukti utama:
+- `bofitxp-cms/src/features/user/user.service.ts`
+- `bofitxp-cms/src/features/user/useUser.ts`
+- `bofitxp-cms/src/pages/users/index.tsx`
+- `bofitxp-be/src/controllers/subscription.controller.ts`
+- `bofitxp-be/src/services/plan.service.ts`
+- `bofitxp-be/src/routes/api.ts`
+
+Verifikasi:
+- `npx tsc --noEmit` di `bofitxp-cms`: exit 0, tidak ada error TypeScript.
+- `npx tsc --noEmit` di `bofitxp-be`: exit 0 (belum berubah, hanya referensi).
+- Verifikasi runtime di CMS belum dijalankan; backend route sudah terdaftar dan dilindungi ADMIN.
+
+### Perubahan terbaru yang sudah diverifikasi (2026-12-29): Fitur Subscribed User & CRUD Subscription di CMS
+
+Tanggal: 2026-12-29
+
+Kebutuhan:
+- Menyediakan tab sidebar baru di CMS bernama **Subscribed User** untuk melacak user mana saja yang sudah subscribe berdasarkan model `Subscription` dan enum `SubscriptionSource` (`ADMIN_GRANT`, `GOOGLE_PLAY`, `APP_STORE`).
+- Menyediakan endpoint CRUD subscription serta tampilan tabel, search, filter, pagination, dan modal form di CMS dengan standar yang sama seperti fitur list lain (FAQ/Users).
+- Model `Subscription` dan enum `SubscriptionSource` ternyata sudah ada di `bofitxp-be/prisma/schema.prisma`, sehingga tidak ada perubahan skema database.
+
+Perubahan yang sudah dibuat:
+
+**Backend (`bofitxp-be`):**
+- `src/validation/subscription.validation.ts` (baru):
+  - `subscriptionCreateSchema`: `userId` wajib ObjectId 24 hex, `source` oneOf enum dengan default `ADMIN_GRANT`, `startsAt` opsional (tanggal valid), `expiresAt` wajib tanggal valid.
+  - `subscriptionUpdateSchema`: semua field opsional tanpa default (mencegah `source` terisi ulang `ADMIN_GRANT` saat PATCH parsial — dicek lewat uji perilaku Yup `.partial()`).
+  - `subscriptionParamsSchema`: validasi `:id` sebagai ObjectId.
+- `src/services/subscription.service.ts` (baru, `SubscriptionService`):
+  - `getAll`: `page`/`limit` (limit di-clamp 1–100), `search` ke relasi `user` (`fullName`, `username`, `email` case-insensitive), filter `source` dan `status` (`active` = `startsAt <= now` dan `expiresAt > now`; `expired` = `expiresAt <= now`), `orderBy` `expiresAt desc` + `startsAt desc`, `include` `user` terbatas (`id`, `fullName`, `username`, `email`, `avatarUrl`), mengembalikan `{ results, pagination }` memakai tipe `Pagination` dari `utils/response`.
+  - `getById`, `create`, `update`, `remove`: create/update memastikan `user` ada di database dan `expiresAt > startsAt`; error bisnis dilempar dengan pesan `"User not found"`, `"Subscription not found"`, atau `"expiresAt must be after startsAt"`.
+- `src/controllers/subscription.controller.ts` (diedit):
+  - Menambah method `getAll`, `getById`, `create`, `update`, `remove` di controller yang sama dengan `grant` dan `revoke` lama.
+  - Sukses memakai `response.pagination` / `response.success`; validasi/error bisnis mengembalikan 400/404 dengan body `{ message, data: null }` agar `getErrorMessage` di axios CMS menampilkan pesan error yang sesuai.
+- `src/routes/api.ts` (diedit):
+  - Menambah route dengan `authMiddleware` + `aclMiddleware(["ADMIN"])` dan komentar `#swagger`:
+    - `GET /subs`
+    - `GET /subs/:id`
+    - `POST /subs`
+    - `PATCH /subs/:id`
+    - `DELETE /subs/:id`
+  - Endpoint lama `POST /subs/admin/grant/:id` dan `DELETE /subs/admin/revoke/:id` tetap dipertahankan tanpa konflik path.
+- `src/tests/subscription.test.ts` (baru): unit test service dengan `jest.mock("../utils/prisma")` untuk pagination/search/filter, default source `ADMIN_GRANT`, penolakan user tidak ditemukan, validasi `expiresAt > startsAt`, update tidak ditemukan, dan delete.
+
+**CMS (`bofitxp-cms`):**
+- `src/types/subscription.type.ts` (baru): tipe `SubscriptionSource`, `SubscriptionUser`, `Subscription`, `SubscriptionQueryParams`, `CreateSubscriptionInput`, `UpdateSubscriptionPayload`.
+- `src/libs/yup/subscription.yup.ts` (baru): `subscriptionFormSchema` (termasuk validasi tanggal berakhir harus setelah tanggal mulai) dan tipe `SubscriptionFormValues`.
+- `src/features/subscription/subscription.service.ts` (baru): `getAll` (`GET /subs` + `toPaginationMeta`), `getById`, `createSubscription`, `updateSubscription`, `deleteSubscription`.
+- `src/features/subscription/useSubscription.ts` (baru): hook TanStack Query dengan `queryKey` `subscriptions`, `keepPreviousData`, mutations create/update/delete dengan invalidate dan toast sukses/error Bahasa Indonesia.
+- `src/pages/subscriptions/index.tsx` (baru, `SubscribedUserIndex`):
+  - Header `Placeholder title="Subscribed User"` + tombol `+ Tambah Subscription`.
+  - `AppInput` search debounce 400 ms (reset ke halaman 1), `AppSelect` filter status (`Semua status`/`Aktif`/`Kedaluwarsa`) dan filter sumber (`Semua sumber`/`Admin Grant`/`Google Play`/`App Store`).
+  - `AppTable` dengan kolom User (nama + username), Email, Sumber (badge), Status (badge `Aktif`/`Terjadwal`/`Kedaluwarsa`), Mulai, Berakhir (`formatDate`), dan Action (`AppDropdownMenu`: Ubah, Hapus); `mobileColumns` diisi `["user", "status", "action"]`.
+  - Modal `create`/`edit` memakai `SubscriptionForm` dan modal konfirmasi `delete` mengikuti pola `pages/faq/index.tsx`.
+- `src/pages/subscriptions/subscriptionForm.tsx` (baru):
+  - Pencarian user lewat `userService.getAll` + debounce dan dropdown `AppSelect` (opsi user terpilih selalu dipertahankan di daftar agar label tidak hilang saat pencarian berubah).
+  - Dropdown `source`, input tanggal `startsAt` (default hari ini) dan `expiresAt` (default +30 hari); `startsAt` dikirim pukul 00:00:00 lokal dan `expiresAt` pukul 23:59:59 lokal dalam ISO string.
+- `src/router.tsx` (diedit): route `/subscribed-users` → `<SubscribedUserIndex />` di bawah `RequireAdmin` + `AppLayout`.
+- `src/components/layouts/AppLayout.tsx` (diedit): item `{ label: "Subscribed User", href: "/subscribed-users", icon: Crown }` di grup `Account`.
+
+Bukti utama:
+- `bofitxp-be/src/validation/subscription.validation.ts`
+- `bofitxp-be/src/services/subscription.service.ts`
+- `bofitxp-be/src/controllers/subscription.controller.ts`
+- `bofitxp-be/src/routes/api.ts`
+- `bofitxp-be/src/tests/subscription.test.ts`
+- `bofitxp-cms/src/features/subscription/subscription.service.ts`
+- `bofitxp-cms/src/features/subscription/useSubscription.ts`
+- `bofitxp-cms/src/pages/subscriptions/index.tsx`
+- `bofitxp-cms/src/pages/subscriptions/subscriptionForm.tsx`
+- `bofitxp-cms/src/router.tsx`
+- `bofitxp-cms/src/components/layouts/AppLayout.tsx`
+
+Verifikasi:
+- `npx tsc --noEmit --pretty false` di `bofitxp-be`: exit 0, tanpa error TypeScript.
+- `npx jest --config ./jest.config.ts src/tests/subscription.test.ts` di `bofitxp-be`: 1 suite / 6 test passed.
+- `npx jest --config ./jest.config.ts src/tests/swagger-docs.test.ts` di `bofitxp-be`: 17 test passed.
+- `npm run build` (`tsc -b && vite build`) di `bofitxp-cms`: berhasil tanpa error.
+- Pengujian runtime end-to-end di browser CMS terhadap database MongoDB aktual belum dijalankan dan perlu diverifikasi manual (list, search, filter status/sumber, pagination, tambah/ubah/hapus subscription, serta efek ke status Pro di aplikasi).

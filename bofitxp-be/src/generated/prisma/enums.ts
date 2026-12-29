@@ -108,3 +108,12 @@ export const NudgeChannel = {
 } as const
 
 export type NudgeChannel = (typeof NudgeChannel)[keyof typeof NudgeChannel]
+
+
+export const SubscriptionSource = {
+  ADMIN_GRANT: 'ADMIN_GRANT',
+  GOOGLE_PLAY: 'GOOGLE_PLAY',
+  APP_STORE: 'APP_STORE'
+} as const
+
+export type SubscriptionSource = (typeof SubscriptionSource)[keyof typeof SubscriptionSource]

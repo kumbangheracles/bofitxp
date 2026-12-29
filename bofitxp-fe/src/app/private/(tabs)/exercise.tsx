@@ -270,7 +270,7 @@ export default function ExerciseScreen() {
   const [activeRoutineId, setActiveRoutineId] = useState<string | null>(null);
   const [hasHydrated, setHasHydrated] = useState(false);
   const [backendRoutineId, setBackendRoutineId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"katalog" | "routine" | "riwayat">("katalog");
+  const [tab, setTab] = useState<"katalog" | "routine">("katalog");
   const [showCreateRoutineModal, setShowCreateRoutineModal] = useState(false);
 
   const activeWorkout = useActiveWorkout();
@@ -327,14 +327,19 @@ export default function ExerciseScreen() {
           resolvedActiveId = id;
         }
         seenIds.add(id);
-        normalizedRoutines.push(isLegacyBackendId ? { ...routine, id } : routine);
+        normalizedRoutines.push(
+          isLegacyBackendId ? { ...routine, id } : routine,
+        );
       });
 
       const syncedRoutine =
         backendRoutine && backendRoutine.exercises.length > 0
-          ? normalizedRoutines.find(
+          ? (normalizedRoutines.find(
               (routine) => routineKey(routine) === routineKey(backendRoutine),
-            ) ?? { ...backendRoutine, id: `routine-backend-${backendRoutine.id}` }
+            ) ?? {
+              ...backendRoutine,
+              id: `routine-backend-${backendRoutine.id}`,
+            })
           : null;
 
       if (
@@ -345,7 +350,9 @@ export default function ExerciseScreen() {
       }
 
       if (
-        !normalizedRoutines.some((routine) => routine.id === resolvedActiveId) &&
+        !normalizedRoutines.some(
+          (routine) => routine.id === resolvedActiveId,
+        ) &&
         syncedRoutine
       ) {
         resolvedActiveId = syncedRoutine.id;
@@ -427,7 +434,10 @@ export default function ExerciseScreen() {
           try {
             await customRoutineExerciseService.delete();
           } catch (error) {
-            console.warn("Failed to delete custom routine from backend:", error);
+            console.warn(
+              "Failed to delete custom routine from backend:",
+              error,
+            );
             showError(t("exercise.syncError"), t("exercise.syncErrorMessage"));
           }
         }
@@ -554,7 +564,7 @@ export default function ExerciseScreen() {
   const tabs = [
     { key: "katalog", label: t("exercise.tabKatalog") },
     { key: "routine", label: t("exercise.tabRoutine") },
-    { key: "riwayat", label: t("exercise.tabRiwayat") },
+    // { key: "riwayat", label: t("exercise.tabRiwayat") },
   ] as const;
 
   return (
@@ -761,7 +771,7 @@ export default function ExerciseScreen() {
       )}
 
       {/* ───────── RIWAYAT ───────── */}
-      {tab === "riwayat" && (
+      {/* {tab === "riwayat" && (
         <View style={styles.section}>
           {history.isPending ? (
             <Text style={styles.hint}>{t("common.loading")}</Text>
@@ -817,7 +827,7 @@ export default function ExerciseScreen() {
             </>
           )}
         </View>
-      )}
+      )} */}
       <CustomRoutineExercisePicker
         visible={showCreateRoutineModal}
         onClose={() => setShowCreateRoutineModal(false)}

@@ -1,5 +1,8 @@
 import { Prisma } from "../generated/prisma/client";
-import { Faq_tableCreateInput, Faq_tableUpdateInput } from "../generated/prisma/models";
+import {
+  Faq_tableCreateInput,
+  Faq_tableUpdateInput,
+} from "../generated/prisma/models";
 import prisma from "../utils/prisma";
 import { Pagination } from "../utils/response";
 
@@ -65,6 +68,11 @@ export class faqService {
   }
 
   async update(id: string, payload: Faq_tableUpdateInput) {
+    const current = await prisma.faq_table.findUnique({ where: { id } });
+    if (!current) {
+      throw new Error("FAQ not found");
+    }
+
     if (typeof payload.question === "string") {
       const existing = await prisma.faq_table.findUnique({
         where: { question: payload.question },
@@ -79,11 +87,21 @@ export class faqService {
   }
 
   async remove(id: string) {
+    const current = await prisma.faq_table.findUnique({ where: { id } });
+    if (!current) {
+      throw new Error("FAQ not found");
+    }
+
     const faq = await prisma.faq_table.delete({ where: { id } });
     return { faq };
   }
 
   async toggleStatus(id: string, status: boolean) {
+    const current = await prisma.faq_table.findUnique({ where: { id } });
+    if (!current) {
+      throw new Error("FAQ not found");
+    }
+
     const faq = await prisma.faq_table.update({
       where: { id },
       data: { status },

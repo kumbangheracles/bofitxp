@@ -9,6 +9,7 @@ import Activation from "@/pages/Activation";
 import Placeholder from "@/pages/Placeholder";
 import UserIndex from "./pages/users";
 import FaqIndex from "./pages/faq";
+import SubscribedUserIndex from "./pages/subscriptions";
 
 export const router = createBrowserRouter([
   {
@@ -31,10 +32,11 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: "/", element: <Placeholder title="Dashboards" /> },
-          { path: "/product", element: <Placeholder title="Products" /> },
+          // { path: "/product", element: <Placeholder title="Products" /> },
           { path: "/users", element: <UserIndex /> },
+          { path: "/subscribed-users", element: <SubscribedUserIndex /> },
           { path: "/faq", element: <FaqIndex /> },
-          { path: "/customers", element: <Placeholder title="Customers" /> },
+          // { path: "/customers", element: <Placeholder title="Customers" /> },
         ],
       },
     ],

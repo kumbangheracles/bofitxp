@@ -502,6 +502,32 @@
         ]
       }
     },
+    "/ai-coach/nudges/next": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/ai-coach/nudges/{id}/events": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
     "/push/devices": {
       "put": {
         "description": "",
@@ -525,6 +551,32 @@
         },
         "tags": [
           "Push"
+        ]
+      }
+    },
+    "/push/test": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Push"
+        ]
+      }
+    },
+    "/admin/nudges/trigger": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
         ]
       }
     },
@@ -611,7 +663,7 @@
           }
         },
         "tags": [
-          "Default"
+          "Streak"
         ]
       }
     },
@@ -625,6 +677,104 @@
         },
         "tags": [
           "Summary"
+        ]
+      }
+    },
+    "/faq": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FAQ"
+        ]
+      },
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FAQ"
+        ]
+      }
+    },
+    "/faq/{id}": {
+      "get": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FAQ"
+        ]
+      },
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FAQ"
+        ]
+      },
+      "delete": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FAQ"
+        ]
+      }
+    },
+    "/faq/{id}/status": {
+      "patch": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FAQ"
+        ]
+      }
+    },
+    "/subs/admin/grant/{id}": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
+        ]
+      }
+    },
+    "/subs/admin/revoke/{id}": {
+      "post": {
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Default"
         ]
       }
     }
@@ -1213,6 +1363,122 @@
                   "example": {
                     "type": "string",
                     "example": "NewPassword123!"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FaqCreateRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "required": {
+            "type": "array",
+            "example": [
+              "question",
+              "answer"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Apa itu BoFitXP?"
+                  }
+                }
+              },
+              "answer": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "BoFitXP adalah aplikasi fitness berbasis gamifikasi untuk membantu pengguna membangun kebiasaan hidup sehat."
+                  }
+                }
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "boolean"
+                  },
+                  "example": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "FaqUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "object"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Bagaimana cara mendapatkan XP?"
+                  }
+                }
+              },
+              "answer": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "string"
+                  },
+                  "example": {
+                    "type": "string",
+                    "example": "Pengguna mendapatkan XP dengan menyelesaikan quest harian, mingguan, dan special."
+                  }
+                }
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "example": "boolean"
+                  },
+                  "example": {
+                    "type": "boolean",
+                    "example": true
                   }
                 }
               }

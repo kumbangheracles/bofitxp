@@ -121,3 +121,8 @@ export type PushTicket = Prisma.PushTicketModel
  * 
  */
 export type Faq_table = Prisma.Faq_tableModel
+/**
+ * Model Subscription
+ * 
+ */
+export type Subscription = Prisma.SubscriptionModel

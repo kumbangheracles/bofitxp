@@ -65,5 +65,38 @@ export const useUser = (params: UserQueryParams = {}) => {
       toast.error(getErrorMessage(err, "Gagal menghapus user")),
   });
 
-  return { listDataUser, createUser, updateUser, deleteUser };
+  const grantSubscription = useMutation({
+    mutationFn: ({
+      id,
+      days,
+    }: {
+      id: string;
+      days: number;
+    }) => userService.grantSubscription(id, days),
+    onSuccess: async () => {
+      await invalidate();
+      toast.success("Berhasil grant pro plan");
+    },
+    onError: (err: unknown) =>
+      toast.error(getErrorMessage(err, "Gagal grant pro plan")),
+  });
+
+  const revokeSubscription = useMutation({
+    mutationFn: (id: string) => userService.revokeSubscription(id),
+    onSuccess: async () => {
+      await invalidate();
+      toast.success("Berhasil revoke pro plan");
+    },
+    onError: (err: unknown) =>
+      toast.error(getErrorMessage(err, "Gagal revoke pro plan")),
+  });
+
+  return {
+    listDataUser,
+    createUser,
+    updateUser,
+    deleteUser,
+    grantSubscription,
+    revokeSubscription,
+  };
 };

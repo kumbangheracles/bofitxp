@@ -40,7 +40,17 @@ const UserIndex = () => {
   const [searchInput, setSearchInput] = useState<string>("");
   const search = useDebounce(searchInput, 400);
 
-  const { listDataUser, createUser, updateUser, deleteUser } = useUser({
+  const [isOpenGrant, setIsOpenGrant] = useState(false);
+  const [grantDays, setGrantDays] = useState(30);
+
+  const {
+    listDataUser,
+    createUser,
+    updateUser,
+    deleteUser,
+    grantSubscription,
+    revokeSubscription,
+  } = useUser({
     page,
     limit,
     search,
@@ -535,6 +545,76 @@ const UserIndex = () => {
               ))}
             </div>
 
+            {/* Subscription */}
+            <section className="flex min-w-0 flex-col gap-2">
+              <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                Subscription
+              </h3>
+              <dl className="divide-y rounded-lg border">
+                <div className="grid grid-cols-3 gap-2 px-3 py-2 text-sm">
+                  <dt className="text-muted-foreground">Status</dt>
+                  <dd className="col-span-2 font-medium break-all">
+                    {selectedUser?.expireAt &&
+                    new Date(selectedUser.expireAt) > new Date()
+                      ? (
+                          <span className="flex items-center gap-1">
+                            <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                            Pro (aktif hingga{" "}
+                            {new Date(selectedUser.expireAt).toLocaleDateString(
+                              "id-ID",
+                            )})
+                          </span>
+                        )
+                      : (
+                          <span className="text-muted-foreground">
+                            Free (tidak ada subs aktif)
+                          </span>
+                        )}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-3 gap-2 px-3 py-2 text-sm">
+                  <dt className="text-muted-foreground">Expired At</dt>
+                  <dd className="col-span-2 font-medium break-all">
+                    {orDash(selectedUser?.expireAt)}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-3 gap-2 px-3 py-2 text-sm">
+                  <dt className="text-muted-foreground"></dt>
+                  <dd className="col-span-2 flex gap-2">
+                    {selectedUser?.expireAt &&
+                    new Date(selectedUser.expireAt) > new Date() ? (
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        disabled={revokeSubscription.isPending}
+                        onClick={() => {
+                          revokeSubscription.mutate(selectedUser?.id as string);
+                        }}
+                      >
+                        {revokeSubscription.isPending
+                          ? "Mencabut…"
+                          : "Cabut Pro"}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="default"
+                        size="sm"
+                        disabled={grantSubscription.isPending}
+                        onClick={() => {
+                          setGrantDays(30);
+                          setIsOpenGrant(true);
+                        }}
+                      >
+                        {grantSubscription.isPending
+                          ? "Granting…"
+                          : "Grant Pro"}
+                      </Button>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
             <div className="flex justify-end">
               <Button variant="outline" onClick={closeModal}>
                 Tutup
@@ -632,6 +712,54 @@ const UserIndex = () => {
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* Dialog Grant Pro */}
+      <Modal
+        open={isOpenGrant}
+        onOpenChange={(open) => {
+          setIsOpenGrant(open);
+          if (!open) setGrantDays(30);
+        }}
+        title="Grant Pro Plan"
+        size="sm"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-sm">
+            Berikan akses Pro untuk{" "}
+            <b>{selectedUser?.fullName}</b> selama {grantDays} hari.
+          </p>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Hari</span>
+            <AppInput
+              type="number"
+              value={grantDays}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isInteger(v) && v >= 1 && v <= 365)
+                  setGrantDays(v);
+              }}
+              className="w-20"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setIsOpenGrant(false)}>
+              Batal
+            </Button>
+            <Button
+              variant="default"
+              disabled={grantSubscription.isPending}
+              onClick={() => {
+                grantSubscription.mutate(
+                  { id: selectedUser?.id as string, days: grantDays },
+                  { onSuccess: () => setIsOpenGrant(false) },
+                );
+              }}
+            >
+              {grantSubscription.isPending ? "Granting…" : "Grant"}
+            </Button>
+          </div>
+        </div>
       </Modal>
 
       {/* Konfirmasi delete */}

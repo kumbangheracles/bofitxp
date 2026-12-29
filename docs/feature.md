@@ -172,9 +172,11 @@ bofitxp-cms/src/
 │   ├── ui/                 # Komponen dasar shadcn/ui (button, input, card, dialog, table, modal)
 │   ├── layouts/            # AppLayout (sidebar, theme toggle)
 │   └── ...
-├── features/               # Fitur bisnis (auth, user)
+├── features/               # Fitur bisnis (auth, user, faq, subscription)
 │   ├── auth/               # auth.service.ts, useAuth.ts
-│   └── user/               # user.service.ts, useUser.ts
+│   ├── user/               # user.service.ts, useUser.ts
+│   ├── faq/                # faq.service.ts, useFaq.ts
+│   └── subscription/       # subscription.service.ts, useSubscription.ts
 ├── guards/                 # Route guards (GuestOnly, RequireAdmin)
 ├── libs/                   # Utilitas (axios, yup validation, bmi, format)
 └── index.css               # Tailwind CSS
@@ -199,8 +201,9 @@ bofitxp-cms/src/
 
 | Model                     | Deskripsi                                                                                                                | Relasi Utama                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **Users**                 | Profil pengguna (nama, email, password, gender, usia, berat, tinggi, BMI, level, streak, XP, avatar, target_final, role) | 1:N UserSession, UserQuest, AiCoachSession, AiCoachReminder; 1:1 CustomRoutineExercise |
+| **Users**                 | Profil pengguna (nama, email, password, gender, usia, berat, tinggi, BMI, level, streak, XP, avatar, target_final, role) | 1:N UserSession, UserQuest, AiCoachSession, AiCoachReminder, Subscription; 1:1 CustomRoutineExercise |
 | **UserSession**           | Sesi perangkat pengguna (deviceId, deviceName, OS, isRevoked, expiresAt)                                                 | N:1 Users                                                                              |
+| **Subscription**          | Riwayat & status subscription Pro user (source, startsAt, expiresAt; index userId + expiresAt)                         | N:1 Users                                                                              |
 | **CustomRoutineExercise** | Rutin latihan custom per user (nama, daftar exercise, completedAt)                                                       | 1:1 Users                                                                              |
 | **Quests**                | Definisi quest (jenis, kategori, kesulitan, XP reward)                                                                   | 1:N UserQuest                                                                          |
 | **UserQuest**             | Hubungan user dengan quest + status selesai                                                                              | N:1 Users, N:1 Quests                                                                  |
@@ -220,6 +223,7 @@ bofitxp-cms/src/
 - **AiCoachMessageSender**: USER, AI
 - **AiCoachReminderType**: missed_quest, streak_warning, motivation, wellness_checkin
 - **AiCoachReminderStatus**: PENDING, SENT, READ, DISMISSED
+- **SubscriptionSource**: ADMIN_GRANT, GOOGLE_PLAY, APP_STORE
 
 ### Diagram Arsitektur Database
 
@@ -329,6 +333,7 @@ Navigasi bottom tab dengan 5 layar utama:
 | `/register`   | Registrasi admin baru               |
 | `/activation` | Aktivasi akun admin                 |
 | `/users`      | Manajemen pengguna (placeholder)    |
+| `/subscribed-users` | Tracking & CRUD subscription user (Subscribed User) |
 
 ### Fitur
 
@@ -339,6 +344,7 @@ Navigasi bottom tab dengan 5 layar utama:
 - Layout responsif dengan sidebar
 - Komponen UI shadcn/ui (button, input, card, dialog, table, modal, dll.)
 - Integrasi axios untuk komunikasi ke backend API
+- Halaman **Subscribed User** (`/subscribed-users`): daftar subscription dengan tabel, search debounce, filter status/sumber, server-side pagination, dan modal tambah/ubah/hapus
 
 ---
 
@@ -399,6 +405,18 @@ Navigasi bottom tab dengan 5 layar utama:
 | `/ai-coach/sessions/:sessionId/messages` | POST   | Kirim pesan ke AI coach             | Member / Admin |
 | `/ai-coach/sessions/:sessionId/messages` | GET    | Ambri history chat sesi             | Member / Admin |
 | `/ai-coach/reminders/process`            | POST   | Jalankan reminder otomatis AI coach | Member / Admin |
+
+### Subscription & Pro Plan
+
+| Endpoint                      | Method | Deskripsi                                                              | Akses |
+| ----------------------------- | ------ | ---------------------------------------------------------------------- | ----- |
+| `/subs`                       | GET    | List subscription (search user, filter `source` & `status`, pagination) | Admin |
+| `/subs`                       | POST   | Buat subscription (`userId`, `source`, `startsAt`, `expiresAt`)         | Admin |
+| `/subs/:id`                   | GET    | Ambil detail subscription berdasarkan ID                                | Admin |
+| `/subs/:id`                   | PATCH  | Update subscription berdasarkan ID                                      | Admin |
+| `/subs/:id`                   | DELETE | Hapus record subscription berdasarkan ID                                | Admin |
+| `/subs/admin/grant/:id`        | POST   | Grant Pro `ADMIN_GRANT` ke user `:id` (`userId`) selama `days` hari     | Admin |
+| `/subs/admin/revoke/:id`       | DELETE | Cabut Pro `ADMIN_GRANT` aktif milik user `:id` (`userId`)               | Admin |
 
 ---
 
@@ -464,3 +482,18 @@ Modal pemilih latihan untuk membuat custom routine di layar Exercise:
 
 - Tab **Riwayat** di layar Exercise langsung menampilkan daftar sesi (`useWorkoutHistory`) tanpa tombol perantara: state loading, empty (`workout.historyEmpty`), baris tanggal + ringkasan (exercise, durasi, volume, XP) yang menuju detail sesi, dan tombol **Muat lebih banyak** (`common.loadMore`) untuk pagination.
 - Route `/private/workout/history` masih tersedia tetapi tidak lagi ditautkan dari UI.
+
+## Subscription Tracking (Subscribed User) & CRUD Subscription
+
+Fitur CMS untuk melacak dan mengelola subscription Pro user berdasarkan model `Subscription` (`source`: `ADMIN_GRANT` | `GOOGLE_PLAY` | `APP_STORE`, `startsAt`, `expiresAt`).
+
+- **Sidebar & Route**: item **Subscribed User** (icon `Crown`) di grup `Account` sidebar CMS mengarah ke `/subscribed-users` (dilindungi guard `RequireAdmin`).
+- **Backend**:
+  - Endpoint CRUD `/subs` (`GET /subs`, `GET /subs/:id`, `POST /subs`, `PATCH /subs/:id`, `DELETE /subs/:id`) di `subscription.controller.ts` + `subscription.service.ts` + `subscription.validation.ts`, semuanya hanya untuk role `ADMIN`.
+  - `GET /subs` mendukung pagination (`page`, `limit`), pencarian nama/username/email user (`search`), filter `source`, dan filter `status` (`active`/`expired`), dengan response standar `{ results, pagination }` dan relasi `user` (`id`, `fullName`, `username`, `email`, `avatarUrl`).
+  - Validasi bisnis: user harus ada, `expiresAt` harus setelah `startsAt`; `create` default `source` adalah `ADMIN_GRANT`. Endpoint lama grant/revoke (`POST /subs/admin/grant/:id`, `DELETE /subs/admin/revoke/:id`) tetap tersedia untuk halaman Users.
+- **CMS UI**:
+  - `src/pages/subscriptions/index.tsx` memakai `AppTable`, debounce search, dropdown filter status (`Semua status`/`Aktif`/`Kedaluwarsa`) dan sumber (`Semua sumber`/`Admin Grant`/`Google Play`/`App Store`), badge status (`Aktif`, `Terjadwal`, `Kedaluwarsa`), serta modal tambah/ubah/hapus.
+  - `src/pages/subscriptions/subscriptionForm.tsx` menyediakan dropdown user dengan pencarian server-side, pilihan sumber, dan input tanggal mulai/berakhir dengan validasi Yup (`src/libs/yup/subscription.yup.ts`).
+  - State server dikelola lewat `useSubscription` (`src/features/subscription/useSubscription.ts`) dan service API (`subscription.service.ts`).
+- **Verifikasi**: `tsc --noEmit` backend lolos, unit test `subscription.test.ts` (6 test) dan `swagger-docs.test.ts` (17 test) lolos, `npm run build` CMS berhasil; pengujian UI end-to-end di browser terhadap database aktual tetap disarankan.

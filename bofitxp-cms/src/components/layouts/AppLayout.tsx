@@ -11,6 +11,7 @@ import {
   Menu,
   X,
   HelpCircle,
+  Crown,
   type LucideIcon,
 } from "lucide-react";
 
@@ -44,14 +45,15 @@ export const AppNavGroups: AppNavGroup[] = [
     items: [{ label: "Dashboards", href: "/", icon: LayoutDashboardIcon }],
   },
   {
-    title: "Catalog",
-    items: [{ label: "Products", href: "/product", icon: Package }],
-  },
-  {
     title: "Account",
     items: [
       { label: "Users", href: "/users", icon: Users },
-      { label: "Customers", href: "/customers", icon: UsersIcon },
+      {
+        label: "Subscribed User",
+        href: "/subscribed-users",
+        icon: Crown,
+      },
+      // { label: "Customers", href: "/customers", icon: UsersIcon },
       { label: "FAQ", href: "/faq", icon: HelpCircle },
     ],
   },

@@ -1,6 +1,6 @@
 # ARCHITECTURE.md
 
-Dibuat dan diperbarui berdasarkan audit source code dan verifikasi status fitur hingga 2026-12-03.
+Dibuat dan diperbarui berdasarkan audit source code dan verifikasi status fitur hingga 2026-12-29.
 
 ## 1. Arsitektur umum
 
@@ -69,6 +69,18 @@ Bukti utama:
 - `bofitxp-fe/src/app/private/workout/active.tsx`
 - `bofitxp-fe/src/components/CustomRoutineExercisePicker.tsx`
 - `bofitxp-fe/src/components/Exercise/Routine.tsx`
+
+### 2.3 CMS Subscribed User & tracking subscription
+
+CMS memiliki halaman khusus **Subscribed User** (`/subscribed-users`) untuk melacak dan mengelola data subscription user:
+
+- Sidebar: item **Subscribed User** (icon `Crown`) di grup `Account` pada `AppNavGroups` di `bofitxp-cms/src/components/layouts/AppLayout.tsx`.
+- Route: `/subscribed-users` terdaftar di dalam `RequireAdmin` + `AppLayout` pada `bofitxp-cms/src/router.tsx`.
+- Arsitektur mengikuti pola fitur list lain di CMS (seperti FAQ):
+  - `src/pages/subscriptions/index.tsx`: `AppTable` dengan server-side pagination (`page`, `limit`), search input dengan debounce 400 ms, filter status (`all`/`active`/`expired`), filter sumber (`all`/`ADMIN_GRANT`/`GOOGLE_PLAY`/`APP_STORE`), badge status (`Aktif`/`Terjadwal`/`Kedaluwarsa`), serta modal create/edit/delete.
+  - `src/pages/subscriptions/subscriptionForm.tsx`: form Yup validation, pemilihan user lewat dropdown hasil pencarian `userService.getAll` (`GET /user`), pilihan `source`, serta input tanggal `startsAt` dan `expiresAt`.
+  - `src/features/subscription/subscription.service.ts`: pemanggilan REST ke `/subs` (`api.get`/`post`/`patch`/`delete`) dengan `toPaginationMeta` untuk `pagination` response.
+  - `src/features/subscription/useSubscription.ts`: TanStack Query (`queryKey` `subscriptions`) dengan `keepPreviousData`, mutation `createSubscription`/`updateSubscription`/`deleteSubscription` dengan invalidate cache dan toast `sonner`.
 
 ## 3. Backend
 
@@ -155,6 +167,30 @@ Quest generation menggunakan AI dari Groq di `UserQuestService.generateQuestWith
 - target final
 - level dan xp
 - category dan difficulty yang diizinkan
+
+### 5.1 Subscription & Pro plan domain
+
+Status Pro user ditentukan oleh record `Subscription` di MongoDB (bukan field `expireAt` pada `Users`, kecuali untuk tampilan lama di modal detail user):
+
+- Model `Subscription` (`bofitxp-be/prisma/schema.prisma`): `id`, `userId` (relasi N:1 ke `Users`, relasi balik `subscriptions` pada `Users`), `source` (`SubscriptionSource`: `ADMIN_GRANT`, `GOOGLE_PLAY`, `APP_STORE`), `startsAt` (default `now()`), `expiresAt`, index `@@index([userId, expiresAt])`.
+- Penentuan plan aktif (`PlanService.getPlan` di `bofitxp-be/src/services/plan.service.ts`): user aktif (Pro) jika memiliki record `Subscription` dengan `startsAt <= now` dan `expiresAt > now`; role `ADMIN` selalu dianggap `pro` tanpa batas `dailyGenerate`.
+- Grant/cabut manual dari CMS Users (`PlanService`, via `subscription.controller.ts`):
+  - `grantProPlanToUser(userId, days)` membuat record baru dengan `source: ADMIN_GRANT`, mulai dari `expiresAt` terakhir yang masih aktif (stacking) atau `now()`.
+  - `revokeGrantedPro(userId)` mengakhiri subscription `ADMIN_GRANT` yang masih aktif dengan mengubah `expiresAt` ke `now()` (soft-revoke, riwayat tetap tersimpan).
+- CRUD & list subscription (`SubscriptionService` di `bofitxp-be/src/services/subscription.service.ts`):
+  - `getAll` mengembalikan `{ results, pagination }` (`response.pagination`) dengan `include` relasi `user` terbatas (`id`, `fullName`, `username`, `email`, `avatarUrl`); search memakai `user.fullName`/`username`/`email` (`contains` case-insensitive); filter `status=active` (`startsAt <= now`, `expiresAt > now`) dan `status=expired` (`expiresAt <= now`); urutan default `expiresAt desc`, `startsAt desc`.
+  - `create`/`update` memvalidasi keberadaan `user` di database dan memastikan `expiresAt > startsAt`; `remove` menghapus record berdasarkan `id` (hard delete khusus admin). Error bisnis dipetakan ke HTTP 400/404 dengan `{ message, data: null }`.
+- Endpoint subscription (semua dilindungi `authMiddleware` + `aclMiddleware(["ADMIN"])`):
+
+| Endpoint | Method | Fungsi |
+| --- | --- | --- |
+| `/subs` | GET | List subscription + search/filter/pagination |
+| `/subs` | POST | Buat subscription (`userId`, `source`, `startsAt`, `expiresAt`) |
+| `/subs/:id` | GET | Detail satu subscription |
+| `/subs/:id` | PATCH | Update sebagian/seluruh field subscription |
+| `/subs/:id` | DELETE | Hapus record subscription |
+| `/subs/admin/grant/:id` | POST | Grant Pro `ADMIN_GRANT` per user (`:id` = userId, body `{ days }`) |
+| `/subs/admin/revoke/:id` | DELETE | Revoke Pro `ADMIN_GRANT` per user (`:id` = userId) |
 
 ## 6. Streak/challenge system
 

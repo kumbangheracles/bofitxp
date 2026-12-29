@@ -474,6 +474,25 @@ export default {
       "Push notification tidak tersedia di Expo Go. Gunakan development build.",
     unavailable: "Push notification tidak tersedia di perangkat/build ini.",
   },
+
+  upgradePlan: {
+    title: "Upgrade Plan",
+    subtitle: "Pilih paket yang sesuai dengan cara kamu berlatih.",
+    badgeActive: "Paket aktif",
+    free: "Free",
+    pro: "Pro",
+    upgradeToPro: "Upgrade ke Pro",
+    comingSoon: "Segera hadir",
+    features: {
+      generateLimited: "Generate quest harian dan mingguan (terbatas)",
+      customRoutine: "Buat dan simpan custom routine",
+      generateFull: "Generate quest harian, mingguan, dan spesial (akses lebih banyak)",
+      everythingInFree: "Semua fitur di paket Free",
+      aiCoach: "AI Coach",
+    },
+    proOnly: "Pro",
+  },
+
   nudges: {
     STREAK_AT_RISK: { title: "Streak kamu berisiko", body: "Streak {{streak}} hari. Selesaikan 1 aktivitas hari ini." },
     STREAK_MILESTONE_NEAR: { title: "Milestone streak dekat", body: "Besok streak kamu bisa mencapai {{streak}} hari." },

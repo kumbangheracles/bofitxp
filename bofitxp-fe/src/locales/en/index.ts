@@ -474,6 +474,25 @@ export default {
       "Push notifications are not available in Expo Go. Use a development build.",
     unavailable: "Push notifications are not available on this device/build.",
   },
+
+  upgradePlan: {
+    title: "Upgrade Plan",
+    subtitle: "Choose the plan that fits how you train.",
+    badgeActive: "Current plan",
+    free: "Free",
+    pro: "Pro",
+    upgradeToPro: "Upgrade to Pro",
+    comingSoon: "Coming soon",
+    features: {
+      generateLimited: "Generate daily and weekly quests (limited)",
+      customRoutine: "Create custom routines",
+      generateFull: "Generate daily, weekly, and special quests (more access)",
+      everythingInFree: "Everything in Free",
+      aiCoach: "AI Coach",
+    },
+    proOnly: "Pro",
+  },
+
   nudges: {
     STREAK_AT_RISK: { title: "Streak at risk", body: "Your {{streak}}-day streak is at risk. Do one activity today." },
     STREAK_MILESTONE_NEAR: { title: "Milestone ahead", body: "You can hit a {{streak}}-day streak tomorrow." },

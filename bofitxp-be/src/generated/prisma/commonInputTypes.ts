@@ -502,6 +502,23 @@ export type EnumNudgeChannelWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
 }
 
+export type EnumSubscriptionSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionSource | Prisma.EnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionSourceFilter<$PrismaModel> | $Enums.SubscriptionSource
+}
+
+export type EnumSubscriptionSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionSource | Prisma.EnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionSourceWithAggregatesFilter<$PrismaModel> | $Enums.SubscriptionSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSubscriptionSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSubscriptionSourceFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -953,6 +970,23 @@ export type NestedEnumNudgeChannelWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNudgeChannelFilter<$PrismaModel>
+}
+
+export type NestedEnumSubscriptionSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionSource | Prisma.EnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionSourceFilter<$PrismaModel> | $Enums.SubscriptionSource
+}
+
+export type NestedEnumSubscriptionSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubscriptionSource | Prisma.EnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubscriptionSource[] | Prisma.ListEnumSubscriptionSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubscriptionSourceWithAggregatesFilter<$PrismaModel> | $Enums.SubscriptionSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSubscriptionSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSubscriptionSourceFilter<$PrismaModel>
 }
 
 

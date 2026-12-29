@@ -3,6 +3,7 @@ import { ScrollView, Text, View, ActivityIndicator, StyleSheet } from "react-nat
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useTranslation } from "@/hooks/use-translation";
 import { useFaq } from "@/hooks/use-faq";
+import { fontSize, fontWeight, radius, spacing } from "@/constants/theme";
 
 const MAX_FAQ_DISPLAY = 7;
 
@@ -16,11 +17,9 @@ export default function SettingsScreen() {
 
   if (isFaqLoading) {
     return (
-      <ScrollView style={[styles.container, { backgroundColor: theme.background }]}>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={theme.primary} />
-        </View>
-      </ScrollView>
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
     );
   }
 
@@ -43,13 +42,9 @@ export default function SettingsScreen() {
         </View>
       ) : (
         displayFaqs.map((faq) => (
-          <View key={faq.id} style={styles.card}>
-            <Text style={[styles.question, { color: theme.text }]}>
-              {faq.question}
-            </Text>
-            <Text style={[styles.answer, { color: theme.textSecondary }]}>
-              {faq.answer}
-            </Text>
+          <View key={faq.id} style={[styles.card, { backgroundColor: theme.elevated }]}>
+            <Text style={[styles.question, { color: theme.text }]}>{faq.question}</Text>
+            <Text style={[styles.answer, { color: theme.textSecondary }]}>{faq.answer}</Text>
           </View>
         ))
       )}
@@ -57,17 +52,15 @@ export default function SettingsScreen() {
   );
 }
 
-function createStyles(theme: ReturnType<typeof useAppTheme>) {
+function createStyles(_theme: ReturnType<typeof useAppTheme>) {
   return StyleSheet.create({
     container: {
-      paddingTop: 56,
-      paddingHorizontal: 20,
-      paddingBottom: 40,
+      flex: 1,
     },
     content: {
-      paddingTop: 0,
-      paddingHorizontal: 20,
-      paddingBottom: 40,
+      paddingTop: 56,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.xxl,
     },
     center: {
       flex: 1,
@@ -75,39 +68,35 @@ function createStyles(theme: ReturnType<typeof useAppTheme>) {
       justifyContent: "center",
     },
     title: {
-      fontSize: 20,
-      fontWeight: "700" as const,
-      marginBottom: 8,
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.bold,
+      marginBottom: spacing.xs,
     },
     subtitle: {
-      fontSize: 14,
-      marginBottom: 20,
+      fontSize: fontSize.sm,
+      marginBottom: spacing.lg,
     },
     emptyContainer: {
-      flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      paddingVertical: 40,
+      paddingVertical: spacing.xxl,
     },
     empty: {
-      fontSize: 14,
+      fontSize: fontSize.sm,
       textAlign: "center",
     },
     card: {
-      backgroundColor: theme.elevated,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 12,
+      borderRadius: radius.md,
+      padding: spacing.lg,
+      marginBottom: spacing.md,
     },
     question: {
-      fontSize: 15,
-      fontWeight: "600" as const,
-      color: theme.text,
-      marginBottom: 6,
+      fontSize: fontSize.md,
+      fontWeight: fontWeight.semibold,
+      marginBottom: spacing.xs,
     },
     answer: {
-      fontSize: 14,
-      color: theme.textSecondary,
+      fontSize: fontSize.sm,
       lineHeight: 20,
     },
   });
